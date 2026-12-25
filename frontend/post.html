@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
+    <nav class="nav-links">
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <a class="back-link" href="index.html" data-testid="back-to-feed"><span id="backIcon"></span>Înapoi la feed</a>
+
+  <article class="card article-card" id="postContainer" data-testid="article-card">
+    <div class="empty"><div class="spinner"></div></div>
+  </article>
+
+  <div id="postMedia" data-testid="post-media"></div>
+
+  <section style="margin-top:30px;">
+    <h3 class="section-title" id="commentsTitle" style="margin-top:0;">Comentarii</h3>
+    <div class="comment-form" id="commentForm">
+      <input class="input" type="text" id="commentInput" placeholder="Scrie un gând sau o întrebare..." data-testid="comment-input" />
+      <button class="btn btn-dark" id="commentSubmit" data-testid="comment-submit-button">Trimite</button>
+    </div>
+    <div id="commentsList" data-testid="comments-list"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+<div id="modalRoot"></div>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { loginWithGoogle } from "./assets/firebase.js?v=20261223d";
+import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, timeAgo, fmtDate, readingTime, escapeHtml, tagLabel } from "./assets/api.js?v=20261223d";
+import { icon } from "./assets/icons.js?v=20261223d";
+import { watchAuth, renderAuthArea, avatarImg, openShareModal, likeView, paintLike, toggleLike, applyMedia, resolveMedia, mountVideoPlayer, startAutoRefresh, renderAttachmentGrid, downloadFile, displayName, attachmentSummary, viewKind } from "./assets/app-common.js?v=v49";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("backIcon").innerHTML = icon("arrow-left", 16);
+
+const params = new URLSearchParams(location.search);
+const postId = params.get("id");
+let currentUser = null, currentPost = null, myProfile = null;
+const authArea = document.getElementById("authArea");
+
+watchAuth((user, profile) => {
+  currentUser = user;
+  myProfile = profile;
+  applyCommentPermission();
+  renderAuthArea(authArea, user, profile, { onLogin: () => loginWithGoogle().catch((e) => toast(e.message, "err")) });
+});
+
+async function load() {
+  const box = document.getElementById("postContainer");
+  if (!postId) { box.innerHTML = `<div class="empty"><span class="empty-title">Postare inexistentă.</span>Verifică linkul și încearcă din nou.</div>`; return; }
+  try {
+    const p = await Api.getPost(postId);
+    currentPost = p;
+    const st = TOPIC_STYLES[p.topic] || { bg: "#e6e8ec", fg: "#24272B" };
+    const label = TOPIC_LABELS[p.topic] || "Diverse";
+    const hasTopic = !!(p.topic && TOPIC_LABELS[p.topic]);
+    const minutes = readingTime(p.description);
+    const lk = likeView(p.id, p.likedByMe, p.likeCount);
+    box.innerHTML = `
+      <div class="article-meta-row">
+        ${hasTopic ? `<span class="badge" style="background:${st.bg};color:${st.fg};">${label}</span>` : ""}
+        <span class="reading-time">${icon("clock", 14)}${minutes} min lectură</span>
+        <span class="reading-time">${icon("eye", 14)}${p.views || 0} vizualizări</span>
+      </div>
+      <h1 class="article-title">${escapeHtml(p.title)}</h1>
+      <div class="post-top" style="justify-content:center;">
+        <a class="author-link" href="profile.html?uid=${encodeURIComponent(p.authorUid || "")}" title="Vezi profilul" data-testid="post-author-link">${avatarImg(p.authorName, p.authorAvatarKey, "avatar-md")}
+        <div class="post-author" style="margin-right:0;"><b>${escapeHtml(p.authorName)}</b><span>${p.createdAt ? fmtDate(p.createdAt) : ""}</span></div></a>
+      </div>
+      ${p.coverKey
+        ? `<div class="article-cover"><img data-media-key="${escapeHtml(p.coverKey)}" alt="" /></div>`
+        : `<div class="article-cover" style="background:${st.bg};color:${st.fg};"><span class="banner-word">${label}</span></div>`}
+      <div class="article-body">${vpRich(escapeHtml(p.description || ""))}</div>
+      <div class="post-hashtags" style="justify-content:center;">${(p.hashtags || []).map((h) => `<a class="tag-chip" href="index.html?tag=${encodeURIComponent(tagLabel(h))}">#${escapeHtml(tagLabel(h))}</a>`).join("")}</div>
+      <hr class="divider" />
+      <div class="action-bar" style="border-top:0;padding-top:0;justify-content:center;">
+        <button class="act act-like${lk.liked ? " is-liked" : ""}" id="likeBtn" data-like="${p.id}" aria-pressed="${lk.liked}" title="${lk.liked ? "Anulează like-ul" : "Apreciază"}" data-testid="post-like-button">${icon("heart", 16)}<span>${lk.count}</span></button>
+        <button class="act" id="saveBtn" data-testid="post-save-button">${icon("bookmark", 16)}<span>Salvează</span></button>
+        <button class="act" id="shareBtn" data-testid="post-share-button">${icon("share", 16)}<span>Distribuie</span></button>
+        <span class="act views" data-testid="post-views-count" style="margin-left:0;">${icon("eye", 16)}<span>${p.views || 0}</span></span>
+      </div>`;
+    applyMedia(box);
+
+    document.getElementById("likeBtn").onclick = () => {
+      if (!currentUser) return toast("Autentifică-te pentru a da like.", "err");
+      const b = document.getElementById("likeBtn");
+      toggleLike(b, p.id, { liked: b.classList.contains("is-liked"), count: parseInt(b.querySelector("span").textContent, 10) || 0 });
+    };
+    document.getElementById("saveBtn").onclick = async () => {
+      if (!currentUser) return toast("Autentifică-te pentru a salva.", "err");
+      try { await Api.save(postId); toast("Salvat în colecția ta."); } catch (e) { toast(e.message, "err"); }
+    };
+    document.getElementById("shareBtn").onclick = () => {
+      const url = new URL(`post.html?id=${encodeURIComponent(postId)}`, location.href).href;
+      openShareModal({
+        url, title: p.title,
+        onShared: () => { if (currentUser) Api.share(postId, {}).catch(() => {}); },
+      });
+    };
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><span class="empty-title">Nu am putut încărca postarea.</span>${escapeHtml(e.message)}</div>`;
+  }
+
+  await renderMedia();
+  await refreshComments(false);
+}
+
+// ---------- Media & atașamente: player video/audio + grilă cu previzualizare și descărcare ----------
+async function renderMedia() {
+  const box = document.getElementById("postMedia");
+  if (!currentPost) return;
+  const atts = currentPost.attachments || [];
+  if (!atts.length) { box.innerHTML = ""; return; }
+  const names = currentPost.attachmentNames || {};
+  const players = atts.filter((k) => ["video", "audio"].includes(viewKind(displayName(k, names))));
+  const sig = JSON.stringify([atts, names]);
+  if (box.dataset.sig === sig) return;          // reîmprospătarea automată nu repornește playerele
+  box.dataset.sig = sig;
+
+  box.innerHTML = `<section class="media-section" data-testid="post-media-section">
+    <div class="media-head">
+      <h3 class="media-title">${icon("paperclip", 17)} Media & atașamente <span class="media-count">${atts.length}</span></h3>
+      <span class="media-sum">${escapeHtml(attachmentSummary(atts, names))}</span>
+    </div>
+    ${players.length ? `<div class="media-videos">${players.map((k) => `
+      <figure class="media-player" data-testid="media-player">
+        <div data-video="${escapeHtml(k)}" data-kind="${viewKind(displayName(k, names))}"><div class="empty" style="padding:22px;"><div class="spinner"></div></div></div>
+        <figcaption><span>${icon(viewKind(displayName(k, names)) === "video" ? "film" : "music", 14)}${escapeHtml(displayName(k, names))}</span>
+          <button class="btn btn-ghost btn-sm" data-pdl="${escapeHtml(k)}" data-testid="media-player-download">${icon("download", 14)}Descarcă</button></figcaption>
+      </figure>`).join("")}</div>` : ""}
+    <div id="attGrid"></div>
+  </section>`;
+  renderAttachmentGrid(box.querySelector("#attGrid"), atts, names);
+  box.querySelectorAll("[data-pdl]").forEach((b) => (b.onclick = () => downloadFile(b.dataset.pdl, displayName(b.dataset.pdl, names))));
+  for (const el of box.querySelectorAll("[data-video]")) {
+    const key = el.dataset.video;
+    const url = await resolveMedia(key);
+    if (url) {
+      el.innerHTML = "";
+      el.appendChild(mountVideoPlayer({ src: url, kind: el.dataset.kind, title: displayName(key, names) }));
+    } else {
+      el.innerHTML = `<div class="empty">Nu am putut încărca fișierul.</div>`;
+    }
+  }
+}
+
+// ---------- Comentarii (cu auto-refresh la 2 secunde) ----------
+let lastCommentsSig = null;
+let serverComments = [];
+// Comentarii trimise de mine, afișate imediat, înainte să le confirme serverul.
+const pendingComments = [];
+
+function renderCommentRow(cm) {
+  return `
+      <div class="card comment-row${cm.pending && !cm.sent ? " is-pending" : ""}" data-testid="comment-row">
+        <a class="author-link" href="profile.html?uid=${encodeURIComponent(cm.authorUid || "")}" title="Vezi profilul" data-testid="comment-author-avatar-link">${avatarImg(cm.authorName, cm.authorAvatarKey, "avatar-md")}</a>
+        <div class="comment-body"><a class="author-name-link" href="profile.html?uid=${encodeURIComponent(cm.authorUid || "")}" data-testid="comment-author-link"><b>${escapeHtml(cm.authorName)}</b></a><span>${cm.pending && !cm.sent ? "se trimite…" : (cm.createdAt ? timeAgo(cm.createdAt) : "")}</span><p>${escapeHtml(cm.text)}</p></div>
+      </div>`;
+}
+
+function renderComments() {
+  const mine = currentUser ? currentUser.uid : null;
+  // un comentariu local dispare din listă când serverul îl returnează
+  const visiblePending = pendingComments.filter((pc) => !(pc.sent && serverComments.some((c) => c.text === pc.text && c.authorUid === mine)));
+  const items = [...serverComments, ...visiblePending];
+  document.getElementById("commentsTitle").textContent = `Comentarii (${items.length})`;
+  document.getElementById("commentsList").innerHTML = items.length
+    ? items.map(renderCommentRow).join("")
+    : `<div class="empty" style="padding:34px;">Niciun comentariu încă — fii primul care scrie.</div>`;
+  applyMedia(document.getElementById("commentsList"));
+}
+
+function applyCommentPermission() {
+  const form = document.getElementById("commentForm");
+  if (!form) return;
+  const muted = !!(myProfile && myProfile.postingDisabled);
+  form.hidden = muted;
+  let note = document.getElementById("mutedNote");
+  if (muted && !note) {
+    note = document.createElement("div");
+    note.id = "mutedNote";
+    note.className = "notice";
+    note.textContent = "Administratorul ți-a dezactivat posibilitatea de a comenta.";
+    form.after(note);
+  }
+  if (!muted && note) note.remove();
+}
+
+async function refreshComments(silent = true) {
+  if (!postId) return;
+  try {
+    const c = await Api.listComments(postId);
+    const sig = stableSigC(c.items) + pendingComments.map((x) => x.tempId + x.sent + x.failed).join();
+    if (silent && sig === lastCommentsSig) return;
+    lastCommentsSig = sig;
+    serverComments = c.items;
+    // comentariile confirmate și deja în listă pot fi scoase din „în așteptare"
+    for (let i = pendingComments.length - 1; i >= 0; i--) {
+      const pc = pendingComments[i];
+      if (pc.sent && serverComments.some((x) => x.text === pc.text && x.authorUid === (currentUser && currentUser.uid))) pendingComments.splice(i, 1);
+    }
+    renderComments();
+  } catch {}
+}
+// linkurile semnate se schimbă la fiecare cerere: nu intră în semnătura de comparare
+const stableSigC = (items) => JSON.stringify(items, (k, v) => (k === "authorAvatarUrl" || k === "url" ? undefined : v));
+
+async function refreshCounters() {
+  if (!postId) return;
+  try {
+    const p = await Api.getPost(postId);
+    const btn = document.getElementById("likeBtn");
+    if (btn) { const lk = likeView(p.id, p.likedByMe, p.likeCount); paintLike(btn, lk.liked, lk.count); }
+    const v = document.querySelector("[data-testid=post-views-count] span");
+    if (v) v.textContent = p.views || 0;
+  } catch {}
+}
+
+async function submitComment() {
+  if (!currentUser) return toast("Autentifică-te pentru a comenta.", "err");
+  const input = document.getElementById("commentInput");
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  // 1) apare imediat în interfață
+  const pc = {
+    tempId: "tmp-" + Date.now(), pending: true, sent: false, failed: false, text,
+    authorUid: currentUser.uid,
+    authorName: (myProfile && myProfile.displayName) || currentUser.displayName || currentUser.email || "Tu",
+    authorAvatarKey: myProfile && myProfile.avatarKey,
+    createdAt: new Date().toISOString(),
+  };
+  pendingComments.push(pc);
+  lastCommentsSig = null;
+  renderComments();
+  // 2) apoi se trimite la server
+  try {
+    await Api.addComment(postId, { text });
+    pc.sent = true;
+    lastCommentsSig = null;
+    refreshComments(false);
+  } catch (e) {
+    pendingComments.splice(pendingComments.indexOf(pc), 1);
+    input.value = text;
+    renderComments();
+    toast(e.message, "err");
+  }
+}
+document.getElementById("commentSubmit").onclick = submitComment;
+document.getElementById("commentInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); submitComment(); } });
+
+// ---------- Actualizare silențioasă (comentarii + contoare, fără re-render vizibil) ----------
+startAutoRefresh(() => Promise.all([refreshComments(true), refreshCounters()]));
+
+load();
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>

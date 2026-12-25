@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://victorrosca89.github.io/vicport/sitemap.xml

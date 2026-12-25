@@ -1,0 +1,19 @@
+"""Generează dist/ cu adrese fără .html pentru GitHub Pages."""
+import re, shutil, pathlib
+ROOT = pathlib.Path(__file__).parent; OUT = ROOT / "dist"
+ROUTES = {"index": "feed", "despre": "about", "admin": "admin", "studio": "studio", "chat": "chat", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel"}
+LINK = re.compile(r"(?<![\w.-])(?:\./)?(%s)\.html" % "|".join(ROUTES))
+clean = lambda text: LINK.sub(lambda m: ROUTES[m[1]] + "/" if ROUTES[m[1]] else "./", text)
+shutil.rmtree(OUT, ignore_errors=True)
+shutil.copytree(ROOT, OUT, ignore=shutil.ignore_patterns("dist", ".git", ".github", "build.py"))
+for f in list(OUT.rglob("*.js")) + list(OUT.glob("*.json")):
+    f.write_text(clean(f.read_text("utf-8")), "utf-8")
+for name, route in ROUTES.items():
+    html = clean((ROOT / f"{name}.html").read_text("utf-8"))
+    if route:
+        html = html.replace("<head>", '<head>\n<base href="../">', 1)
+        (OUT / route).mkdir(exist_ok=True)
+    (OUT / route / "index.html").write_text(html, "utf-8")
+    if True:  # linkurile vechi și rădăcina trimit la ruta nouă
+        (OUT / f"{name}.html").write_text(f'<!doctype html><meta charset="utf-8"><script>location.replace("{route}/"+location.search+location.hash)</script>', "utf-8")
+(OUT / ".nojekyll").touch()

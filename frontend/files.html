@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort <em>Manager Fișiere</em></a>
+    <nav class="nav-links">
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main class="container" style="max-width:1140px;">
+  <div class="page-head centered hero-live">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <div>
+      <h2 class="page-title" data-testid="files-title">Manager Fișiere</h2>
+      <p class="page-sub">Fișierele tale, în același loc. Previzualizare pentru imagini, video, audio și PDF. Linkurile generate expiră automat.</p>
+    </div>
+    <div class="head-actions">
+      <button class="btn btn-dark btn-sm" id="uploadBtn" data-testid="files-upload-button"></button>
+      <input type="file" id="fileInput" multiple hidden />
+    </div>
+  </div>
+
+  <div id="gate" class="card empty" data-testid="files-gate"><div class="spinner"></div></div>
+
+  <div id="filesRoot" style="display:none;" data-testid="files-root">
+    <div class="card storage-card" data-testid="storage-card">
+      <div class="storage-top">
+        <b id="storageLabel">–</b>
+        <span id="storageCount">–</span>
+      </div>
+      <div class="progress"><div class="fill" id="storageFill" style="width:0%"></div></div>
+    </div>
+
+    <section class="card" style="padding-bottom:10px;">
+      <div class="toolbar" style="padding:16px 20px;margin:0;border-bottom:1px solid var(--line);">
+        <div class="crumb" id="crumb" data-testid="files-breadcrumb"></div>
+        <label class="search-wrap" style="flex:none;width:250px;"><span id="searchIcon"></span><input type="text" id="search" placeholder="Caută în folderul curent..." data-testid="files-search-input" style="width:100%;" /></label>
+      </div>
+      <div id="drop" class="dropzone" data-testid="file-upload-zone"></div>
+      <div class="table-scroll" style="padding:0 10px 10px;">
+        <div id="listing" data-testid="files-listing"><div class="empty">Se încarcă...</div></div>
+      </div>
+    </section>
+    <p style="color:var(--faint);font-size:12.5px;margin:14px 4px 40px;text-align:center;">Fișierele sunt private. Linkurile temporare generate expiră automat.</p>
+  </div>
+</main>
+
+<footer class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+<div id="modalRoot"></div>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { loginWithGoogle } from "./assets/firebase.js?v=20261223d";
+import { Api, toast, fmtSize, escapeHtml } from "./assets/api.js?v=20261223d";
+import { icon, fileKind } from "./assets/icons.js?v=20261223d";
+import { watchAuth, renderAuthArea, applyMedia, openViewer, downloadFile, startAutoRefresh } from "./assets/app-common.js?v=v49";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("searchIcon").innerHTML = icon("search", 16);
+document.getElementById("uploadBtn").innerHTML = icon("upload-cloud", 15) + "Încarcă fișiere";
+document.getElementById("drop").innerHTML = `${icon("upload-cloud", 26)}<b>Trage fișiere aici sau apasă pentru a alege</b>PNG, JPG, WEBP, MP4, MP3, PDF sau orice alt fișier`;
+document.getElementById("drop").onclick = () => document.getElementById("fileInput").click();
+
+let prefix = "";
+let entries = [];
+let uploading = false;
+
+watchAuth(async (user, profile, isAdmin) => {
+  const authArea = document.getElementById("authArea");
+  renderAuthArea(authArea, user, profile, { onLogin: () => loginWithGoogle().catch((e) => toast(e.message, "err")) });
+  if (!user) {
+    document.getElementById("gate").innerHTML = `<span class="empty-title">Acces restricționat.</span>Autentifică-te cu contul de administrator pentru a gestiona fișierele.`;
+    return;
+  }
+  if (!isAdmin) {
+    document.getElementById("gate").innerHTML = `<span class="empty-title">Acces interzis.</span>Acest cont nu are privilegii de administrator.`;
+    return;
+  }
+  try {
+    await Api.adminStorageStats();
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("filesRoot").style.display = "block";
+    await loadStats();
+    load();
+  } catch (e) {
+    document.getElementById("gate").innerHTML = `<span class="empty-title">Acces interzis.</span>Acest cont nu are privilegii de administrator.`;
+  }
+});
+
+async function loadStats() {
+  try {
+    const stats = await Api.adminStorageStats();
+    const used = stats.totalBytes / 1024 ** 3, quota = stats.quotaBytes / 1024 ** 3;
+    document.getElementById("storageLabel").textContent = `${used.toFixed(2)} GB din ${quota.toFixed(0)} GB utilizați`;
+    document.getElementById("storageCount").textContent = `${stats.totalFiles} fișiere în stocare`;
+    document.getElementById("storageFill").style.width = Math.min(100, (used / quota) * 100) + "%";
+  } catch (e) { /* non-critic */ }
+}
+
+function esc(s) { return escapeHtml(s); }
+
+function crumbs() {
+  const bits = prefix.split("/").filter(Boolean);
+  let html = `<button data-prefix="" data-testid="breadcrumb-root">${icon("home", 14)} Rădăcină</button>`, p = "";
+  for (const b of bits) {
+    p += b + "/";
+    html += `<span class="sep">${icon("chevron-right", 13)}</span><button data-prefix="${esc(p)}">${esc(b)}</button>`;
+  }
+  const el = document.getElementById("crumb");
+  el.innerHTML = html;
+  const btns = el.querySelectorAll("button");
+  const last = btns[btns.length - 1];
+  if (last && last.dataset.prefix === prefix) {
+    last.outerHTML = `<span class="current">${last.innerHTML}</span>`;
+  }
+  el.querySelectorAll("button").forEach((b) => (b.onclick = () => { prefix = b.dataset.prefix; load(); }));
+}
+
+async function load(silent = false) {
+  if (!silent) {
+    crumbs();
+    document.getElementById("listing").innerHTML = `<div class="empty">Se încarcă...</div>`;
+  } else {
+    crumbs();
+  }
+  try {
+    const d = await Api.adminStorageList(prefix);
+    const next = [...d.folders.map((f) => ({ type: "folder", key: f, name: f.replace(prefix, "") || f })),
+                  ...d.files.map((f) => ({ type: "file", ...f }))];
+    const sig = JSON.stringify(next);
+    if (silent && sig === JSON.stringify(entries)) return;
+    entries = next;
+    render();
+  } catch (e) {
+    document.getElementById("listing").innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+  }
+}
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const rows = entries.filter((x) => x.name.toLowerCase().includes(q));
+  if (!rows.length) {
+    document.getElementById("listing").innerHTML = `<div class="empty"><span class="empty-title">Folderul este gol.</span>Trage fișiere în zona punctată ca să le încarci.</div>`;
+    return;
+  }
+  let html = `<table><thead><tr><th>Nume</th><th>Tip</th><th>Mărime</th><th>Modificat</th><th></th></tr></thead><tbody>`;
+  for (const x of rows) {
+    const folder = x.type === "folder";
+    const kind = folder ? { i: "folder", label: "Folder" } : fileKind(x.name);
+    const thumb = (!folder && kind.i === "image")
+      ? `<img class="file-thumb" data-media-key="${esc(x.key)}" data-media-priv="1" alt="" loading="lazy" />`
+      : `<div class="fileicon">${icon(kind.i, 17)}</div>`;
+    html += `<tr data-testid="${folder ? "file-row-folder" : "file-row"}">
+      <td><div class="file-name">${thumb}
+        <div class="fn-text"><b>${esc(x.name)}</b><span>${esc(x.key)}</span></div></div></td>
+      <td>${folder ? "Folder" : esc(kind.label)}</td>
+      <td class="mono">${folder ? "—" : fmtSize(x.size)}</td>
+      <td class="mono">${folder || !x.lastModified ? "—" : new Date(x.lastModified).toLocaleString("ro-RO")}</td>
+      <td><div class="row-actions">
+        ${folder
+          ? `<button class="btn btn-ghost btn-sm" data-open="${esc(x.key)}" data-testid="folder-open-button">${icon("chevron-right", 14)}Deschide</button>`
+          : `<button class="btn btn-ghost btn-sm" data-prev="${esc(x.key)}" data-name="${esc(x.name)}" data-testid="file-preview-button">${icon("zoom-in", 14)}Preview</button>
+             <button class="btn btn-ghost btn-sm" data-dl="${esc(x.key)}" data-name="${esc(x.name)}" data-testid="file-download-button">${icon("download", 14)}Descarcă</button>
+             <button class="btn btn-ghost btn-sm" data-copy="${esc(x.key)}" data-testid="file-copy-key-button">${icon("copy", 14)}Copiază key</button>
+             <button class="btn btn-ghost btn-sm" data-openfile="${esc(x.key)}" data-testid="file-open-button">${icon("external", 14)}Deschide</button>`}
+        <button class="btn btn-danger btn-sm" data-del="${esc(x.key)}" data-testid="file-delete-button">${icon("trash", 14)}Șterge</button>
+      </div></td></tr>`;
+  }
+  html += "</tbody></table>";
+  const listing = document.getElementById("listing");
+  listing.innerHTML = html;
+  applyMedia(listing);
+
+  const L = document.getElementById("listing");
+  L.querySelectorAll("[data-open]").forEach((b) => (b.onclick = () => { prefix = b.dataset.open; document.getElementById("search").value = ""; load(); }));
+  // previzualizare cu navigare prin toate fișierele din folder
+  const viewable = rows.filter((x) => x.type === "file").map((x) => ({ key: x.key, name: x.name }));
+  L.querySelectorAll("[data-prev]").forEach((b) => (b.onclick = () => openViewer(viewable, viewable.findIndex((v) => v.key === b.dataset.prev), { priv: true })));
+  L.querySelectorAll("[data-dl]").forEach((b) => (b.onclick = () => downloadFile(b.dataset.dl, b.dataset.name, { priv: true })));
+  L.querySelectorAll("[data-openfile]").forEach((b) => (b.onclick = async () => {
+    try {
+      const d = await Api.signedUrl(b.dataset.openfile);
+      window.open(d.url, "_blank", "noopener");
+      toast("Link securizat generat. Expiră în " + Math.round(d.expiresIn / 60) + " minute.");
+    } catch (e) { toast(e.message, "err"); }
+  }));
+  L.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); toast("storageKey copiat în clipboard!"); }
+    catch { toast("Nu am putut copia.", "err"); }
+  }));
+  L.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+    if (!confirm("Ștergi definitiv " + b.dataset.del + "? Operația este ireversibilă.")) return;
+    try { await Api.adminDeleteObject(b.dataset.del); toast("Element șters."); await loadStats(); load(); }
+    catch (e) { toast(e.message, "err"); }
+  }));
+}
+
+document.getElementById("search").oninput = render;
+
+// ---------- Upload (buton + drag & drop) ----------
+document.getElementById("uploadBtn").onclick = () => document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange = async (e) => { await upload([...e.target.files]); e.target.value = ""; };
+
+async function upload(files) {
+  uploading = true;
+  for (const f of files) {
+    try {
+      const d = await Api.uploadFile(f, prefix);
+      toast("Încărcat: " + d.key);
+    } catch (e) { toast(f.name + ": " + e.message, "err"); }
+  }
+  uploading = false;
+  await loadStats();
+  load();
+}
+
+const dz = document.getElementById("drop");
+dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+dz.ondragleave = () => dz.classList.remove("drag");
+dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); upload([...e.dataTransfer.files]); };
+
+// ---------- Auto-refresh la 2 secunde (oprit pe durata uploadurilor) ----------
+startAutoRefresh(() => { if (!uploading) return load(true); });
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>

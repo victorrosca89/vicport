@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
+    <nav class="nav-links">
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" class="active" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <div class="page-head centered hero-live">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <div><h2 class="page-title" data-testid="inbox-title">Notificări</h2><p class="page-sub">Ce s-a întâmplat de când nu ai fost pe aici.</p></div>
+  </div>
+
+  <div id="notifList" style="margin-bottom:38px;" data-testid="notifications-list">
+    <div class="empty"><div class="spinner"></div></div>
+  </div>
+
+  <h3 class="section-title">Mesaje trimise către tine</h3>
+  <div id="inboxList" data-testid="inbox-messages-list"></div>
+</main>
+
+<footer class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+<div id="modalRoot"></div>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { loginWithGoogle } from "./assets/firebase.js?v=20261223d";
+import { Api, toast, escapeHtml, avatarUrl, timeAgo } from "./assets/api.js?v=20261223d";
+import { icon } from "./assets/icons.js?v=20261223d";
+import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=v49";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+let currentUser = null, myProfile = null;
+const authArea = document.getElementById("authArea");
+
+function labelForType(t) {
+  return {
+    comment: { i: "comment", txt: "Cineva a comentat la postarea ta" },
+    share: { i: "share", txt: "Cineva ți-a trimis o postare" },
+    like: { i: "heart", txt: "Un like nou la postarea ta" },
+  }[t] || { i: "bell", txt: "Notificare" };
+}
+
+let lastSig = null;
+
+async function loadInbox(silent = false) {
+  if (!currentUser) return;
+  try {
+    const notifs = await Api.myNotifications();
+    const inbox = await Api.myInbox();
+    const sig = JSON.stringify([notifs.items, inbox.items]);
+    if (silent && sig === lastSig) return;
+    lastSig = sig;
+
+    const notifEl = document.getElementById("notifList");
+    notifEl.innerHTML = notifs.items.length ? notifs.items.map((n) => {
+      const L = labelForType(n.type);
+      return `
+      <div class="card notif-row ${n.read ? "" : "unread"}" data-testid="notification-row">
+        <div class="notif-icon">${icon(L.i, 17)}</div>
+        <div class="n-body"><b>${L.txt}</b> — <a href="post.html?id=${n.postId}" data-testid="notification-post-link">vezi postarea</a><time>${n.createdAt ? timeAgo(n.createdAt) : ""}</time></div>
+      </div>`;
+    }).join("") : `<div class="card empty"><span class="empty-title">Totul e liniștit.</span>Nicio notificare nouă momentan.</div>`;
+
+    if (notifs.items.some((n) => !n.read)) {
+      await Api.markNotificationsRead(notifs.items.filter((n) => !n.read).map((n) => n.id)).catch(() => {});
+    }
+
+    document.getElementById("inboxList").innerHTML = inbox.items.length ? inbox.items.map((m) => m.type === "direct" ? `
+      <div class="card notif-row"><div class="notif-icon">${icon("mail", 17)}</div><div class="n-body"><b>${escapeHtml(m.fromName)}</b>: ${escapeHtml(m.message)} — <a href="mailto:${escapeHtml(m.fromEmail)}">răspunde</a><time>${m.createdAt ? timeAgo(m.createdAt) : ""}</time></div></div>` : `
+      <div class="card notif-row" data-testid="inbox-message-row">
+        <div class="notif-icon">${icon("mail", 17)}</div>
+        <div class="n-body"><b>Postare trimisă</b>${m.message ? `: ${escapeHtml(m.message)}` : ""} — <a href="post.html?id=${m.postId}" data-testid="inbox-post-link">vezi</a><time>${m.createdAt ? timeAgo(m.createdAt) : ""}</time></div>
+      </div>`).join("") : `<div class="card empty" style="padding:34px;">Inbox gol — nimeni nu ți-a trimis încă o postare.</div>`;
+  } catch (e) {
+    if (!silent) document.getElementById("notifList").innerHTML = `<div class="card empty">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+watchAuth((user, profile) => {
+  currentUser = user;
+  myProfile = profile;
+  renderAuthArea(authArea, user, profile, { onLogin: () => loginWithGoogle().catch((e) => toast(e.message, "err")) });
+  if (!user) {
+    document.getElementById("notifList").innerHTML = `<div class="card empty"><span class="empty-title">Autentifică-te.</span>Notificările și mesajele tale sunt private.</div>`;
+    document.getElementById("inboxList").innerHTML = "";
+    return;
+  }
+  loadInbox(false);
+});
+
+startAutoRefresh(() => loadInbox(true));
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>

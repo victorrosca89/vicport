@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="description" content="Portofoliu și blog cu proiecte, articole și idei despre tehnologie, design, biologie, inginerie și educație.">
+<link rel="canonical" href="https://victorrosca89.github.io/vicport/feed/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VicPort: proiecte, articole și idei">
+<meta property="og:description" content="Portofoliu și blog cu proiecte, articole și idei despre tehnologie, design, biologie, inginerie și educație.">
+<meta property="og:url" content="https://victorrosca89.github.io/vicport/feed/">
+<meta property="og:image" content="https://victorrosca89.github.io/vicport/assets/logo-256.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "VicPort: proiecte, articole și idei", "url": "https://victorrosca89.github.io/vicport/feed/", "description": "Portofoliu și blog cu proiecte, articole și idei despre tehnologie, design, biologie, inginerie și educație.", "inLanguage": "ro"}</script>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand">
+      <img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="active" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions">
+      <div id="authArea" class="auth-area"></div>
+    </div>
+  </div>
+</header>
+
+<main class="feed-wrap">
+<div class="feed-publish admin-only"><button class="btn btn-dark admin-only" id="newPostBtn" data-testid="new-post-trigger" aria-label="Publică articol"><span id="newPostIcon"></span><span>Publică articol</span></button></div>
+  <div class="notice" id="demoNotice" hidden data-testid="demo-notice"></div>
+
+  <div class="page-head centered hero-live">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas>
+    <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <div>
+      <h1 class="page-title" data-testid="feed-title">Idei, proiecte, articole.</h1>
+    </div>
+  </div>
+  <div class="toolbar centered">
+    <div class="topic-filter" id="topicFilter" data-testid="topic-filter"></div>
+  </div>
+  <div class="tag-filter" id="tagFilter" data-testid="hashtag-filter" hidden></div>
+  <div class="active-filters" id="activeFilters" hidden data-testid="active-filters"></div>
+
+  <section class="feed" id="feedGrid" data-testid="feed-grid">
+    <div class="empty"><div class="spinner"></div></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+
+<div id="modalRoot"></div>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { initFirebase, onAuthChange, loginWithGoogle, registerWithEmail, loginWithEmail, resetPassword, logout } from "./assets/firebase.js?v=20261223d";
+import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, avatarUrl, tagLabel, profileHref, stableSig } from "./assets/api.js?v=20261223d";
+import { icon } from "./assets/icons.js?v=20261223d";
+import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, fxReset, openShareModal, likeView, paintLike, toggleLike, attachmentSummary, viewKind, displayName } from "./assets/app-common.js?v=v49";
+import { readSearch, applySearch, FILE_FILTERS } from "./assets/navsearch.js?v=v32";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("newPostIcon").innerHTML = icon("plus", 16);
+
+// ---------- Auth ----------
+let currentUser = null, myProfile = null, isAdminUser = false;
+const urlParams = new URLSearchParams(location.search);
+const authArea = document.getElementById("authArea");
+
+let loginAsked = urlParams.get("login") === "1";
+watchAuth((user, profile, isAdmin) => {
+  currentUser = user;
+  myProfile = profile;
+  isAdminUser = isAdmin;
+  renderAuthArea(authArea, user, profile, { onLogin: openAuthModal, onLogout: () => loadFeed(true) });
+  if (loginAsked && !user) { loginAsked = false; openAuthModal(); }
+});
+
+function openAuthModal() {
+  const root = document.getElementById("modalRoot");
+  root.innerHTML = `
+  <div class="modal-backdrop" id="backdrop" data-testid="auth-modal">
+    <div class="modal" style="max-width:430px;">
+      <div class="modal-head"><h2>Autentificare VicPort</h2><button class="icon-btn" id="closeModalBtn" data-testid="auth-modal-close">${icon("x", 18)}</button></div>
+      <p class="modal-sub">Intră în cont ca să comentezi și să salvezi postări.</p>
+      <button class="btn btn-ghost btn-block" id="googleBtn" data-testid="auth-google-button">${icon("home", 16)}Continuă cu Google</button>
+      <div style="text-align:center;color:var(--faint);font-size:12.5px;margin:12px 0;">sau cu email</div>
+      <div class="form-group"><label class="label" for="authEmail">Email</label><input class="input" type="email" id="authEmail" data-testid="auth-email-input" /></div>
+      <div class="form-group"><label class="label" for="authPassword">Parolă</label><input class="input" type="password" id="authPassword" data-testid="auth-password-input" /></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-dark" style="flex:1;" id="loginEmailBtn" data-testid="auth-login-button">Autentificare</button>
+        <button class="btn btn-ghost" style="flex:1;" id="registerEmailBtn" data-testid="auth-register-button">Creează cont</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("closeModalBtn").onclick = () => root.innerHTML = "";
+  document.getElementById("backdrop").onclick = (e) => { if (e.target.id === "backdrop") root.innerHTML = ""; };
+
+  document.getElementById("googleBtn").onclick = async () => {
+    try { await loginWithGoogle(); root.innerHTML = ""; toast("Autentificat cu Google."); }
+    catch (e) { toast(e.message, "err"); }
+  };
+  document.getElementById("loginEmailBtn").onclick = async () => {
+    try {
+      await loginWithEmail(document.getElementById("authEmail").value, document.getElementById("authPassword").value);
+      root.innerHTML = ""; toast("Bine ai revenit!");
+    } catch (e) { toast(e.message, "err"); }
+  };
+  document.getElementById("registerEmailBtn").onclick = async () => {
+    try {
+      await registerWithEmail(document.getElementById("authEmail").value, document.getElementById("authPassword").value);
+      root.innerHTML = ""; toast("Cont creat. Bine ai venit!");
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+// ---------- Filtre: categorie + hashtag (se anulează apăsând din nou pe cel activ) ----------
+// starea căutării vine din URL (bara de căutare din meniu): q, topic, tag, from, to, file
+let S = readSearch();
+let activeTopic = S.topic || null;
+let activeTag = S.tag || null;
+function pushFilters() {
+  S = { ...S, topic: activeTopic || undefined, tag: activeTag || undefined };
+  applySearch(S, { replace: true });
+}
+window.addEventListener("vicport:search", (e) => {
+  S = e.detail || {};
+  activeTopic = S.topic || null;
+  activeTag = S.tag || null;
+  renderTopicFilter(); renderTagFilter(); loadFeed();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+window.addEventListener("popstate", () => {
+  S = readSearch(); activeTopic = S.topic || null; activeTag = S.tag || null;
+  renderTopicFilter(); renderTagFilter(); loadFeed();
+});
+
+function renderActiveFilters(count) {
+  const box = document.getElementById("activeFilters");
+  const parts = [];
+  const fmt = (d) => new Date(d + "T00:00:00").toLocaleDateString("ro-RO", { day: "numeric", month: "short", year: "numeric" });
+  if (S.q) parts.push(["q", `${icon("search", 13)}„${escapeHtml(S.q)}”`]);
+  if (S.topic) parts.push(["topic", `${icon("layers", 13)}${escapeHtml(TOPIC_LABELS[S.topic] || S.topic)}`]);
+  if (S.tag) parts.push(["tag", `#${escapeHtml(S.tag)}`]);
+  if (S.from || S.to) parts.push(["date", `${icon("calendar", 13)}${S.from ? fmt(S.from) : "…"} — ${S.to ? fmt(S.to) : "azi"}`]);
+  if (S.file) parts.push(["file", `${icon((FILE_FILTERS[S.file] || {}).icon || "paperclip", 13)}${escapeHtml((FILE_FILTERS[S.file] || {}).label || S.file)}`]);
+  box.hidden = !parts.length;
+  if (!parts.length) { box.innerHTML = ""; return; }
+  box.innerHTML = `<span class="af-count" data-testid="search-results-count">${count} ${count === 1 ? "rezultat" : "rezultate"}</span>` +
+    parts.map(([k, html]) => `<button class="af-chip" data-k="${k}" title="Elimină filtrul" data-testid="active-filter-${k}">${html}${icon("x", 12)}</button>`).join("") +
+    `<button class="af-clear" data-clear data-testid="active-filters-clear">Șterge tot</button>`;
+  box.querySelectorAll("[data-k]").forEach((b) => (b.onclick = () => {
+    const k = b.dataset.k;
+    if (k === "date") { delete S.from; delete S.to; } else delete S[k];
+    applySearch(S, { replace: true });
+  }));
+  box.querySelector("[data-clear]").onclick = () => applySearch({}, { replace: true });
+}
+const topicFilterEl = document.getElementById("topicFilter");
+const tagFilterEl = document.getElementById("tagFilter");
+
+function renderTopicFilter() {
+  topicFilterEl.innerHTML = Object.entries(TOPIC_LABELS).map(([key, label]) => {
+    const active = activeTopic === key;
+    const st = TOPIC_STYLES[key];
+    const style = active ? `background:${st.bg};border-color:${st.bg};color:${st.fg};` : "";
+    return `<button class="chip ${active ? "active" : ""}" data-topic="${key}" aria-pressed="${active}" style="${style}" data-testid="topic-chip-${key}"><span class="dot" style="background:${active ? st.fg : st.bg};"></span>${label}</button>`;
+  }).join("");
+  topicFilterEl.querySelectorAll(".chip").forEach((btn) => {
+    btn.onclick = () => { activeTopic = activeTopic === btn.dataset.topic ? null : btn.dataset.topic; pushFilters(); };
+  });
+}
+renderTopicFilter();
+
+let knownTags = [];
+async function loadTags() {
+  try {
+    const { items } = await Api.hashtags();
+    const sig = JSON.stringify(items);
+    if (sig === JSON.stringify(knownTags)) return;
+    knownTags = items;
+    renderTagFilter();
+  } catch {}
+}
+function renderTagFilter() {
+  // Afișăm hashtagurile folosite (organizate după popularitate); cele oficiale fără postări rămân doar la publicare.
+  const used = knownTags.filter((t) => t.count > 0 || t.tag === activeTag);
+  tagFilterEl.hidden = !used.length;
+  tagFilterEl.innerHTML = used.map((t) => {
+    const active = activeTag && t.tag.toLowerCase() === activeTag.toLowerCase();
+    return `<button class="tag-btn ${active ? "active" : ""}" data-tag="${escapeHtml(t.tag)}" aria-pressed="${!!active}" data-testid="hashtag-chip">#${escapeHtml(t.tag)}<small>${t.count}</small></button>`;
+  }).join("") + (activeTag ? `<button class="tag-clear" id="clearTag" data-testid="hashtag-clear">Șterge filtrul</button>` : "");
+  tagFilterEl.querySelectorAll(".tag-btn").forEach((b) => {
+    b.onclick = () => { activeTag = activeTag && activeTag.toLowerCase() === b.dataset.tag.toLowerCase() ? null : b.dataset.tag; pushFilters(); };
+  });
+  const c = document.getElementById("clearTag");
+  if (c) c.onclick = () => { activeTag = null; pushFilters(); };
+}
+
+// ---------- Feed ----------
+const feedGrid = document.getElementById("feedGrid");
+const demoNotice = document.getElementById("demoNotice");
+let lastFeedSig = null;
+let feedItems = [];
+
+async function loadFeed(silent = false) {
+  if (!silent) {
+    fxReset(feedGrid);
+    const sk = `<div class="card sk-card" aria-hidden="true"><div class="sk sk-banner"></div><div class="sk-body"><div class="sk sk-line" style="width:38%"></div><div class="sk sk-line h24" style="width:82%"></div><div class="sk sk-line" style="width:100%"></div><div class="sk sk-line" style="width:64%"></div></div></div>`;
+    feedGrid.innerHTML = sk + sk + `<p class="slow-hint" hidden>Serverul pornește — poate dura până la 30 de secunde.</p>`;
+    setTimeout(() => { const h = feedGrid.querySelector(".slow-hint"); if (h) h.hidden = false; }, 5000);
+  }
+  try {
+    const params = { status: "published", sort: "date", limit: 24 };
+    if (activeTopic) params.topic = activeTopic;
+    if (activeTag) params.hashtag = activeTag;
+    if (S.q) params.search = S.q;
+    if (S.from) params.date_from = S.from;
+    if (S.to) params.date_to = S.to;
+    if (S.file) params.file = S.file;
+    const data = await Api.listPosts(params);
+    renderActiveFilters(data.items.length);
+    demoNotice.hidden = !window.VICPORT_DEMO;
+    demoNotice.innerHTML = icon("alert-circle", 17) + "<span><b>Mod demonstrativ</b> — backend-ul nu este conectat încă. Se afișează conținut exemplu; scrie adresa reală a API-ului în <code>assets/config.js</code> pentru postările tale.</span>";
+
+    const sig = stableSig(data.items);
+    if (silent && sig === lastFeedSig) return;
+    lastFeedSig = sig;
+    feedItems = data.items;
+
+    if (!data.items.length) {
+      const filtered = Object.keys(S).some((k) => S[k]);
+      feedGrid.innerHTML = filtered
+        ? `<div class="card empty" data-testid="search-empty"><span class="empty-title">Niciun rezultat.</span>Încearcă alt cuvânt, alt interval de date sau elimină un filtru.</div>`
+        : `<div class="card empty"><span class="empty-title">Nicio postare aici (încă).</span>${currentUser ? "Postările noi sunt publicate de administrator." : "Revino curând — feedul se actualizează automat."}</div>`;
+      return;
+    }
+    feedGrid.innerHTML = data.items.map(renderPostCard).join("");
+    applyMedia(feedGrid);
+    bindCardEvents();
+  } catch (e) {
+    if (!silent) feedGrid.innerHTML = `<div class="card empty"><span class="empty-title">Ups, o eroare la încărcare.</span>${escapeHtml(e.message)}</div>`;
+  }
+}
+
+function renderPostCard(p) {
+  const st = TOPIC_STYLES[p.topic] || { bg: "#e6e8ec", fg: "#24272B" };
+  const label = TOPIC_LABELS[p.topic] || "Diverse";
+  const cover = p.coverKey
+    ? `<div class="post-banner"><img class="post-cover-img" data-media-key="${escapeHtml(p.coverKey)}" alt="" loading="lazy" /></div>`
+    : `<div class="post-banner" style="background:${st.bg};color:${st.fg};"><span class="banner-word">${label}</span></div>`;
+  const atts = (p.attachments || []).length;
+  const attChip = atts ? `<span class="att-chip" data-testid="post-attachments-chip">${icon("paperclip", 13)}${escapeHtml(attachmentSummary(p.attachments, p.attachmentNames))}</span>` : "";
+  const lk = likeView(p.id, p.likedByMe, p.likeCount);
+  const badge = p.topic && TOPIC_LABELS[p.topic] ? `<span class="badge" style="background:${st.bg};color:${st.fg};">${label}</span>` : "";
+  return `
+  <article class="card post-card" data-id="${p.id}" data-testid="feed-post-card">
+    ${cover}
+    <div class="post-body">
+      <div class="post-top">
+        <a class="author-link" href="${profileHref(p.authorUid)}" title="Vezi profilul lui ${escapeHtml(p.authorName)}" data-testid="feed-author-link">${avatarImg(p.authorName, p.authorAvatarKey, "avatar-md")}
+        <div class="post-author"><b>${escapeHtml(p.authorName)}</b><span>${timeAgo(p.createdAt)}</span></div></a>
+        ${badge}
+        <button class="icon-btn act-bookmark" data-save="${p.id}" title="Salvează în colecție" data-testid="post-save-button">${icon("bookmark", 17)}</button>
+      </div>
+      <h3 class="post-title">${escapeHtml(p.title)}</h3>
+      <p class="post-desc">${escapeHtml(vpPlain(p.description || ""))}</p>
+      <div class="post-hashtags">${(p.hashtags || []).slice(0, 4).map((h) => `<button class="tag-chip" data-tag="${escapeHtml(tagLabel(h))}" title="Vezi postările cu #${escapeHtml(tagLabel(h))}">#${escapeHtml(tagLabel(h))}</button>`).join("")}${attChip}</div>
+      <div class="action-bar">
+        <button class="act act-like${lk.liked ? " is-liked" : ""}" data-like="${p.id}" aria-pressed="${lk.liked}" title="${lk.liked ? "Anulează like-ul" : "Apreciază"}" data-testid="post-like-button">${icon("heart", 16)}<span>${lk.count}</span></button>
+        <span class="act" data-testid="post-comments-count">${icon("comment", 16)}<span>${p.commentCount || 0}</span></span>
+        <button class="act act-share" data-share="${p.id}" data-testid="post-share-button">${icon("share", 16)}<span>Distribuie</span></button>
+        <span class="act views" data-testid="post-views-count">${icon("eye", 16)}<span>${p.views || 0}</span></span>
+      </div>
+    </div>
+  </article>`;
+}
+
+function bindCardEvents() {
+  feedGrid.querySelectorAll(".post-card").forEach((el) => {
+    el.onclick = (e) => { if (!e.target.closest("button,a")) window.location.href = `post.html?id=${el.dataset.id}`; };
+  });
+  feedGrid.querySelectorAll(".tag-chip[data-tag]").forEach((b) => {
+    b.onclick = (e) => { e.stopPropagation(); activeTag = b.dataset.tag; pushFilters(); };
+  });
+  feedGrid.querySelectorAll("[data-like]").forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      if (!currentUser) { openAuthModal(); return; }
+      const cur = { liked: btn.classList.contains("is-liked"), count: parseInt(btn.querySelector("span").textContent, 10) || 0 };
+      toggleLike(btn, btn.dataset.like, cur);
+    };
+  });
+  feedGrid.querySelectorAll("[data-save]").forEach((btn) => {
+    btn.onclick = async (e) => {
+      e.stopPropagation();
+      if (!currentUser) { openAuthModal(); return; }
+      try { await Api.save(btn.dataset.save); btn.classList.add("is-saved"); toast("Salvat în colecția ta."); }
+      catch (err) { toast(err.message, "err"); }
+    };
+  });
+  feedGrid.querySelectorAll("[data-share]").forEach((btn) => {
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const id = btn.dataset.share;
+      const post = feedItems.find((x) => x.id === id);
+      openShareModal({ url: new URL(`post.html?id=${id}`, location.href).href, title: post ? post.title : "Postare" });
+    };
+  });
+}
+
+loadFeed();
+loadTags();
+
+// ---------- Actualizare silențioasă (UI <-> server), fără indicator vizibil ----------
+startAutoRefresh(() => Promise.all([loadFeed(true), loadTags()]));
+let refreshWait = 0; // reîmprospătare la schimbare, cel mult o dată la 3 secunde
+addEventListener("vp:changed", () => { refreshWait ||= setTimeout(() => { refreshWait = 0; loadFeed(true); }, 3000); });
+
+// ---------- Publicare (doar admin — butonul apare doar pentru admini) ----------
+document.getElementById("newPostBtn").onclick = () => {
+  if (!currentUser) return openAuthModal();
+  if (!isAdminUser) return toast("Doar administratorul poate publica articole.", "err");
+  openNewPostModal();
+};
+
+const fmtSize = (n) => n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB";
+
+function openNewPostModal() {
+  const root = document.getElementById("modalRoot");
+  // Categoria și hashtagurile sunt OPȚIONALE.
+  const topicOptions = `<option value="">Fără categorie</option>` + Object.entries(TOPIC_LABELS).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+  root.innerHTML = `
+  <div class="modal-backdrop" id="backdrop" data-testid="new-post-modal">
+    <div class="modal">
+      <div class="modal-head"><h2>Articol nou</h2><button class="icon-btn" id="closeModalBtn2" data-testid="new-post-modal-close">${icon("x", 18)}</button></div>
+      <p class="modal-sub">Publică acum sau păstrează-l ca ciornă — poți edita oricând.</p>
+      <div class="form-group"><label class="label" for="pTitle">Titlu</label><input class="input" type="text" id="pTitle" data-testid="new-post-title-input" /></div>
+      <div class="form-group"><label class="label" for="pDesc">Descriere / conținut</label><textarea class="input" id="pDesc" data-testid="new-post-desc-input"></textarea></div>
+      <div class="form-group"><label class="label" for="pTopic">Categorie <span style="color:var(--faint);font-weight:500;">(opțional)</span></label><select class="input" id="pTopic" data-testid="new-post-topic-select">${topicOptions}</select></div>
+      <div class="form-group">
+        <label class="label" for="pHashtags">Hashtaguri <span style="color:var(--faint);font-weight:500;">(opțional)</span></label>
+        <input class="input" type="text" id="pHashtags" placeholder="ex: proiect, idei, 2026" data-testid="new-post-hashtags-input" />
+        <div class="tag-suggest" id="tagSuggest">${knownTags.map((t) => `<button type="button" class="tag-chip" data-add="${escapeHtml(t.tag)}">#${escapeHtml(t.tag)}</button>`).join("")}</div>
+      </div>
+      <div class="form-group"><label class="label" for="pCover">Copertă (imagine, opțional)</label><input class="input" type="file" id="pCover" accept="image/*" data-testid="new-post-cover-input" /><div class="up-grid" id="coverPrev"></div></div>
+      <div class="form-group"><label class="label" for="pAttachments">Atașamente (opțional — imagini, GIF, video, audio, PDF, orice fișier)</label><input class="input" type="file" id="pAttachments" multiple data-testid="new-post-attachments-input" /><div class="up-grid" id="attPrev" data-testid="new-post-attachments-preview"></div></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-ghost" style="flex:1;" id="saveDraftBtn" data-testid="new-post-draft-button">Salvează ciornă</button>
+        <button class="btn btn-dark" style="flex:1;" id="publishBtn" data-testid="new-post-publish-button">${icon("check-circle", 16)}Publică</button>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById("closeModalBtn2").onclick = () => closeNew();
+  document.querySelectorAll("#tagSuggest [data-add]").forEach((b) => {
+    b.onclick = () => {
+      const input = document.getElementById("pHashtags");
+      const have = input.value.split(",").map((x) => tagLabel(x.trim()).toLowerCase()).filter(Boolean);
+      if (!have.includes(b.dataset.add.toLowerCase())) input.value = (input.value.trim() ? input.value.trim().replace(/,$/, "") + ", " : "") + b.dataset.add;
+    };
+  });
+  document.getElementById("backdrop").onclick = (e) => { if (e.target.id === "backdrop") closeNew(); };
+
+  // ----- previzualizare fișiere alese (imagine/GIF/video/audio/PDF/orice) -----
+  let coverFile = null;
+  let files = [];
+  const urls = [];
+  const objUrl = (f) => { const u = URL.createObjectURL(f); urls.push(u); return u; };
+  function closeNew() { urls.forEach((u) => URL.revokeObjectURL(u)); root.innerHTML = ""; }
+  function tile(f, remove) {
+    const k = viewKind(f.name);
+    const ext = (f.name.split(".").pop() || "").slice(0, 5);
+    let inner;
+    if (k === "image" || k === "gif") inner = `<img src="${objUrl(f)}" alt="" />`;
+    else if (k === "video") inner = `<video src="${objUrl(f)}#t=0.5" muted playsinline preload="metadata"></video>`;
+    else inner = `<span class="up-ext">${icon(k === "audio" ? "music" : "file", 24)}${escapeHtml(ext)}</span>`;
+    return `<div class="up-item" title="${escapeHtml(f.name)} · ${fmtSize(f.size)}">${inner}<span class="up-name">${escapeHtml(f.name)}</span><button type="button" class="up-x" data-rm="${remove}" aria-label="Scoate">${icon("x", 12)}</button></div>`;
+  }
+  function renderPrev() {
+    document.getElementById("coverPrev").innerHTML = coverFile ? tile(coverFile, "cover") : "";
+    document.getElementById("attPrev").innerHTML = files.map((f, i) => tile(f, i)).join("");
+    root.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => {
+      if (b.dataset.rm === "cover") { coverFile = null; document.getElementById("pCover").value = ""; }
+      else files.splice(parseInt(b.dataset.rm, 10), 1);
+      renderPrev();
+    }));
+  }
+  document.getElementById("pCover").onchange = (e) => { coverFile = e.target.files[0] || null; renderPrev(); };
+  document.getElementById("pAttachments").onchange = (e) => {
+    files = files.concat([...e.target.files]);
+    e.target.value = "";
+    renderPrev();
+  };
+
+  async function submitPost(status) {
+    const title = document.getElementById("pTitle").value.trim();
+    if (!title) return toast("Titlul e obligatoriu.", "err");
+    const btn = status === "published" ? document.getElementById("publishBtn") : document.getElementById("saveDraftBtn");
+    const old = btn.innerHTML;
+    btn.disabled = true; btn.innerHTML = `<div class="spinner" style="width:16px;height:16px;border-color:rgba(255,255,255,.4);border-top-color:#fff;"></div>`;
+    try {
+      let coverKey = null;
+      if (coverFile) coverKey = (await Api.uploadFile(coverFile, "covers")).key;
+      const attachments = [];
+      for (const f of files) {
+        attachments.push((await Api.uploadFile(f, "attachments")).key);
+      }
+      const hashtags = document.getElementById("pHashtags").value.split(",").map((s) => s.trim()).filter(Boolean);
+      await Api.createPost({
+        title,
+        description: document.getElementById("pDesc").value.trim(),
+        topic: document.getElementById("pTopic").value,
+        hashtags, coverKey, attachments, status,
+      });
+      toast(status === "published" ? "Postare publicată!" : "Ciornă salvată.");
+      closeNew();
+      loadFeed(); loadTags();
+    } catch (e) {
+      toast(e.message, "err");
+      btn.disabled = false; btn.innerHTML = old;
+    }
+  }
+  document.getElementById("publishBtn").onclick = () => submitPost("published");
+  document.getElementById("saveDraftBtn").onclick = () => submitPost("draft");
+}
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/views.js?v=28"></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>

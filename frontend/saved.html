@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
+    <nav class="nav-links">
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" class="active" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main class="page-wrap">
+  <div class="page-head centered hero-live">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <div><h2 class="page-title" data-testid="saved-title">Colecția ta de lecturi</h2><p class="page-sub" id="savedCount">Postările salvate, la un loc.</p></div>
+  </div>
+  <div class="feed" id="savedGrid" style="gap:10px;" data-testid="saved-grid">
+    <div class="empty"><div class="spinner"></div></div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+<div id="modalRoot"></div>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { loginWithGoogle } from "./assets/firebase.js?v=20261223d";
+import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, escapeHtml, avatarUrl } from "./assets/api.js?v=20261223d";
+import { icon } from "./assets/icons.js?v=20261223d";
+import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=v49";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+let currentUser = null, myProfile = null;
+const authArea = document.getElementById("authArea");
+
+async function loadSaved(silent = false) {
+  if (!currentUser) return;
+  try {
+    const data = await Api.mySaved();
+    const sig = JSON.stringify(data.items);
+    const countEl = document.getElementById("savedCount");
+    countEl.textContent = data.items.length
+      ? `${data.items.length} ${data.items.length === 1 ? "postare salvată" : "postări salvate"} — citește-le oricând.`
+      : "Postările salvate, la un loc.";
+    if (silent && sig === lastSig) return;
+    lastSig = sig;
+    const grid = document.getElementById("savedGrid");
+    grid.innerHTML = data.items.length ? data.items.map((p) => {
+      const st = TOPIC_STYLES[p.topic] || { bg: "#e6e8ec", fg: "#24272B" };
+      return `
+      <div class="card post-row" data-testid="saved-post-row">
+        <span class="badge" style="background:${st.bg};color:${st.fg};">${TOPIC_LABELS[p.topic] || "Diverse"}</span>
+        <div class="pr-title">${escapeHtml(p.title)}</div>
+        <div class="pr-meta">
+          <span>${icon("heart", 14)} ${p.likeCount || 0}</span>
+          <a class="btn btn-ghost btn-sm" href="post.html?id=${p.id}" data-testid="saved-post-open">Citește ${icon("chevron-right", 14)}</a>
+          <button class="btn btn-danger btn-sm" data-unsave="${p.id}" data-testid="saved-post-remove">${icon("x", 14)}Elimină</button>
+        </div>
+      </div>`;
+    }).join("") : `
+      <div class="card empty" style="padding:64px 24px;">
+        <div style="color:var(--faint);margin-bottom:8px;">${icon("bookmark", 32)}</div>
+        <span class="empty-title">Nu ai salvat nimic încă.</span>
+        Atinge iconița de marcaj de pe orice postare din feed ca să o păstrezi aici.
+        <div style="margin-top:16px;"><a class="btn btn-dark" href="index.html" data-testid="explore-feed-button">Explorează feed-ul</a></div>
+      </div>`;
+
+    document.querySelectorAll("[data-unsave]").forEach((b) => {
+      b.onclick = async () => {
+        try { await Api.unsave(b.dataset.unsave); toast("Eliminat din salvate."); lastSig = null; loadSaved(false); }
+        catch (e) { toast(e.message, "err"); }
+      };
+    });
+  } catch (e) {
+    if (!silent) document.getElementById("savedGrid").innerHTML = `<div class="card empty">${escapeHtml(e.message)}</div>`;
+  }
+}
+
+let lastSig = null;
+
+watchAuth((user, profile) => {
+  currentUser = user;
+  myProfile = profile;
+  renderAuthArea(authArea, user, profile, { onLogin: () => loginWithGoogle().catch((e) => toast(e.message, "err")) });
+  if (!user) {
+    document.getElementById("savedGrid").innerHTML = `<div class="card empty"><span class="empty-title">Autentifică-te.</span>Salvările tale sunt private — le vezi doar tu.</div>`;
+    return;
+  }
+  loadSaved(false);
+});
+
+startAutoRefresh(() => loadSaved(true));
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort <em>Admin</em></a>
+    <nav class="nav-links">
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main class="container" style="max-width:1140px;">
+  <div class="page-head centered hero-live">
+    <canvas class="hero-canvas" aria-hidden="true"></canvas><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+    <div>
+      <h2 class="page-title" style="display:flex;align-items:center;gap:10px;justify-content:center;">Studio <span class="badge badge-admin" id="adminBadge" hidden data-testid="admin-badge"></span></h2>
+      <p class="page-sub">Panoul de control VicPort — postări, utilizatori, moderare și stocare.</p>
+    </div>
+    <div class="head-actions" style="justify-content:center;"><a class="btn btn-ghost btn-sm" href="files.html" id="filesLink" data-testid="open-files-link">Manager Fișiere</a></div>
+  </div>
+
+  <div id="gate" class="card empty" data-testid="admin-gate"><div class="spinner"></div></div>
+
+  <div id="adminRoot" class="card admin-panel" style="display:none;" data-testid="admin-panel">
+    <div class="admin-tabs" data-testid="admin-tabs">
+      <button class="tab-btn active" data-tab="dashboard" data-testid="admin-tab-dashboard"></button>
+      <button class="tab-btn" data-tab="posts" data-testid="admin-tab-posts"></button>
+      <button class="tab-btn" data-tab="users" data-testid="admin-tab-users"></button>
+      <button class="tab-btn" data-tab="comments" data-testid="admin-tab-comments"></button>
+      <button class="tab-btn" data-tab="audit" data-testid="admin-tab-audit"></button>
+    </div>
+    <section class="tab-content" id="tabContent"></section>
+  </div>
+</main>
+
+<footer class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { loginWithGoogle } from "./assets/firebase.js?v=20261223d";
+import { Api, toast, escapeHtml } from "./assets/api.js?v=20261223d";
+import { icon } from "./assets/icons.js?v=20261223d";
+import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=v49";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+document.getElementById("adminBadge").innerHTML = icon("shield", 13) + "Administrator";
+document.getElementById("filesLink").innerHTML = icon("folder", 15) + "Manager Fișiere";
+document.querySelector('[data-tab="dashboard"]').innerHTML = icon("activity", 16) + "Panou general";
+document.querySelector('[data-tab="posts"]').innerHTML = icon("edit", 16) + "Postări";
+document.querySelector('[data-tab="users"]').innerHTML = icon("user", 16) + "Utilizatori";
+document.querySelector('[data-tab="comments"]').innerHTML = icon("comment", 16) + "Moderare";
+document.querySelector('[data-tab="audit"]').innerHTML = icon("file", 16) + "Audit log";
+
+let isAdminHere = false;
+
+watchAuth(async (user, profile, isAdmin) => {
+  isAdminHere = isAdmin;
+  const authArea = document.getElementById("authArea");
+  renderAuthArea(authArea, user, profile, { onLogin: () => loginWithGoogle().catch((e) => toast(e.message, "err")) });
+  if (!user) {
+    document.getElementById("gate").innerHTML = `<span class="empty-title">Acces restricționat.</span>Autentifică-te cu contul de administrator (Roșca Victor) pentru acces.`;
+    return;
+  }
+  try {
+    await Api.adminStats(); // dacă trece, e admin
+    if (document.getElementById("adminRoot").style.display === "block") return;
+    document.getElementById("gate").style.display = "none";
+    document.getElementById("adminBadge").hidden = false;
+    document.getElementById("adminRoot").style.display = "block";
+    renderTab("dashboard");
+  } catch (e) {
+    document.getElementById("gate").innerHTML = `<span class="empty-title">Acces interzis.</span>Acest cont nu are privilegii de administrator.`;
+  }
+});
+
+document.querySelectorAll(".admin-tabs .tab-btn").forEach((btn) => {
+  btn.onclick = () => {
+    document.querySelectorAll(".admin-tabs .tab-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderTab(btn.dataset.tab);
+  };
+});
+
+const tabContent = document.getElementById("tabContent");
+
+async function renderTab(tab) {
+  tabContent.innerHTML = `<div class="empty"><div class="spinner"></div></div>`;
+  if (tab === "dashboard") return renderDashboard();
+  if (tab === "posts") return renderPosts();
+  if (tab === "users") return renderUsers();
+  if (tab === "comments") return renderComments();
+  if (tab === "audit") return renderAudit();
+}
+
+async function renderDashboard(silent = false) {
+  try {
+    const stats = await Api.adminStats();
+    const sig = JSON.stringify(stats);
+    if (silent && (lastDashSig === null || sig === lastDashSig)) return;
+    lastDashSig = sig;
+    const used = (stats.storageUsedBytes / 1024 ** 3).toFixed(2);
+    const quota = (stats.storageQuotaBytes / 1024 ** 3).toFixed(0);
+    tabContent.innerHTML = `
+      <div class="stat-grid" data-testid="admin-stat-grid">
+        <div class="card stat-box stat-card"><div class="num" data-testid="stat-posts">${stats.posts}</div><div class="lbl">Postări</div></div>
+        <div class="card stat-card"><div class="num" data-testid="stat-users">${stats.users}</div><div class="lbl">Utilizatori</div></div>
+        <div class="card stat-card"><div class="num" data-testid="stat-comments">${stats.comments}</div><div class="lbl">Comentarii</div></div>
+        <div class="card stat-card"><div class="num" data-testid="stat-likes">${stats.likes}</div><div class="lbl">Like-uri</div></div>
+        <div class="card stat-card"><div class="num" data-testid="stat-storage">${used} / ${quota} GiB</div><div class="lbl">Stocare folosită</div></div>
+      </div>`;
+  } catch (e) {
+    if (!silent) tabContent.innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`;
+  }
+}
+let lastDashSig = null;
+
+async function renderPosts() {
+  try {
+    const data = await Api.adminListPosts();
+    tabContent.innerHTML = `<h3 style="font-size:17px;font-weight:800;margin:0 0 12px;text-align:center;">Management postări</h3>
+    <div class="table-scroll" data-testid="admin-posts-table"><table>
+      <thead><tr><th>Titlu</th><th>Topic</th><th>Status</th><th>Like</th><th></th></tr></thead>
+      <tbody>${data.items.map((p) => `<tr>
+        <td class="cell-main">${escapeHtml(p.title)}</td>
+        <td>${escapeHtml(p.topic || "—")}</td>
+        <td><span class="pill ${p.status === "published" ? "pill-ok" : "pill-warn"}">${p.status === "published" ? "Publicat" : "Ciornă"}</span></td>
+        <td>${p.likeCount || 0}</td>
+        <td><div class="row-actions"><a class="btn btn-ghost btn-sm" href="post.html?id=${p.id}" data-testid="admin-post-open">${icon("external", 14)}Deschide</a><button class="btn btn-danger btn-sm" data-del="${p.id}" data-testid="admin-post-delete">${icon("trash", 14)}Șterge</button></div></td>
+      </tr>`).join("")}</tbody>
+    </table></div>`;
+    tabContent.querySelectorAll("[data-del]").forEach((b) => (b.onclick = async () => {
+      if (!confirm("Ștergi definitiv această postare?")) return;
+      await Api.adminDeletePost(b.dataset.del); toast("Postare ștearsă."); renderPosts();
+    }));
+  } catch (e) { tabContent.innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`; }
+}
+
+async function renderUsers() {
+  try {
+    const data = await Api.adminListUsers();
+    tabContent.innerHTML = `<h3 style="font-size:17px;font-weight:800;margin:0 0 12px;text-align:center;">Utilizatori</h3>
+    <div class="table-scroll" data-testid="admin-users-table"><table>
+      <thead><tr><th>Nume</th><th>Rol</th><th>Status</th><th></th></tr></thead>
+      <tbody>${data.items.map((u) => `<tr>
+        <td class="cell-main"><a href="profile.html?uid=${encodeURIComponent(u.uid)}" style="text-decoration:underline;text-underline-offset:3px;">${escapeHtml(u.displayName || u.uid)}</a></td>
+        <td>${escapeHtml(u.role)}</td>
+        <td>${u.banned ? '<span class="pill pill-err">Banat</span>' : '<span class="pill pill-ok">Activ</span>'}${u.postingDisabled ? ' <span class="pill pill-warn">Fără postare</span>' : ""}</td>
+        <td><div class="row-actions">
+          ${u.role === "owner" ? "" : (u.postingDisabled
+            ? `<button class="btn btn-ghost btn-sm" data-post-on="${u.uid}" data-testid="admin-user-posting-on">Activează postarea</button>`
+            : `<button class="btn btn-ghost btn-sm" data-post-off="${u.uid}" data-testid="admin-user-posting-off">Dezactivează postarea</button>`)}
+          ${u.banned
+            ? `<button class="btn btn-ghost btn-sm" data-unban="${u.uid}" data-testid="admin-user-unban">Deblochează</button>`
+            : `<button class="btn btn-ghost btn-sm" data-ban="${u.uid}" data-testid="admin-user-ban">Ban</button>
+               <button class="btn btn-ghost btn-sm" data-suspend="${u.uid}" data-testid="admin-user-suspend">Suspendă 7 zile</button>`}
+        </div></td>
+      </tr>`).join("")}</tbody>
+    </table></div>`;
+    tabContent.querySelectorAll("[data-post-off]").forEach((b) => (b.onclick = async () => { try { await Api.adminSetPosting(b.dataset.postOff, true); toast("Postarea dezactivată pentru acest utilizator."); renderUsers(); } catch (e) { toast(e.message, "err"); } }));
+    tabContent.querySelectorAll("[data-post-on]").forEach((b) => (b.onclick = async () => { try { await Api.adminSetPosting(b.dataset.postOn, false); toast("Postarea reactivată."); renderUsers(); } catch (e) { toast(e.message, "err"); } }));
+    tabContent.querySelectorAll("[data-ban]").forEach((b) => (b.onclick = async () => { await Api.adminBan(b.dataset.ban); toast("Utilizator banat."); renderUsers(); }));
+    tabContent.querySelectorAll("[data-unban]").forEach((b) => (b.onclick = async () => { await Api.adminUnban(b.dataset.unban); toast("Utilizator deblocat."); renderUsers(); }));
+    tabContent.querySelectorAll("[data-suspend]").forEach((b) => (b.onclick = async () => { await Api.adminSuspend(b.dataset.suspend, 7); toast("Suspendat 7 zile."); renderUsers(); }));
+  } catch (e) { tabContent.innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`; }
+}
+
+async function renderComments() {
+  tabContent.innerHTML = `<h3 style="font-size:17px;font-weight:800;margin:0 0 12px;text-align:center;">Moderare comentarii</h3>
+  <p style="color:var(--muted);max-width:60ch;margin:0 auto;text-align:center;">Vizitează fiecare postare pentru a modera comentariile individual — endpointurile de ascundere/afișare sunt active prin API (<span class="mono">/api/admin/comments/&#123;id&#125;/hide</span>).</p>`;
+}
+
+async function renderAudit() {
+  try {
+    const data = await Api.adminAuditLogs();
+    tabContent.innerHTML = `<h3 style="font-size:17px;font-weight:800;margin:0 0 12px;text-align:center;">Audit log</h3>
+    <div class="table-scroll" data-testid="admin-audit-table"><table>
+      <thead><tr><th>Acțiune</th><th>UID</th><th>IP</th><th>Detalii</th></tr></thead>
+      <tbody>${data.items.map((l) => `<tr>
+        <td class="cell-main">${escapeHtml(l.action)}</td>
+        <td class="mono">${escapeHtml(l.uid)}</td>
+        <td class="mono">${escapeHtml(l.ip || "-")}</td>
+        <td><code class="mono">${escapeHtml(JSON.stringify(l.extra || {}))}</code></td>
+      </tr>`).join("")}</tbody>
+    </table></div>`;
+  } catch (e) { tabContent.innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`; }
+}
+
+// Panoul general se actualizează automat la fiecare 2 secunde
+startAutoRefresh(() => {
+  if (!isAdminHere) return;
+  const active = document.querySelector(".admin-tabs .tab-btn.active");
+  if (active && active.dataset.tab === "dashboard") return renderDashboard(true);
+});
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>

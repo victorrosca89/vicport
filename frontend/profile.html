@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
+    <nav class="nav-links">
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main class="page-wrap pf-wrap">
+  <section class="pf-hero" id="pfHero" data-testid="profile-card">
+    <div class="empty"><div class="spinner"></div></div>
+  </section>
+
+  <div class="pf-section-head" id="postsHead" hidden>
+    <h3 class="section-title" id="postsTitle">Postări</h3>
+  </div>
+  <div class="pf-posts" id="myPosts" data-testid="my-posts-list"></div>
+</main>
+
+<footer class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+<div id="modalRoot"></div>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { loginWithGoogle } from "./assets/firebase.js?v=20261223d";
+import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, escapeHtml, avatarUrl, fmtDate, stableSig } from "./assets/api.js?v=20261223d";
+import { icon } from "./assets/icons.js?v=20261223d";
+import { watchAuth, renderAuthArea, startAutoRefresh, openImageEditor, avatarFor, resolveMedia, applyMedia, forgetMedia } from "./assets/app-common.js?v=v49";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+const params = new URLSearchParams(location.search);
+const wantedUid = params.get("uid") || params.get("u");   // profilul altcuiva (ex. Administratorul); lipsă = profilul meu
+let currentUser = null, myProfile = null, viewed = null, authReady = false;
+const authArea = document.getElementById("authArea");
+const hero = document.getElementById("pfHero");
+
+watchAuth((user, profile) => {
+  currentUser = user; myProfile = profile; authReady = true;
+  renderAuthArea(authArea, user, profile, { onLogin: () => loginWithGoogle().catch((e) => toast(e.message, "err")) });
+  init();
+});
+
+const isMe = () => !!(currentUser && viewed && viewed.uid === currentUser.uid);
+
+async function init() {
+  const uid = wantedUid || (currentUser && currentUser.uid);
+  if (!uid) {
+    hero.innerHTML = `<div class="empty"><span class="empty-title">Autentifică-te.</span>Profilul tău, poza de profil, coperta și postările tale trăiesc aici.</div>`;
+    document.getElementById("postsHead").hidden = true; document.getElementById("myPosts").innerHTML = "";
+    return;
+  }
+  try {
+    viewed = (currentUser && uid === currentUser.uid && myProfile) ? { ...myProfile, uid } : { ...(await Api.getUser(uid)), uid };
+    document.title = `${viewed.displayName || "Profil"} · VicPort`;
+    renderHero();
+    loadPosts(false);
+  } catch (e) {
+    hero.innerHTML = `<div class="empty"><span class="empty-title">Profil indisponibil.</span>${escapeHtml(e.message)}</div>`;
+  }
+}
+
+// ---------- Copertă + poză + date (cu editare pentru profilul meu) ----------
+let postStats = { posts: 0, likes: 0, views: 0 };
+function renderHero() {
+  const p = viewed, me = isMe();
+  const name = p.displayName || "Utilizator";
+  const roleLabel = p.ownerTag || p.role === "admin" || p.role === "owner" ? "Admin" : "";
+  hero.innerHTML = `
+    <div class="pf-cover" id="pfCover" data-testid="profile-cover">
+      <span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
+      ${p.coverKey ? `<img class="pf-cover-img" id="coverImg" alt="" />` : ""}
+      ${me ? `<div class="pf-cover-actions">
+        <button class="glass-btn" id="coverEdit" data-testid="cover-edit-button">${icon("camera", 15)}<span>${p.coverKey ? "Editează coperta" : "Adaugă copertă"}</span></button>
+        ${p.coverKey ? `<button class="glass-btn icon-only" id="coverDel" title="Șterge coperta" aria-label="Șterge coperta">${icon("trash", 15)}</button>` : ""}
+      </div>` : ""}
+    </div>
+    <div class="pf-main">
+      <div class="pf-avatar-wrap">
+        <img class="pf-avatar" id="pfAvatar" src="${avatarUrl(name)}" alt="" data-testid="profile-avatar" />
+        ${me ? `<button class="avatar-edit-btn" id="avatarEditBtn" title="Editează poza de profil" aria-label="Editează poza de profil" data-testid="avatar-change-button">${icon("camera", 15)}</button>` : ""}
+      </div>
+      <div class="pf-id">
+        <div class="pf-kicker">${me ? "Profilul meu" : "Profil public"}</div>
+        <h1 class="pf-name" data-testid="profile-title">${escapeHtml(name)}</h1>
+        ${roleLabel ? `<span class="pf-role">${icon("shield", 13)}${escapeHtml(roleLabel)}</span>` : ""}
+      </div>
+      ${me ? `<div class="pf-actions"><button class="btn btn-ghost" id="editProfileBtn" data-testid="profile-edit-button">${icon("edit", 15)}Editează profilul</button></div>` : ""}
+    </div>
+    <p class="pf-bio" data-testid="profile-bio">${p.bio ? escapeHtml(p.bio) : (me ? "Adaugă o biografie — apasă „Editează profilul”." : "")}</p>
+    <div class="pf-stats">
+      <div><b id="stPosts">${postStats.posts}</b><span>Postări</span></div>
+      <div><b id="stLikes">${postStats.likes}</b><span>Aprecieri</span></div>
+      <div><b id="stViews">${postStats.views}</b><span>Vizualizări</span></div>
+    </div>`;
+  if (p.coverKey) {
+    const im = document.getElementById("coverImg");
+    resolveMedia(p.coverKey).then((u) => { if (u && im) { im.onload = () => im.classList.add("media-loaded"); im.src = u; } });
+  }
+  avatarFor(name, p.avatarKey).then((u) => { const a = document.getElementById("pfAvatar"); if (a && u) a.src = u; });
+  if (me) {
+    document.getElementById("coverEdit").onclick = () => editImage("cover");
+    const del = document.getElementById("coverDel"); if (del) del.onclick = removeCover;
+    document.getElementById("avatarEditBtn").onclick = () => editImage("avatar");
+    document.getElementById("editProfileBtn").onclick = openEditProfile;
+  }
+}
+
+// ---------- Editor: poză de profil (cerc) și copertă (3:1) ----------
+const CFG = {
+  avatar: { title: "Poza de profil", shape: "circle", aspect: 1, outW: 640, outH: 640, folder: "avatars", file: "poza-profil.jpg", sub: "Mută și mărește imaginea ca să încapă frumos în cerc." },
+  cover: { title: "Coperta profilului", shape: "rect", aspect: 3, outW: 1800, outH: 600, folder: "covers", file: "coperta.jpg", sub: "Așa va arăta coperta, pe calculator și pe telefon." },
+};
+function pickFile() {
+  return new Promise((res) => {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.onchange = () => res(inp.files[0] || null);
+    inp.click();
+  });
+}
+async function editImage(kind) {
+  const c = CFG[kind], p = myProfile || viewed || {};
+  const origKey = p[kind + "OriginalKey"], curKey = p[kind + "Key"], frame = p[kind + "Frame"];
+  let opts = { title: c.title, sub: c.sub, shape: c.shape, aspect: c.aspect, outW: c.outW, outH: c.outH, onSave: (r) => saveImage(kind, r) };
+  if (origKey) opts = { ...opts, imageKey: origKey, frame };           // originalul + pozițiile salvate
+  else if (curKey) opts = { ...opts, imageKey: curKey };               // doar imaginea deja decupată
+  else { const f = await pickFile(); if (!f) return; opts = { ...opts, file: f }; }
+  openImageEditor(opts);
+}
+async function saveImage(kind, { blob, original, frame }) {
+  const c = CFG[kind];
+  const up = await Api.uploadFile(new File([blob], c.file, { type: "image/jpeg" }), c.folder);
+  const patch = { [kind + "Key"]: up.key, [kind + "Frame"]: frame };
+  let newOrig = null;
+  if (original) { newOrig = (await Api.uploadFile(original, "originals")).key; patch[kind + "OriginalKey"] = newOrig; }
+  const prev = myProfile || {};
+  const saved = await Api.updateMyProfile(patch);
+  myProfile = { ...prev, ...saved };
+  viewed = { ...viewed, ...saved, uid: currentUser.uid };
+  [prev[kind + "Key"]].filter((k) => k && k !== up.key).forEach((k) => { forgetMedia(k); Api.deleteObject(k).catch(() => {}); });
+  if (newOrig && prev[kind + "OriginalKey"] && prev[kind + "OriginalKey"] !== newOrig) Api.deleteObject(prev[kind + "OriginalKey"]).catch(() => {});
+  toast(kind === "avatar" ? "Poza de profil a fost actualizată!" : "Coperta a fost actualizată!");
+  renderHero();
+}
+async function removeCover() {
+  if (!confirm("Ștergi coperta?")) return;
+  try {
+    const prev = myProfile || {};
+    const saved = await Api.updateMyProfile({ coverKey: "", coverOriginalKey: "" });
+    [prev.coverKey, prev.coverOriginalKey].filter(Boolean).forEach((k) => Api.deleteObject(k).catch(() => {}));
+    myProfile = { ...prev, ...saved, coverKey: "", coverOriginalKey: "" };
+    viewed = { ...viewed, coverKey: "", coverOriginalKey: "" };
+    toast("Coperta a fost ștearsă."); renderHero();
+  } catch (e) { toast(e.message, "err"); }
+}
+
+function openEditProfile() {
+  const root = document.getElementById("modalRoot");
+  const p = myProfile || viewed || {};
+  root.innerHTML = `
+  <div class="modal-backdrop" id="backdrop">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head"><h2>Editează profilul</h2><button class="icon-btn" id="closeM" aria-label="Închide">${icon("x", 18)}</button></div>
+      <div class="form-group"><label class="label" for="dName">Nume afișat</label><input class="input" id="dName" maxlength="60" value="${escapeHtml(p.displayName || "")}" data-testid="profile-name-input" /></div>
+      <div class="form-group"><label class="label" for="dBio">Biografie</label><textarea class="input" id="dBio" maxlength="500" data-testid="profile-bio-input">${escapeHtml(p.bio || "")}</textarea></div>
+      <button class="btn btn-dark btn-block" id="saveProfileBtn" data-testid="profile-save-button">${icon("check-circle", 16)}Salvează</button>
+    </div>
+  </div>`;
+  const close = () => (root.innerHTML = "");
+  document.getElementById("closeM").onclick = close;
+  document.getElementById("backdrop").onclick = (e) => { if (e.target.id === "backdrop") close(); };
+  document.getElementById("saveProfileBtn").onclick = async () => {
+    try {
+      const saved = await Api.updateMyProfile({ displayName: document.getElementById("dName").value, bio: document.getElementById("dBio").value });
+      myProfile = { ...(myProfile || {}), ...saved }; viewed = { ...viewed, ...saved, uid: currentUser.uid };
+      toast("Profil actualizat."); close(); renderHero();
+    } catch (e) { toast(e.message, "err"); }
+  };
+}
+
+// ---------- Postările autorului (cu auto-refresh) ----------
+let lastSig = null;
+async function loadPosts(silent) {
+  if (!viewed) return;
+  const box = document.getElementById("myPosts");
+  try {
+    const pub = await Api.listPosts({ author: viewed.uid, status: "published", limit: 50 });
+    const drafts = isMe() ? await Api.listPosts({ author: viewed.uid, status: "draft", limit: 50 }).catch(() => ({ items: [] })) : { items: [] };
+    const all = [...pub.items, ...drafts.items];
+    const sig = stableSig([all, isMe()]);
+    if (silent && sig === lastSig) return;
+    lastSig = sig;
+    postStats = { posts: pub.items.length, likes: pub.items.reduce((a, p) => a + (p.likeCount || 0), 0), views: pub.items.reduce((a, p) => a + (p.views || 0), 0) };
+    for (const [id, v] of [["stPosts", postStats.posts], ["stLikes", postStats.likes], ["stViews", postStats.views]]) { const el = document.getElementById(id); if (el) el.textContent = v; }
+    const head = document.getElementById("postsHead");
+    head.hidden = false;
+    document.getElementById("postsTitle").textContent = isMe() ? "Postările mele" : `Postările lui ${viewed.displayName || "acest utilizator"}`;
+    box.innerHTML = all.length ? all.map(renderPost).join("") : `<div class="card empty pf-empty"><span class="empty-title">Nicio postare încă.</span>${isMe() ? "Publică prima postare din feed." : "Revino curând."}</div>`;
+    applyMedia(box);
+  } catch (e) {
+    if (!silent) box.innerHTML = `<div class="card empty pf-empty">${escapeHtml(e.message)}</div>`;
+  }
+}
+function renderPost(p) {
+  const st = TOPIC_STYLES[p.topic] || { bg: "#e6e8ec", fg: "#24272B" };
+  const label = TOPIC_LABELS[p.topic] || "";
+  const thumb = p.coverKey
+    ? `<img data-media-key="${escapeHtml(p.coverKey)}" alt="" loading="lazy" />`
+    : `<span class="pf-word">${label || "Diverse"}</span>`;
+  return `
+  <a class="pf-post" href="post.html?id=${p.id}" data-testid="profile-post-row">
+    <div class="pf-thumb" style="background:${st.bg};color:${st.fg};">${thumb}
+      ${label ? `<span class="badge pf-topic" style="background:${st.bg};color:${st.fg};">${label}</span>` : ""}
+      ${p.status === "draft" ? `<span class="badge pf-draft">Ciornă</span>` : ""}
+    </div>
+    <div class="pf-post-body">
+      <div class="pf-post-title">${escapeHtml(p.title)}</div>
+      <div class="pf-post-date">${p.createdAt ? fmtDate(p.createdAt) : ""}</div>
+      <div class="pf-meta">
+        <span>${icon("heart", 14)}<em>${p.likeCount || 0}</em></span>
+        <span>${icon("comment", 14)}<em>${p.commentCount || 0}</em></span>
+        <span>${icon("eye", 14)}<em>${p.views || 0}</em></span>
+        <span class="pf-open">${icon("chevron-right", 16)}</span>
+      </div>
+    </div>
+  </a>`;
+}
+
+startAutoRefresh(() => loadPosts(true));
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# VicPort
+> Platformă de portofoliu și blog a lui Roșca Victor: proiecte, articole și idei.
+
+## Pagini
+- [VicPort: proiecte, articole și idei](https://victorrosca89.github.io/vicport/feed/): Portofoliu și blog cu proiecte, articole și idei despre tehnologie, design, biologie, inginerie și educație.
+- [Despre VicPort](https://victorrosca89.github.io/vicport/about/): Ce este VicPort, platforma de portofoliu și blog a lui Roșca Victor.
+- [VicPort pentru Windows](https://victorrosca89.github.io/vicport/instalare/): Descarcă aplicația VicPort pentru Windows 10 și 11 și vezi cerințele minime.
+- [Termenii și condițiile VicPort](https://victorrosca89.github.io/vicport/termeni/): Regulile de folosire a platformei VicPort și prelucrarea datelor personale.

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chat — VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css?v=v49" />
+<script>
+/* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
+window.addEventListener("error", function (e) {
+  if (document.getElementById("vp-boot-error")) return;
+  var m = String(e && e.message || "");
+  if (!/export|import|module|Unexpected token|Failed to fetch/i.test(m) && !(e.target && e.target.tagName === "SCRIPT")) return;
+  var d = document.createElement("div");
+  d.id = "vp-boot-error";
+  d.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#17191d;color:#fff;padding:14px 18px;border-radius:12px;font:500 14px/1.5 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";
+  d.textContent = "VicPort nu s-a încărcat complet: fișierele din folderul assets/ lipsesc sau sunt vechi. Urcă TOATE fișierele din arhivă (inclusiv assets/) și reîncarcă pagina cu Ctrl+F5. Detalii: " + m;
+  document.body.appendChild(d);
+});
+</script>
+<link rel="manifest" href="manifest.json" />
+<style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=28"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v38"></script>
+<script src="assets/prefs.js?v=v49"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
+    <nav class="nav-links">
+      <a href="index.html" data-testid="nav-link-feed">Feed</a>
+      <a href="despre.html">Despre</a>
+      <a href="saved.html" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox.html" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio.html" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main id="chatPage"></main>
+<main hidden class="about-wrap">
+  <section class="about-hero">
+    <canvas class="hero-canvas" id="heroCanvas" aria-hidden="true"></canvas>
+    <span class="orb o1" aria-hidden="true"></span><span class="orb o2" aria-hidden="true"></span><span class="orb o3" aria-hidden="true"></span>
+    <h1 class="about-title">VicPort</h1>
+    <p class="about-lead">Un loc curat pentru proiecte, articole și idei — publicate și curate personal de Roșca Victor, fără algoritmi care decid ce vezi.</p>
+    <div class="about-cta">
+      <a class="btn btn-dark" href="index.html">Deschide feedul</a>
+      <a class="btn btn-ghost" href="#recente">Cele mai recente postări</a>
+    </div>
+  </section>
+
+  <div class="marquee" aria-label="Hashtaguri" data-testid="tag-marquee"><div class="marquee-track" id="tagTrack"></div></div>
+
+  <section class="about-section">
+    <h2 class="about-h">Ce găsești aici</h2>
+    <div class="about-grid">
+      <div class="card about-card"><span class="about-dot" style="background:#3978B9"></span><h3>Portofoliu</h3><p>Proiecte și lucrări, prezentate clar, cu imagini, video și fișiere atașate.</p></div>
+      <div class="card about-card"><span class="about-dot" style="background:#E85B3F"></span><h3>Blog</h3><p>Articole despre tehnologie, design, biologie, inginerie și educație.</p></div>
+      <div class="card about-card"><span class="about-dot" style="background:#5C946A"></span><h3>Comunitate</h3><p>Poți aprecia, comenta, salva și distribui postările — inclusiv cu un cod QR.</p></div>
+    </div>
+  </section>
+
+  <section class="about-section">
+    <h2 class="about-h">Cum funcționează</h2>
+    <div class="about-steps">
+      <div class="about-step"><b>Citești</b><p>Feedul arată postările în ordine cronologică. Le filtrezi după categorie sau hashtag.</p></div>
+      <div class="about-step"><b>Interacționezi</b><p>Like-ul și comentariul apar imediat; se salvează în fundal.</p></div>
+      <div class="about-step"><b>Distribui</b><p>Fiecare postare are un link și un cod QR gata de scanat.</p></div>
+      <div class="about-step"><b>Administrezi</b><p>Doar administratorul publică, vede orice postare și poate dezactiva postarea unui utilizator.</p></div>
+    </div>
+  </section>
+
+  <section class="about-section" id="recente">
+    <div class="about-head-row"><h2 class="about-h" style="margin:0;">Cele mai recente postări</h2><a class="about-more" href="index.html">Vezi toate</a></div>
+    <div class="about-posts" id="recentPosts" data-testid="recent-posts"><div class="empty"><div class="spinner"></div></div></div>
+  </section>
+  <section class="about-section" id="creatorSection" hidden>
+    <h2 class="about-h">Creatorul</h2>
+    <a class="card about-card about-creator" id="creatorCard" data-testid="about-creator-card"></a>
+  </section>
+</main>
+
+<footer hidden class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { Api, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, tagLabel } from "./assets/api.js?v=20261223d";
+import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, getOwnerUid, avatarFor } from "./assets/app-common.js?v=v49";
+
+document.getElementById("year").textContent = new Date().getFullYear();
+watchAuth((user, profile) => renderAuthArea(document.getElementById("authArea"), user, profile));
+
+const box = document.getElementById("recentPosts");
+let lastSig = null;
+
+function card(p) {
+  const st = TOPIC_STYLES[p.topic] || { bg: "#e6e8ec", fg: "#24272B" };
+  const label = TOPIC_LABELS[p.topic] || "Diverse";
+  const thumb = p.coverKey
+    ? `<div class="rp-thumb"><img data-media-key="${escapeHtml(p.coverKey)}" alt="" loading="lazy" /></div>`
+    : `<div class="rp-thumb" style="background:${st.bg};color:${st.fg};"><span>${escapeHtml(label)}</span></div>`;
+  return `<a class="card rp-card" href="post.html?id=${encodeURIComponent(p.id)}" data-testid="recent-post">
+    ${thumb}
+    <div class="rp-body">
+      <div class="rp-meta">${avatarImg(p.authorName, p.authorAvatarKey, "avatar-sm")}<span>${escapeHtml(p.authorName)}</span><span class="rp-dot">·</span><span>${timeAgo(p.createdAt)}</span></div>
+      <h3>${escapeHtml(p.title)}</h3>
+      <p>${escapeHtml(p.description || "")}</p>
+      <div class="rp-tags">${(p.hashtags || []).slice(0, 3).map((h) => `<span class="tag-chip">#${escapeHtml(tagLabel(h))}</span>`).join("")}</div>
+    </div>
+  </a>`;
+}
+
+async function load(silent = false) {
+  try {
+    const data = await Api.listPosts({ status: "published", sort: "date", limit: 6 });
+    const sig = JSON.stringify(data.items.map((p) => [p.id, p.title, p.coverKey]));
+    if (silent && sig === lastSig) return;
+    lastSig = sig;
+    box.innerHTML = data.items.length
+      ? data.items.map(card).join("")
+      : `<div class="card empty"><span class="empty-title">Nicio postare încă.</span>Revino curând.</div>`;
+    applyMedia(box);
+  } catch (e) {
+    if (!silent) box.innerHTML = `<div class="card empty"><span class="empty-title">Nu am putut încărca postările.</span>${escapeHtml(e.message)}</div>`;
+  }
+}
+
+(async () => {
+  let tags = [];
+  try { tags = (await Api.hashtags()).items.map((t) => t.tag); } catch {}
+  if (!tags.length) tags = ["Programming", "Design", "Biology", "Education", "Robotics", "Music", "History"];
+  const row = tags.map((t) => `<span class="m-tag">#${escapeHtml(tagLabel(t))}</span>`).join("");
+  document.getElementById("tagTrack").innerHTML = row + row + row + row;   // 2 jumătăți identice => buclă fără sărituri
+})();
+
+load();
+startAutoRefresh(() => load(true), 5000);
+
+// profilul public al administratorului
+(async () => {
+  try {
+    const uid = await getOwnerUid();
+    if (!uid) return;
+    const u = await Api.getUser(uid);
+    const name = u.displayName || "Roșca Victor";
+    const card = document.getElementById("creatorCard");
+    card.href = `profile.html?uid=${encodeURIComponent(uid)}`;
+    card.innerHTML = `<img class="avatar" alt="" /><div><b></b><p></p></div>`;
+    card.querySelector("b").textContent = name;
+    card.querySelector("p").textContent = u.bio || "Vezi profilul, postările și biografia administratorului.";
+    card.querySelector("img").src = await avatarFor(name, u.avatarKey);
+    document.getElementById("creatorSection").hidden = false;
+  } catch {}
+})();
+</script>
+<script src="assets/winter.js?v=12" defer></script>
+<script type="module" src="assets/contact.js?v=30"></script>
+<script src="assets/emoji.js?v=v41" defer></script>
+<script type="module" src="assets/extras.js?v=28"></script>
+</body>
+</html>
