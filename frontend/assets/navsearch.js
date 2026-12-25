@@ -3,7 +3,7 @@
 // Starea trăiește în URL (index.html?q=..&topic=..&tag=..&from=..&to=..&file=..), deci rezultatele
 // se pot distribui și funcționează cu butonul „înapoi".
 // ======================================================================
-import { Api, TOPIC_LABELS, TOPIC_STYLES, escapeHtml } from "./api.js?v=20261223d";
+import { Api, TOPIC_LABELS, TOPIC_STYLES, escapeHtml } from "./api.js?v=v54";
 import { icon } from "./icons.js?v=20261223d";
 
 export const FILE_FILTERS = {

@@ -1,7 +1,7 @@
 """Generează dist/ cu adrese fără .html pentru GitHub Pages."""
 import re, shutil, pathlib
 ROOT = pathlib.Path(__file__).parent; OUT = ROOT / "dist"
-ROUTES = {"index": "feed", "despre": "about", "admin": "admin", "studio": "studio", "chat": "chat", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel"}
+ROUTES = {"index": "feed", "despre": "about", "admin": "admin", "studio": "studio", "chat": "chat", "grupuri": "grupuri", "calendar": "calendar", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel"}
 LINK = re.compile(r"(?<![\w.-])(?:\./)?(%s)\.html" % "|".join(ROUTES))
 clean = lambda text: LINK.sub(lambda m: ROUTES[m[1]] + "/" if ROUTES[m[1]] else "./", text)
 shutil.rmtree(OUT, ignore_errors=True)

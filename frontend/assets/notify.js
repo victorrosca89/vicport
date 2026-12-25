@@ -1,12 +1,12 @@
 // Sonerie de apel, anunț, cookie-uri și permisiunea pentru notificări.
-import { initFirebase, getIdToken } from "./firebase.js?v=v52";
+import { initFirebase, getIdToken } from "./firebase.js?v=v54";
 const API = window.VICPORT_API_BASE, page = new URL("../apel.html", import.meta.url).href;
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const card = (cls, text, ...actions) => { const d = document.body.appendChild(document.createElement("div")); d.className = "vp-pop " + cls; d.appendChild(document.createElement("p")).textContent = text;
   for (const [name, fn] of actions) { const b = d.appendChild(document.createElement("button")); b.type = "button"; b.textContent = name; b.onclick = () => { d.remove(); fn?.(); }; } return d; };
 const ask = () => "Notification" in window && Notification.permission === "default" && card("ask", "Vrei notificări când te sună cineva?", ["Permite", () => Notification.requestPermission()], ["Mai târziu"]);
-if (!get("vp-cookies")) card("cookie", "VicPort folosește cookie-uri și stocare locală pentru autentificare și preferințe.", ["Accept", () => { set("vp-cookies", "all"); ask(); }], ["Doar necesare", () => { set("vp-cookies", "min"); ask(); }]);
+if (!get("vp-cookies")) card("cookie", "🍪 VicPort păstrează în browser doar ce e necesar: autentificarea și preferințele tale. Fără reclame.", ["Am înțeles", () => { set("vp-cookies", "ok"); ask(); }]);
 else ask();
 fetch(API + "/api/announce").then((r) => r.json()).then((a) => {
   const box = document.getElementById("vpAnnounce"); if (box) box.value = a.text || "";
@@ -37,10 +37,16 @@ async function poll(auth) {
 initFirebase().then((auth) => auth && poll(auth));
 
 // Cont restricționat, termeni la primul acces, decor 2027.
-if (!get("vp-2027-" + new Date().toDateString())) { set("vp-2027-" + new Date().toDateString(), 1);
-  const t = document.body.appendChild(document.createElement("div")); t.className = "vp-2027"; t.textContent = "2027"; t.setAttribute("aria-hidden", "true"); setTimeout(() => t.remove(), 2200); }
-const brand = document.querySelector(".brand"); if (brand) brand.appendChild(document.createElement("sup")).textContent = "2027";
-initFirebase().then((auth) => auth && import("./firebase.js?v=v52").then((f) => f.onAuthChange(async (u) => {
+const nav = document.querySelector(".nav-links");
+if (nav) for (const [href, text] of [["grupuri", "Grupuri"], ["calendar", "Calendar"]]) { const a = nav.appendChild(document.createElement("a")); a.href = new URL(`../${href}.html`, import.meta.url).href; a.textContent = text; }
+setInterval(async () => { try {
+  const auth = await initFirebase(); if (!auth?.currentUser) return;
+  const r = await fetch(API + "/api/calendar", { headers: { Authorization: "Bearer " + (await getIdToken()) } });
+  for (const e of (await r.json()).items || []) { const late = Date.now() - Date.parse(e.start), key = "vp-ev-" + e.id;
+    if (late < 0 || late > 600000 || get(key)) continue; set(key, 1); card("event", "Acum: " + e.title, ["Închide"]);
+    if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: e.title, tag: e.id }); }
+} catch {} }, 60000);
+initFirebase().then((auth) => auth && import("./firebase.js?v=v54").then((f) => f.onAuthChange(async (u) => {
   document.querySelector(".vp-terms")?.remove();
   if (!u) return;
   const headers = { Authorization: "Bearer " + (await getIdToken()) };

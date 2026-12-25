@@ -4,8 +4,8 @@
 //  viewer pentru TOATE tipurile de fișiere, miniaturi (imagine/GIF/video/PDF/audio),
 //  editor de poză de profil și copertă, player video/audio, distribuire cu QR)
 // ======================================================================
-import { onAuthChange, logout } from "./firebase.js?v=v52";
-import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=20261223d";
+import { onAuthChange, logout } from "./firebase.js?v=v54";
+import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=v54";
 import "./navsearch.js?v=v32";
 import { icon } from "./icons.js?v=20261223d";
 import { qrToCanvas } from "./qr.js?v=20261223d";
