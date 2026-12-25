@@ -1,5 +1,5 @@
 // Ecranul „în reparații”. Serverul decide cine are acces.
-import { initFirebase, getIdToken, loginWithEmail, loginWithGoogle, logout, sendVerification, registerWithEmail } from "./firebase.js?v=v45";
+import { initFirebase, getIdToken, loginWithEmail, loginWithGoogle, logout, sendVerification, registerWithEmail } from "./firebase.js?v=v52";
 const API = window.VICPORT_API_BASE || "https://victorrosca89-room89.hf.space";
 let box = null;
 function show(message, user) {

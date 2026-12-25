@@ -1,4 +1,4 @@
-import { initFirebase, logout } from "./firebase.js?v=20261224a";
+import { initFirebase, logout } from "./firebase.js?v=v52";
 const root = document.getElementById("settingsPage"), P = window.vpPrefs, FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const api = async () => (await import("./api.js?v=20261224a")).Api;
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
@@ -86,7 +86,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const edit = button(d, "Editează termenii", async () => { area.value = text; mode(true); });
   const ok = button(d, "Salvează termenii", async () => {
     if (!area.value.trim()) throw new Error("Textul nu poate fi gol.");
-    const { getIdToken } = await import("./firebase.js?v=20261224a");
+    const { getIdToken } = await import("./firebase.js?v=v52");
     const fd = new FormData(); fd.append("text", area.value.trim());
     const r = await fetch(window.VICPORT_API_BASE + "/api/terms", { method: "POST", headers: { Authorization: "Bearer " + (await getIdToken()) }, body: fd });
     if (!r.ok) throw new Error(r.status === 404 ? "Serverul nu are încă editorul. Urcă backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ").");
@@ -100,7 +100,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
 // Moderare (doar admin): blocare după e-mail și raportări
 (() => {
   const c = card("Moderare"); c.classList.add("admin-only");
-  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=20261224a"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
+  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=v52"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
     const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || "Eroare " + r.status); return j; };
   const mail = input(c, "E-mailul utilizatorului", "email");
@@ -120,7 +120,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const onRow = el("label", "set-row", "", c); el("span", "", "Ascunde platforma", onRow); const on = el("input", "", "", onRow); on.type = "checkbox";
   const msg = input(c, "Mesajul afișat");
   let state = null;
-  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=v45");
+  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=v52");
     const r = await fetch(window.VICPORT_API_BASE + path, { ...options, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     if (!r.ok) throw new Error(r.status === 404 ? "Urcă întâi noul backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ")."); return r.json(); };
   const push = async (next) => { if (!state) throw new Error("Setările nu s-au încărcat. Reîncarcă pagina.");

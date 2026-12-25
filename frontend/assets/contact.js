@@ -106,6 +106,8 @@ function draw() {
 async function load() {
   if (box.hidden || list.querySelector(".chat-act")) return;
   try {
+    const fb = await import("./firebase.js?v=v52"), auth = await fb.initFirebase(); await auth?.authStateReady();
+    if (!auth?.currentUser) { form.hidden = back.hidden = true; data = null; note("Chatul devine disponibil după autentificare, din butonul de sus."); return; }
     const asked = uid, next = await (await api()).chat(asked);
     if (asked !== uid || JSON.stringify(next) === JSON.stringify(data)) return;
     if (seen && next.items?.some((m) => !seen.has(m.id) && m.fromAdmin !== next.admin)) pop();
@@ -114,7 +116,6 @@ async function load() {
     data = next; draw();
   } catch (err) {
     form.hidden = back.hidden = true; note(err instanceof TypeError ? "Chatul nu s-a putut încărca. Încearcă din nou." : err.message);
-    const a = make("a", "btn btn-dark", "Autentifică-te sau creează cont", list); a.href = "index.html?login=1";
   }
 }
 // fereastra crește din buton și se strânge înapoi în el
@@ -152,6 +153,7 @@ async function unread() {
 open.addEventListener("click", () => { open.classList.remove("has-new"); if (latest) try { localStorage.setItem(seenKey, latest); } catch {} });
 setTimeout(unread, 3000); setInterval(() => !document.hidden && unread(), 60000);
 
+import("./firebase.js?v=v52").then((f) => f.onAuthChange(() => { data = null; load(); }));
 const page = document.getElementById("chatPage");
 if (page) { page.appendChild(box); open.hidden = true; close.hidden = true; show(true); }
 const ask = new URLSearchParams(location.search).get("ask");

@@ -61,7 +61,8 @@
   }
 
   // ----- zăpada din footer: rostogolești, ridici, arunci -----
-  const foot = document.querySelector(".footer"); if (!foot) return;
+  return; // bulgărele din footer a fost scos; rămâne doar ninsoarea
+  const foot = null;
   const cv = document.createElement("canvas"); cv.className = "snow-yard";
   foot.insertBefore(cv, foot.querySelector(":scope > :not(.contact)"));
   cv.setAttribute("aria-label", "Zăpadă: treci cu cursorul sau ține apăsat ca să faci bulgări");

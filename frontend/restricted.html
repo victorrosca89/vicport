@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Acces restricționat — VicPort</title>
+<link rel="stylesheet" href="assets/style.css?v=v53"><script src="assets/config.js?v=20261223d"></script></head>
+<body><main class="vp-terms"><div><h1>Acces restricționat</h1><p id="why">Se verifică contul…</p>
+<select id="fmt" aria-label="Format"><option value="json">JSON</option><option value="txt">Text</option></select>
+<button class="btn btn-dark" id="exp">Exportă datele mele</button> <button class="btn btn-ghost" id="out">Deconectare</button></div></main>
+<script type="module">
+import { initFirebase, getIdToken } from "./assets/firebase.js?v=v52";
+const $ = (id) => document.getElementById(id), API = window.VICPORT_API_BASE;
+const auth = await initFirebase(); await auth?.authStateReady();
+if (!auth?.currentUser) location.replace("index.html");
+const get = async (p) => fetch(API + p, { headers: { Authorization: "Bearer " + (await getIdToken()) } });
+const s = await (await get("/api/account/state")).json();
+if (!s.banned && !s.until) location.replace("index.html");
+$("why").textContent = s.banned ? "Contul tău a fost blocat de administrator." : "Contul tău este suspendat până la " + new Date(s.until * 1000).toLocaleString("ro-RO") + ".";
+$("out").onclick = () => auth.signOut().then(() => location.replace("index.html"));
+$("exp").onclick = async () => { const r = await get("/api/export?format=" + $("fmt").value); if (!r.ok) return alert("Exportul a eșuat (" + r.status + ").");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "vicport-date.zip"; a.click(); };
+</script></body></html>

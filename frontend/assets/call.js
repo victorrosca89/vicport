@@ -1,4 +1,4 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=v45";
+import { initFirebase, getIdToken } from "./firebase.js?v=v52";
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
 const btn = (parent, text, fn, cls = "btn btn-ghost") => { const b = el("button", cls, parent, text); b.type = "button"; b.onclick = () => Promise.resolve(fn(b)).catch((e) => alert(e.message)); return b; };
@@ -9,18 +9,29 @@ const LEVELS = [[1080, 24, 2500000], [720, 24, 1500000], [540, 20, 800000], [360
 let call = null, stream, user, outbox = [], text = "", seen = 0;
 const peers = new Map();
 const myName = () => user.displayName || user.email.split("@")[0];
-function tile(uid, name) {
-  const t = el("figure", "cl-tile", call.grid); const c = el("div", "cl-circle", t); const v = el("video", "", c); v.autoplay = v.playsInline = true;
-  el("span", "", c, name.slice(0, 2).toUpperCase()); el("figcaption", "", t); return t;
+const I = { center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", chat: "M4 5h16v11H9l-5 4z", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
+const icon = (b, k, title, off) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/>${off ? '<path d="M4 3l16 18"/>' : ""}</svg>`; b.title = title; b.setAttribute("aria-label", title); };
+function tile(uid, m) {
+  const t = el("figure", "cl-tile off", call.grid), bg = el("div", "cl-bg", t), c = el("div", "cl-circle", t);
+  for (const box of [bg, c]) {
+    if (m.photo) { const i = el("img", "", box); i.src = m.photo; i.alt = ""; i.referrerPolicy = "no-referrer"; } else el("span", "", box, m.name.slice(0, 2).toUpperCase());
+    const v = el("video", "", box); v.autoplay = v.playsInline = true; v.muted = true;
+  }
+  if (uid !== "me") el("audio", "", t).autoplay = true;
+  el("figcaption", "", t); return t;
 }
-const label = (t, m, extra = "") => { t.querySelector("figcaption").textContent = `${m.name} ${m.mic ? "🎙" : "🔇"}${m.cam ? "" : " · cameră oprită"}${extra}`; t.classList.toggle("off", !m.cam); };
+const unlock = () => { if (document.querySelector(".cl-sound")) return; const b = btn(document.body, "Apasă pentru sunet", () => { document.querySelectorAll(".cl audio").forEach((a) => a.play().catch(() => {})); b.remove(); }, "btn btn-dark cl-sound"); };
+const show = (t, stream) => t.querySelectorAll("video, audio").forEach((v) => { v.srcObject = stream; v.play().catch(() => v.tagName === "AUDIO" && unlock()); });
+const label = (t, m, extra = "") => { t.querySelector("figcaption").textContent = `${m.name}${m.screen ? " · ecran" : ""}${m.mic ? "" : " · mut"}${extra}`; t.classList.toggle("off", !m.cam && !m.screen); t.classList.toggle("screen", !!m.screen); };
+const outgoing = () => ({ audio: stream.getAudioTracks()[0] || null, video: call.screen || (!document.hidden && call.center?.track) || stream.getVideoTracks()[0] || null });
+const push = () => { const o = outgoing(); peers.forEach((p) => p.pc.getTransceivers().forEach((x) => x.sender.replaceTrack(o[x.receiver.track.kind]).catch(() => {}))); show(call.self, new MediaStream(o.video ? [o.video] : [])); };
 function peer(m, offerer) {
-  const pc = new RTCPeerConnection({ iceServers: call.ice }), t = tile(m.uid, m.name), media = new MediaStream();
+  const pc = new RTCPeerConnection({ iceServers: call.ice }), t = tile(m.uid, m), media = new MediaStream();
   const p = { pc, t, level: 1, bad: 0, good: 0, queue: [] }; peers.set(m.uid, p);
   const send = (data) => outbox.push({ to: m.uid, data });
   pc.onicecandidate = (e) => e.candidate && send({ ice: e.candidate });
-  pc.ontrack = (e) => { media.addTrack(e.track); t.querySelector("video").srcObject = media; };
-  if (offerer) { stream.getTracks().forEach((x) => pc.addTrack(x, stream)); if (!stream.getVideoTracks().length) pc.addTransceiver("video");
+  pc.ontrack = (e) => { media.addTrack(e.track); show(t, media); };
+  if (offerer) { const o = outgoing(); for (const kind of ["audio", "video"]) pc.addTransceiver(o[kind] || kind, { direction: "sendrecv" });
     p.offer = async (restart) => { await pc.setLocalDescription(await pc.createOffer({ iceRestart: restart })); send({ sdp: pc.localDescription }); }; p.offer(false);
     pc.oniceconnectionstatechange = () => pc.iceConnectionState === "failed" && p.offer(true); }
   return p;
@@ -32,7 +43,7 @@ async function signal(from, data, members) {
   await p.pc.setRemoteDescription(data.sdp);
   for (const c of p.queue.splice(0)) await p.pc.addIceCandidate(c).catch(() => {});
   if (data.sdp.type === "offer") {
-    if (!p.pc.getSenders().some((s) => s.track)) stream.getTracks().forEach((x) => p.pc.addTrack(x, stream));
+    const o = outgoing(); for (const x of p.pc.getTransceivers()) { x.direction = "sendrecv"; await x.sender.replaceTrack(o[x.receiver.track.kind]); }
     await p.pc.setLocalDescription(await p.pc.createAnswer()); outbox.push({ to: from, data: { sdp: p.pc.localDescription } });
   }
 }
@@ -52,7 +63,7 @@ async function adapt() {
 async function sync() {
   if (!call) return; const current = call, signals = outbox.splice(0), message = text; text = "";
   try {
-    const d = await api(`/api/calls/${current.id}/sync`, { mic: current.mic, cam: current.cam, signals, text: message });
+    const d = await api(`/api/calls/${current.id}/sync`, { mic: current.mic, cam: current.cam, screen: !!current.screen, signals, text: message });
     if (call !== current) return;
     for (const [uid, p] of peers) { const m = d.members.find((x) => x.uid === uid); if (!m || m.seq !== (p.seq ??= m.seq)) { p.pc.close(); p.t.remove(); peers.delete(uid); } }
     const me = d.members.find((x) => x.uid === d.me);
@@ -62,13 +73,13 @@ async function sync() {
     label(current.self, me, " (tu)"); current.grid.dataset.n = d.members.length;
     if (d.chat.length !== seen || d.chat.at(-1)?.at !== current.last) { const log = current.log, low = log.scrollHeight - log.scrollTop - log.clientHeight < 60; log.textContent = "";
       d.chat.forEach((c) => { const row = el("p", "", log); el("b", "", row, c.name + " "); el("small", "", row, new Date(c.at * 1000).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })); el("span", "", row, c.text); });
-      if (low) log.scrollTop = log.scrollHeight; if (d.chat.length > seen && current.chat.hidden) current.chatBtn.textContent = "Chat •"; seen = d.chat.length; current.last = d.chat.at(-1)?.at; }
+      if (low) log.scrollTop = log.scrollHeight; if (d.chat.length > seen && current.chat.hidden) current.chatBtn.classList.add("new"); seen = d.chat.length; current.last = d.chat.at(-1)?.at; }
     current.status.textContent = "Conectat";
   } catch (e) { outbox.unshift(...signals); text = message; if (e.status === 404 || e.status === 410) return end(e.message); current.status.textContent = "Se reconectează…"; }
   if (call === current) setTimeout(sync, 1000);
 }
 function end(reason) {
-  if (!call) return; clearInterval(call.timer); peers.forEach((p) => p.pc.close()); peers.clear(); stream.getTracks().forEach((t) => t.stop()); call = null; outbox = []; seen = 0;
+  if (!call) return; clearInterval(call.timer); call.screen?.stop(); call.center?.stop(); document.querySelector(".cl-sound")?.remove(); peers.forEach((p) => p.pc.close()); peers.clear(); stream.getTracks().forEach((t) => t.stop()); call = null; outbox = []; seen = 0;
   lobby(); if (reason) alert(reason);
 }
 async function start(id, ice, title) {
@@ -77,30 +88,66 @@ async function start(id, ice, title) {
   el("b", "", head, title); const clock = el("time", "", head, "00:00"), status = el("span", "", head, "Se conectează…");
   const body = el("div", "cl-body", box), grid = el("div", "cl-grid", body), chat = el("aside", "cl-chat", body), log = el("div", "cl-log", chat), line = el("input", "", chat), bar = el("footer", "cl-bar", box);
   line.placeholder = "Scrie și apasă Enter"; line.maxLength = 1000; line.onkeydown = (e) => { if (e.key === "Enter" && line.value.trim()) { text = line.value; line.value = ""; } };
-  call = { id, ice, grid, chat, log, status, mic: true, cam: stream.getVideoTracks().length > 0 };
-  call.self = tile("me", myName()); const v = call.self.querySelector("video"); v.muted = true; v.srcObject = stream;
-  const toggle = (key, kind, on, off) => btn(bar, call[key] ? on : off, (b) => { const tracks = stream.getTracks().filter((t) => t.kind === kind); if (!tracks.length) return; call[key] = !call[key]; tracks.forEach((t) => (t.enabled = call[key])); b.textContent = call[key] ? on : off; });
-  toggle("mic", "audio", "Microfon pornit", "Microfon oprit"); toggle("cam", "video", "Cameră pornită", "Cameră oprită");
-  call.chatBtn = btn(bar, "Chat", (b) => { chat.hidden = !chat.hidden; b.textContent = "Chat"; });
-  btn(bar, "Minimizează", () => { let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
-  btn(bar, "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "btn cl-end");
+  call = { id, ice, grid, chat, log, status, mic: true, cam: false, screen: null };
+  call.self = tile("me", { name: myName(), photo: user.photoURL });
+  const control = (k, title, fn, cls = "cl-ic") => { const b = btn(bar, "", fn, cls); icon(b, k, title, k === "cam"); return b; };
+  control("mic", "Microfon", (b) => { call.mic = !call.mic; stream.getAudioTracks().forEach((t) => (t.enabled = call.mic)); icon(b, "mic", "Microfon", !call.mic); });
+  control("cam", "Cameră", async (b) => {
+    if (call.cam) stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); });
+    else stream.addTrack(await camera());
+    call.cam = !call.cam; icon(b, "cam", "Cameră", !call.cam); if (!call.cam) uncenter(); push();
+  });
+  let busy = false;
+  const middle = control("center", "Centrează-mă", async (b) => {
+    if (busy) return; if (call.center) { uncenter(); return push(); }
+    if (!call.cam) throw new Error("Pornește mai întâi camera.");
+    busy = true;
+    try { const made = await (await import("./center.js?v=v53")).center(stream.getVideoTracks()[0]);
+      if (!call?.cam) return made.stop(); call.center = made; b.classList.add("on"); push(); }
+    finally { busy = false; }
+  });
+  const uncenter = () => { call.center?.stop(); call.center = null; middle.classList.remove("on"); };
+  if (navigator.mediaDevices.getDisplayMedia) control("screen", "Partajează ecranul", async (b) => {
+    const stop = () => { call?.screen?.stop(); if (call) { call.screen = null; b.classList.remove("on"); push(); } };
+    if (call.screen) return stop();
+    const track = (await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { max: 24 } } })).getVideoTracks()[0];
+    call.screen = track; track.onended = stop; b.classList.add("on"); push();
+  });
+  call.chatBtn = control("chat", "Chat", (b) => { chat.hidden = !chat.hidden; b.classList.remove("new"); });
+  control("mini", "Minimizează", () => { let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
+  control("end", "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "cl-ic cl-end");
   head.onclick = () => { box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
   const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":"); if (++tick % 4 === 0) adapt(); }, 1000);
   sync();
 }
+async function camera() {
+  const why = { NotAllowedError: "Accesul la cameră este blocat. Apasă pe lacătul din bara de adrese și permite camera.", NotReadableError: "Camera este folosită de altă aplicație sau filă.", NotFoundError: "Nu am găsit nicio cameră pe acest dispozitiv." };
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error("Acest browser nu permite camera. Deschide VicPort în Chrome sau Safari, nu din altă aplicație.");
+  const get = (video) => navigator.mediaDevices.getUserMedia({ video }).then((s) => s.getVideoTracks()[0]);
+  try { return await get({ width: { ideal: 1280, max: 1920 }, height: { ideal: 720, max: 1080 }, frameRate: { max: 24 } }).catch((e) => { if (e.name === "OverconstrainedError") return get(true); throw e; }); }
+  catch (e) { throw new Error(why[e.name] || "Camera nu a pornit: " + e.name); }
+}
 async function media() {
   const audio = { echoCancellation: true, noiseSuppression: true };
-  stream = await navigator.mediaDevices.getUserMedia({ audio, video: { width: { ideal: 1920, max: 1920 }, height: { ideal: 1080, max: 1080 }, frameRate: { max: 24 } } }).catch(() => navigator.mediaDevices.getUserMedia({ audio }));
-}
-async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName() }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
+  stream = await navigator.mediaDevices.getUserMedia({ audio }); }
+async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName(), photo: user.photoURL || "" }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
 async function lobby() {
   document.querySelector(".cl-site")?.remove(); root.textContent = ""; const box = el("section", "cl-lobby", root); el("h1", "", box, "Apeluri VicPort");
   if (!user) return el("p", "", box, "Autentifică-te ca să poți suna.");
   const title = el("input", "", box); title.placeholder = "Numele apelului"; const mails = el("textarea", "", box); mails.placeholder = "E-mailurile invitaților (maximum 4)"; mails.rows = 3;
-  btn(box, "Pornește apelul", async () => { await media(); try { const f = new FormData(); f.append("title", title.value || "Apel"); f.append("name", myName()); f.append("emails", mails.value); const d = await api("/api/calls", f); await start(d.id, d.ice, title.value || "Apel"); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }, "btn btn-dark");
+  btn(box, "Pornește apelul", async () => { await media(); try { const f = new FormData(); f.append("title", title.value || "Apel"); f.append("name", myName()); f.append("photo", user.photoURL || ""); f.append("emails", mails.value); const d = await api("/api/calls", f); await start(d.id, d.ice, title.value || "Apel"); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }, "btn btn-dark");
   if ("Notification" in window && Notification.permission === "default") btn(box, "Permite notificările de apel", (b) => Notification.requestPermission().then(() => b.remove()));
   const { items } = await api("/api/calls");
+  const want = new URLSearchParams(location.search).get("join"), hit = items.find((c) => c.id === want);
+  if (want) history.replaceState(null, "", location.pathname);
+  if (hit) return enter(hit);
+  if (want) alert("Apelul s-a încheiat deja.");
   items.forEach((c) => { const row = el("div", "cl-row", box); el("span", "", row, `${c.name} · ${c.count}/5 participanți`); btn(row, "Intră", () => enter(c), "btn btn-dark"); if (c.ring) btn(row, "Refuză", async () => { await api(`/api/calls/${c.id}/decline`, {}); lobby(); }); });
 }
+let joining = false;
+window.vpJoin = async (id) => { if (call || joining) return; joining = true;
+  try { const c = (await api("/api/calls")).items.find((x) => x.id === id); if (!c) throw new Error("Apelul s-a încheiat deja."); await enter(c); }
+  catch (e) { alert(e.message); } finally { joining = false; } };
+addEventListener("visibilitychange", () => call?.center && push());
 addEventListener("beforeunload", (e) => call && e.preventDefault());
 (async () => { const auth = await initFirebase(); await auth?.authStateReady(); user = auth?.currentUser; await lobby(); })().catch((e) => el("p", "", root, e.message));
