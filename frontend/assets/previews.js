@@ -1,5 +1,5 @@
 // Previzualizare pentru linkurile VicPort (postări și calendare partajate).
-import { initFirebase, getIdToken } from "./firebase.js?v=v54";
+import { initFirebase, getIdToken } from "./firebase.js?v=v56";
 const base = new URL("../", import.meta.url), seen = new WeakSet();
 async function preview(a) {
   const u = new URL(a.href);
@@ -16,3 +16,19 @@ async function preview(a) {
 }
 const scan = () => document.querySelectorAll("a[href*='post.html?'], a[href*='calendar.html?']").forEach((a) => { if (seen.has(a) || a.closest("nav,[contenteditable],.post-card")) return; seen.add(a); if (a.textContent.includes("http")) preview(a).catch(() => {}); });
 let wait; new MutationObserver(() => { clearTimeout(wait); wait = setTimeout(scan, 300); }).observe(document.body, { childList: true, subtree: true }); scan();
+
+// Previzualizare locală pentru orice fișier ales, înainte sau în timpul încărcării.
+let tray, urls = [];
+const shut = () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; tray?.remove(); tray = null; };
+document.addEventListener("change", (e) => {
+  const files = e.target.type === "file" ? [...e.target.files] : [];
+  if (!files.length) return;
+  shut(); tray = document.body.appendChild(document.createElement("aside")); tray.className = "up-tray";
+  const x = tray.appendChild(document.createElement("button")); x.type = "button"; x.textContent = "Închide"; x.onclick = shut;
+  for (const f of files.slice(0, 8)) {
+    const fig = tray.appendChild(document.createElement("figure")), kind = f.type.split("/")[0];
+    const tag = { image: "img", video: "video", audio: "audio" }[kind] || (f.type === "application/pdf" ? "iframe" : "");
+    if (tag) { const m = fig.appendChild(document.createElement(tag)); urls.push((m.src = URL.createObjectURL(f))); if (tag === "video" || tag === "audio") m.controls = true; else if (tag === "img") m.alt = f.name; else m.title = f.name; }
+    fig.appendChild(document.createElement("figcaption")).textContent = `${f.name} · ${f.size < 1048576 ? Math.ceil(f.size / 1024) + " KB" : (f.size / 1048576).toFixed(1) + " MB"}`;
+  }
+}, true);

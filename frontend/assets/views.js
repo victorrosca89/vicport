@@ -1,5 +1,5 @@
 // Feed: Listă / Plăci / Galerie. Se ține minte în browser și, cu cont, în Firebase.
-const grid = document.getElementById("feedGrid"), api = async () => (await import("./api.js?v=v54")).Api;
+const grid = document.getElementById("feedGrid"), api = async () => (await import("./api.js?v=v56")).Api;
 const fab = document.createElement("div"); fab.className = "view-fab";
 const toggle = document.createElement("button"); toggle.type = "button"; toggle.setAttribute("aria-label", "Mod de afișare");
 toggle.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="2.5" y="3.5" width="19" height="17" rx="3.5" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="6.5" width="6.5" height="11" rx="1.5" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.5"/><rect x="14.5" y="6.5" width="4" height="4" rx="1.2" fill="currentColor"/><rect x="14.5" y="12.5" width="4" height="1.8" rx="0.9" fill="currentColor"/><rect x="14.5" y="15.7" width="4" height="1.8" rx="0.9" fill="currentColor"/></svg>`;

@@ -1,4 +1,4 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=v54";
+import { initFirebase, getIdToken } from "./firebase.js?v=v56";
 const root = document.getElementById("calendar");
 const el = (tag, parent, text, cls) => { const e = parent.appendChild(document.createElement(tag)); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const api = async (path, data) => { const body = data && new FormData(); for (const k in data) body.append(k, data[k]);

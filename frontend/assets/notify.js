@@ -1,5 +1,5 @@
 // Sonerie de apel, anunț, cookie-uri și permisiunea pentru notificări.
-import { initFirebase, getIdToken } from "./firebase.js?v=v54";
+import { initFirebase, getIdToken } from "./firebase.js?v=v56";
 const API = window.VICPORT_API_BASE, page = new URL("../apel.html", import.meta.url).href;
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -9,12 +9,27 @@ const ask = () => "Notification" in window && Notification.permission === "defau
 if (!get("vp-cookies")) card("cookie", "🍪 VicPort păstrează în browser doar ce e necesar: autentificarea și preferințele tale. Fără reclame.", ["Am înțeles", () => { set("vp-cookies", "ok"); ask(); }]);
 else ask();
 fetch(API + "/api/announce").then((r) => r.json()).then((a) => {
-  const box = document.getElementById("vpAnnounce"); if (box) box.value = a.text || "";
+  const box = document.getElementById("vpAnnounce"); if (box) { box.value = a.text || ""; box.dispatchEvent(new Event("input")); }
   if (a.text && get("vp-announce") !== String(a.at)) card("announce", a.text, ["Închide", () => set("vp-announce", a.at)]);
 }).catch(() => {});
 const save = document.getElementById("vpAnnounceSave");
-if (save) save.onclick = async () => { const f = new FormData(); f.append("text", document.getElementById("vpAnnounce").value);
-  const r = await fetch(API + "/api/announce", { method: "POST", body: f, headers: { Authorization: "Bearer " + (await getIdToken()) } }); save.textContent = r.ok ? "Publicat" : "Eroare"; };
+if (save) {
+  const $ = (id) => document.getElementById(id), box = $("vpAnnounce"), clear = $("vpAnnounceClear");
+  const draw = () => { $("annCount").textContent = `${box.value.length} / 500`; $("annDemo").textContent = box.value.trim() || "Scrie un mesaj și îl vezi aici."; };
+  box.addEventListener("input", () => { $("annStatus").textContent = ""; draw(); }); draw();
+  const send = async (text, done) => {
+    save.disabled = clear.disabled = true; $("annStatus").textContent = "Se trimite…";
+    try {
+      const f = new FormData(); f.append("text", text);
+      const r = await fetch(API + "/api/announce", { method: "POST", body: f, headers: { Authorization: "Bearer " + (await getIdToken()) } });
+      if (!r.ok) throw 0;
+      box.value = text; draw(); $("annStatus").textContent = done;
+    } catch { $("annStatus").textContent = "Nu s-a trimis. Încearcă din nou."; }
+    save.disabled = clear.disabled = false;
+  };
+  save.onclick = () => send(box.value.trim(), box.value.trim() ? "Publicat" : "Anunț retras");
+  clear.onclick = () => send("", "Anunț retras");
+}
 let ringing = null, tone;
 const stop = () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; ringing?.el.remove(); ringing = null; };
 const ringA = new Audio();
@@ -52,7 +67,7 @@ setInterval(async () => { try {
     if (late < 0 || late > 600000 || get(key)) continue; set(key, 1); card("event", "Acum: " + e.title, ["Închide"]);
     if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: e.title, tag: e.id }); }
 } catch {} }, 60000);
-initFirebase().then((auth) => auth && import("./firebase.js?v=v54").then((f) => f.onAuthChange(async (u) => {
+initFirebase().then((auth) => auth && import("./firebase.js?v=v56").then((f) => f.onAuthChange(async (u) => {
   document.querySelector(".vp-terms")?.remove();
   if (!u) return;
   const headers = { Authorization: "Bearer " + (await getIdToken()) };

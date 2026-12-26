@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=v54" />
+<link rel="stylesheet" href="assets/style.css?v=56" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -29,8 +29,8 @@ window.addEventListener("error", function (e) {
 <script src="assets/config.js?v=20261223d"></script>
 <script src="assets/gate.js?v=28"></script>
 <script src="assets/rich.js?v=22"></script>
-<script src="assets/terms.js?v=v54"></script>
-<script src="assets/prefs.js?v=v54"></script>
+<script src="assets/terms.js?v=v56"></script>
+<script src="assets/prefs.js?v=v56"></script>
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -94,10 +94,10 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { loginWithGoogle } from "./assets/firebase.js?v=v54";
-import { Api, toast, fmtSize, escapeHtml } from "./assets/api.js?v=v54";
+import { loginWithGoogle } from "./assets/firebase.js?v=v56";
+import { Api, toast, fmtSize, escapeHtml } from "./assets/api.js?v=v56";
 import { icon, fileKind } from "./assets/icons.js?v=20261223d";
-import { watchAuth, renderAuthArea, applyMedia, openViewer, downloadFile, startAutoRefresh } from "./assets/app-common.js?v=v54";
+import { watchAuth, renderAuthArea, applyMedia, openViewer, downloadFile, startAutoRefresh } from "./assets/app-common.js?v=v56";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 document.getElementById("searchIcon").innerHTML = icon("search", 16);
@@ -266,9 +266,9 @@ dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); upload([..
 // ---------- Auto-refresh la 2 secunde (oprit pe durata uploadurilor) ----------
 startAutoRefresh(() => { if (!uploading) return load(true); });
 </script>
-<script src="assets/winter.js?v=v54" defer></script>
-<script type="module" src="assets/contact.js?v=v54"></script>
+<script src="assets/winter.js?v=v56" defer></script>
+<script type="module" src="assets/contact.js?v=v56"></script>
 <script src="assets/emoji.js?v=v41" defer></script>
-<script type="module" src="assets/extras.js?v=v54"></script>
+<script type="module" src="assets/extras.js?v=v56"></script>
 </body>
 </html>

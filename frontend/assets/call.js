@@ -1,8 +1,8 @@
-import { hands } from "./hands.js?v=v54";
-import { initFirebase, getIdToken } from "./firebase.js?v=v54";
+import { hands } from "./hands.js?v=v56";
+import { initFirebase, getIdToken } from "./firebase.js?v=v56";
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
-const btn = (parent, text, fn, cls = "btn btn-ghost") => { const b = el("button", cls, parent, text); b.type = "button"; b.onclick = () => Promise.resolve(fn(b)).catch((e) => alert(e.message)); return b; };
+const btn = (parent, text, fn, cls = "btn btn-ghost") => { const b = el("button", cls, parent, text); b.type = "button"; b.onclick = async () => { if (b.dataset.busy) return; b.dataset.busy = "1"; try { await fn(b); } catch (e) { alert(e.message); } finally { delete b.dataset.busy; } }; return b; };
 const api = async (path, body) => { const form = body instanceof FormData;
   const r = await fetch(window.VICPORT_API_BASE + path, { method: body ? "POST" : "GET", body: body && (form ? body : JSON.stringify(body)), headers: { Authorization: "Bearer " + (await getIdToken()), ...(body && !form ? { "Content-Type": "application/json" } : {}) } });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(typeof j.detail === "string" ? j.detail : "Eroare " + r.status), { status: r.status }); return j; };
@@ -10,7 +10,7 @@ const LEVELS = [[1080, 24, 2500000], [720, 24, 1500000], [540, 20, 800000], [360
 let call = null, stream, user, outbox = [], text = "", seen = 0;
 const peers = new Map();
 const myName = () => user.displayName || user.email.split("@")[0];
-const I = { chat: "M4 5h16v11H9l-5 4z", pip: "M3 5h18v14H3zM12 12h7v5h-7z", bg: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4", center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", chat: "M4 5h16v11H9l-5 4z", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
+const I = { hand: "M7 12V6a1.5 1.5 0 013 0v5V4a1.5 1.5 0 013 0v7V5a1.5 1.5 0 013 0v7V8a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-2a6 6 0 01-4-2l-4-5c1-2 3-1 4 1", chat: "M4 5h16v11H9l-5 4z", pip: "M3 5h18v14H3zM12 12h7v5h-7z", bg: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4", center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", chat: "M4 5h16v11H9l-5 4z", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
 const icon = (b, k, title, off) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/>${off ? '<path d="M4 3l16 18"/>' : ""}</svg>`; b.title = title; b.setAttribute("aria-label", title); };
 function tile(uid, m) {
   const t = el("figure", "cl-tile off", call.grid), bg = el("div", "cl-bg", t), c = el("div", "cl-circle", t);
@@ -104,14 +104,14 @@ async function start(id, ice, title) {
   call.self = tile("me", { name: myName(), photo: await myPhoto() }); call.mine = share(myName()); const write = (who, message) => { const low = log.scrollHeight - log.scrollTop - log.clientHeight < 60, row = el("p", "", log); el("b", "", row, who + " "); el("small", "", row, new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })); el("span", "", row, message); if (low) log.scrollTop = log.scrollHeight; };
   call.write = write; call.hands = hands(call.self, (who, message) => { write(who, message); if (!box.classList.contains("chat")) call.chatBtn?.classList.add("new"); });
   const control = (k, title, fn, cls = "cl-ic") => { const b = btn(bar, "", fn, cls); icon(b, k, title, k === "cam"); return b; };
-  control("mic", "Microfon", (b) => { call.mic = !call.mic; stream.getAudioTracks().forEach((t) => (t.enabled = call.mic)); icon(b, "mic", "Microfon", !call.mic); });
+  control("mic", "Microfon", (b) => { call.mic = !call.mic; stream.getAudioTracks().forEach((t) => (t.enabled = call.mic)); icon(b, "mic", "Microfon", !call.mic); b.classList.toggle("muted", !call.mic); b.setAttribute("aria-pressed", String(!call.mic)); });
   let camBtn;
   const camOff = (b) => { menu.hidden = true; count.classList.remove("on"); if (call.counting) { call.counting = false; call.hands.count(); } call.fx?.stop(); call.fx = null; stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); }); call.cam = false; middle.classList.remove("on"); icon(b, "cam", "Cameră", true); push(); };
   control("cam", "Cameră", async (b) => {
     camBtn = b; if (call.cam) { menu.hidden = !menu.hidden; return; }
     if (box.querySelector(".cl-pre")) return;
     const raw = await camera(), mine = call; let fx = null;
-    try { fx = await (await import("./effects.js?v=v54")).effects(raw); } catch {}
+    try { fx = await (await import("./effects.js?v=v56")).effects(raw); } catch {}
     if (call !== mine) { fx?.stop(); return raw.stop(); }
     const pre = el("div", "cl-pre", box), v = el("video", "", pre); v.muted = v.autoplay = v.playsInline = true; v.srcObject = new MediaStream([fx?.track || raw]);
     const row = el("div", "cl-row", pre), pick = el("input", "", pre); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
@@ -142,7 +142,7 @@ async function start(id, ice, title) {
     call.screen = track; track.onended = stop; b.classList.add("on"); push();
   });
   control("mini", "Minimizează (Picture in Picture)", async () => { const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
-  btn(bar, "✋", (b) => b.classList.toggle("on", call.hands.raise()), "cl-ic").title = "Ridică mâna";
+  control("hand", "Ridică mâna", (b) => b.classList.toggle("on", call.hands.raise()));
   call.chatBtn = control("chat", "Chat", (b) => { b.classList.remove("new"); b.classList.toggle("on", box.classList.toggle("chat")); });
   control("end", "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "cl-ic cl-end");
   head.onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
@@ -158,8 +158,9 @@ async function camera() {
 }
 async function media() {
   const audio = { echoCancellation: true, noiseSuppression: true };
-  stream = await navigator.mediaDevices.getUserMedia({ audio }); }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v54"), { avatarFor } = await import("./app-common.js?v=v54");
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio }); }
+  catch (e) { throw new Error(e.name === "NotAllowedError" ? "Microfonul este blocat. Apasă pe lacătul din bara de adrese și permite microfonul." : e.name === "NotFoundError" ? "Nu am găsit niciun microfon pe acest dispozitiv." : "Microfonul nu a pornit: " + e.name); } }
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v56"), { avatarFor } = await import("./app-common.js?v=v56");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName(), photo: await myPhoto() }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
 async function lobby() {

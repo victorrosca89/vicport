@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=v54" />
+<link rel="stylesheet" href="assets/style.css?v=56" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -29,8 +29,8 @@ window.addEventListener("error", function (e) {
 <script src="assets/config.js?v=20261223d"></script>
 <script src="assets/gate.js?v=28"></script>
 <script src="assets/rich.js?v=22"></script>
-<script src="assets/terms.js?v=v54"></script>
-<script src="assets/prefs.js?v=v54"></script>
+<script src="assets/terms.js?v=v56"></script>
+<script src="assets/prefs.js?v=v56"></script>
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -50,7 +50,6 @@ window.addEventListener("error", function (e) {
 </header>
 
 <main class="container" style="max-width:1140px;">
-<section class="vp-card"><h2>Anunț pe platformă</h2><textarea id="vpAnnounce" maxlength="500" rows="3" placeholder="Scrie anunțul (gol = ascuns)"></textarea><button type="button" class="btn btn-dark" id="vpAnnounceSave">Publică</button></section>
   <div class="page-head centered hero-live">
     <canvas class="hero-canvas" aria-hidden="true"></canvas><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span>
     <div>
@@ -72,6 +71,18 @@ window.addEventListener("error", function (e) {
     </div>
     <section class="tab-content" id="tabContent"></section>
   </div>
+
+  <section class="ann" aria-labelledby="annTitle">
+    <div class="ann-edit">
+      <h3 id="annTitle">Anunț pe platformă</h3>
+      <p>Apare tuturor vizitatorilor până îl închid.</p>
+      <textarea id="vpAnnounce" maxlength="500" rows="4" placeholder="Ex.: Sâmbătă între 10 și 12 facem întreținere."></textarea>
+      <div class="ann-row"><small id="annCount">0 / 500</small><span id="annStatus" role="status"></span>
+        <button type="button" class="btn btn-ghost btn-sm" id="vpAnnounceClear">Retrage anunțul</button>
+        <button type="button" class="btn btn-dark btn-sm" id="vpAnnounceSave">Publică anunțul</button></div>
+    </div>
+    <div class="ann-view"><small>Previzualizare</small><div class="vp-pop announce ann-demo"><p id="annDemo"></p><button type="button" tabindex="-1">Închide</button></div></div>
+  </section>
 </main>
 
 <footer class="footer">
@@ -80,10 +91,10 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { loginWithGoogle } from "./assets/firebase.js?v=v54";
-import { Api, toast, escapeHtml } from "./assets/api.js?v=v54";
+import { loginWithGoogle } from "./assets/firebase.js?v=v56";
+import { Api, toast, escapeHtml } from "./assets/api.js?v=v56";
 import { icon } from "./assets/icons.js?v=20261223d";
-import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=v54";
+import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=v56";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 document.getElementById("adminBadge").innerHTML = icon("shield", 13) + "Administrator";
@@ -235,10 +246,10 @@ startAutoRefresh(() => {
   if (active && active.dataset.tab === "dashboard") return renderDashboard(true);
 });
 </script>
-<script src="assets/winter.js?v=v54" defer></script>
-<script type="module" src="assets/contact.js?v=v54"></script>
+<script src="assets/winter.js?v=v56" defer></script>
+<script type="module" src="assets/contact.js?v=v56"></script>
 <script src="assets/emoji.js?v=v41" defer></script>
-<script type="module" src="assets/extras.js?v=v54"></script>
-<script type="module" src="assets/admin-extra.js?v=v54"></script>
+<script type="module" src="assets/extras.js?v=v56"></script>
+<script type="module" src="assets/admin-extra.js?v=v56"></script>
 </body>
 </html>
