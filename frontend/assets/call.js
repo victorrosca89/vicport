@@ -1,3 +1,4 @@
+import { hands } from "./hands.js?v=v54";
 import { initFirebase, getIdToken } from "./firebase.js?v=v54";
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
@@ -9,7 +10,7 @@ const LEVELS = [[1080, 24, 2500000], [720, 24, 1500000], [540, 20, 800000], [360
 let call = null, stream, user, outbox = [], text = "", seen = 0;
 const peers = new Map();
 const myName = () => user.displayName || user.email.split("@")[0];
-const I = { pip: "M3 5h18v14H3zM12 12h7v5h-7z", bg: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4", center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", chat: "M4 5h16v11H9l-5 4z", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
+const I = { chat: "M4 5h16v11H9l-5 4z", pip: "M3 5h18v14H3zM12 12h7v5h-7z", bg: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4", center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", chat: "M4 5h16v11H9l-5 4z", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
 const icon = (b, k, title, off) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/>${off ? '<path d="M4 3l16 18"/>' : ""}</svg>`; b.title = title; b.setAttribute("aria-label", title); };
 function tile(uid, m) {
   const t = el("figure", "cl-tile off", call.grid), bg = el("div", "cl-bg", t), c = el("div", "cl-circle", t);
@@ -34,7 +35,7 @@ const push = () => { const o = outgoing(); peers.forEach((p) => p.pc.getTranscei
   call.mine.hidden = !call.screen; call.mine.querySelector("video").srcObject = only(call.screen); };
 function peer(m, offerer) {
   const pc = new RTCPeerConnection({ iceServers: call.ice }), t = tile(m.uid, m), media = new MediaStream();
-  const p = { pc, t, screen: share(m.name), level: 1, bad: 0, good: 0, queue: [] }; peers.set(m.uid, p);
+  const p = { pc, t, screen: share(m.name), level: 1, bad: 0, good: 0, queue: [] }; peers.set(m.uid, p); call.hands.link(p, offerer);
   const send = (data) => outbox.push({ to: m.uid, data });
   pc.onicecandidate = (e) => e.candidate && send({ ice: e.candidate });
   pc.ontrack = (e) => { if (pc.getTransceivers().indexOf(e.transceiver) === 2) p.screen.querySelector("video").srcObject = only(e.track); else { media.addTrack(e.track); show(t, media); } };
@@ -81,22 +82,26 @@ async function sync() {
     if (d.chat.length !== seen || d.chat.at(-1)?.at !== current.last) { const log = current.log, low = log.scrollHeight - log.scrollTop - log.clientHeight < 60; log.textContent = "";
       d.chat.forEach((c) => { const row = el("p", "", log); el("b", "", row, c.name + " "); el("small", "", row, new Date(c.at * 1000).toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })); el("span", "", row, c.text); });
       if (low) log.scrollTop = log.scrollHeight; if (d.chat.length > seen && current.chat.hidden) current.chatBtn.classList.add("new"); seen = d.chat.length; current.last = d.chat.at(-1)?.at; }
-    current.status.textContent = "Conectat";
+    current.status.textContent = "Conectat"; loading(false);
   } catch (e) { outbox.unshift(...signals); text = message; if (e.status === 404 || e.status === 410) return end(e.message); current.status.textContent = "Se reconectează…"; }
   if (call === current) setTimeout(sync, 1000);
 }
 function end(reason) {
-  if (!call) return; clearInterval(call.timer); if (root.querySelector(".cl-pre")) call.cancelPreview?.(); call.screen?.stop(); call.fx?.stop(); document.querySelector(".cl-sound")?.remove(); peers.forEach((p) => p.pc.close()); peers.clear(); stream.getTracks().forEach((t) => t.stop()); call = null; outbox = []; seen = 0;
+  loading(false);
+  if (!call) return; clearInterval(call.timer); call.hands?.stop(); if (root.querySelector(".cl-pre")) call.cancelPreview?.(); call.screen?.stop(); call.fx?.stop(); document.querySelector(".cl-sound")?.remove(); peers.forEach((p) => p.pc.close()); peers.clear(); stream.getTracks().forEach((t) => t.stop()); call = null; outbox = []; seen = 0;
   lobby(); if (reason) alert(reason);
 }
+const loading = (on) => { document.querySelector(".cl-load")?.remove(); if (!on) return; const l = el("div", "cl-load", document.body); l.setAttribute("role", "status"); el("i", "", l); el("p", "", l, "Se localizează apelul…"); setTimeout(() => l.remove(), 15000); };
+if (/[?&]join=/.test(location.search)) loading(true);
 async function start(id, ice, title) {
+  loading(true);
   root.textContent = "";
   const box = el("section", "cl", root), head = el("header", "cl-head", box); const logo = el("img", "", head); logo.src = "assets/logo-144.png"; logo.alt = "VicPort";
   el("b", "", head, title); const clock = el("time", "", head, "00:00"), status = el("span", "", head, "Se conectează…");
   const body = el("div", "cl-body", box), main = el("div", "cl-main", body), grid = el("div", "cl-grid", main), stage = el("div", "cl-stage", main), chat = el("aside", "cl-chat", body), log = el("div", "cl-log", chat), line = el("input", "", chat), bar = el("footer", "cl-bar", box);
   line.placeholder = "Scrie și apasă Enter"; line.maxLength = 1000; line.onkeydown = (e) => { if (e.key === "Enter" && line.value.trim()) { text = line.value; line.value = ""; } };
   call = { id, ice, stage, grid, chat, log, status, mic: true, cam: false, screen: null };
-  call.self = tile("me", { name: myName(), photo: await myPhoto() }); call.mine = share(myName());
+  call.self = tile("me", { name: myName(), photo: await myPhoto() }); call.mine = share(myName()); call.hands = hands(call.self);
   const control = (k, title, fn, cls = "cl-ic") => { const b = btn(bar, "", fn, cls); icon(b, k, title, k === "cam"); return b; };
   control("mic", "Microfon", (b) => { call.mic = !call.mic; stream.getAudioTracks().forEach((t) => (t.enabled = call.mic)); icon(b, "mic", "Microfon", !call.mic); });
   const camOff = (b) => { call.fx?.stop(); call.fx = null; stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); }); call.cam = false; middle.classList.remove("on"); icon(b, "cam", "Cameră", true); push(); };
@@ -133,6 +138,9 @@ async function start(id, ice, title) {
   });
   call.chatBtn = control("chat", "Chat", (b) => { chat.hidden = !chat.hidden; b.classList.remove("new"); });
   control("mini", "Minimizează (Picture in Picture)", async () => { const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
+  btn(bar, "123P", async (b) => { if (!call.cam) throw new Error("Pornește mai întâi camera."); b.classList.toggle("on", await call.hands.count()); }, "cl-ic");
+  btn(bar, "✋", (b) => b.classList.toggle("on", call.hands.raise()), "cl-ic").title = "Ridică mâna";
+  control("chat", "Chat", (b) => b.classList.toggle("on", box.classList.toggle("chat")));
   control("end", "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "cl-ic cl-end");
   head.onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
   const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":"); if (++tick % 4 === 0) adapt(); }, 1000);

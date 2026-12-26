@@ -1,3 +1,4 @@
+document.documentElement.dataset.theme = localStorage.getItem("vp-theme") || "";
 // Preferințe de interfață (în acest browser), meniul „Setări” și scurtături.
 (() => {
   const def = { density: "normal", size: "100", anim: true, season: true, emoji: "vicport", reduce: false, preview: true, newtab: true, accent: "#24558c", font: "default" };
@@ -20,7 +21,7 @@
     if (window === top && !document.getElementById("callPage")) { const rung = new Set(); setInterval(async () => { if (document.hidden && Notification?.permission !== "granted") return;
       try { const fb = await import("./firebase.js?v=v54"); const auth = await fb.initFirebase(); if (!auth?.currentUser) return;
         const r = await fetch(window.VICPORT_API_BASE + "/api/calls", { headers: { Authorization: "Bearer " + (await fb.getIdToken()) } }); if (!r.ok) return;
-        for (const c of (await r.json()).items) if (c.ring && !rung.has(c.id)) { rung.add(c.id); if (window.Notification?.permission === "granted") new Notification("Apel VicPort: " + c.name, { body: "Te sună " + c.caller });
+        for (const c of (window.vpNotify ? [] : (await r.json()).items)) if (c.ring && !rung.has(c.id)) { rung.add(c.id); if (window.Notification?.permission === "granted") new Notification("Apel VicPort: " + c.name, { body: "Te sună " + c.caller });
           const n = document.body.appendChild(document.createElement("div")); n.className = "cl-ring"; n.setAttribute("role", "alert"); n.textContent = c.caller + " te sună: " + c.name + " ";
           const a = n.appendChild(document.createElement("a")); a.className = "btn btn-dark"; a.href = "apel.html"; a.textContent = "Răspunde";
           const x = n.appendChild(document.createElement("button")); x.className = "btn btn-ghost"; x.textContent = "Ignoră"; x.onclick = () => n.remove(); setTimeout(() => n.remove(), 45000); } } catch {} }, 6000); }

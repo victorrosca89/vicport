@@ -29,7 +29,7 @@ async function poll(auth) {
         ringing = { id: c.id, el: card("ring", `${c.caller} te sună · ${c.name}`, ["Acceptă", () => { stop(); if (window.vpJoin) window.vpJoin(c.id); else location.href = page + "?join=" + c.id; }],
           ["Refuză", () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; fetch(`${API}/api/calls/${c.id}/decline`, { method: "POST", headers }); }]) };
         beep(); tone = setInterval(beep, 1500);
-        if (window.Notification?.permission === "granted") { const n = new Notification("Apel VicPort", { body: `${c.caller} · ${c.name}`, tag: c.id }); n.onclick = () => { window.focus(); location.href = page + "?join=" + c.id; }; }
+        if (document.hidden && window.Notification?.permission === "granted") { const n = new Notification("Apel VicPort", { body: `${c.caller} · ${c.name}`, tag: c.id }); n.onclick = () => { window.focus(); location.href = page + "?join=" + c.id; }; }
       }
     }
   } catch {}
@@ -64,3 +64,5 @@ initFirebase().then((auth) => auth && import("./firebase.js?v=v54").then((f) => 
   yes.onclick = async () => { if ((await fetch(API + "/api/account/accept-terms", { method: "POST", headers })).ok) wrap.remove(); };
   no.onclick = () => auth.signOut().then(() => wrap.remove());
 })));
+
+window.vpNotify = true;
