@@ -33,9 +33,7 @@ file.onchange = async () => { const f = file.files[0], to = uid; if (!f || !data
   pending = pending.filter((m) => m !== msg); clip.disabled = false; file.value = ""; if (data) draw(); load(); };
 let uid = null, timer = 0, data = null, pending = [], seen = null, audio = null;
 const note = (t) => { list.textContent = ""; data = null; make("p", "", t, list); };
-const pop = () => { try { audio ||= new AudioContext(); audio.resume(); const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-  o.frequency.setValueAtTime(380, t); o.frequency.exponentialRampToValueAtTime(820, t + .09); g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .14);
-  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + .15); } catch {} };
+const pop = () => { new Audio("assets/sounds/notify.mp3").play().catch(() => {}); };
 const profile = async () => { try { const id = data?.admin ? uid : await (await import("./app-common.js" + V)).getOwnerUid(); if (id) location.href = "profile.html?uid=" + encodeURIComponent(id); } catch {} };
 title.className = "chat-name"; title.tabIndex = 0; title.onclick = profile; title.onkeydown = (e) => e.key === "Enter" && profile();
 const shownText = new Map();

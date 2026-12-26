@@ -16,8 +16,9 @@ const save = document.getElementById("vpAnnounceSave");
 if (save) save.onclick = async () => { const f = new FormData(); f.append("text", document.getElementById("vpAnnounce").value);
   const r = await fetch(API + "/api/announce", { method: "POST", body: f, headers: { Authorization: "Bearer " + (await getIdToken()) } }); save.textContent = r.ok ? "Publicat" : "Eroare"; };
 let ringing = null, tone;
-const stop = () => { clearInterval(tone); ringing?.el.remove(); ringing = null; };
-const beep = () => { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 660; g.gain.value = 0.08; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.5); o.onended = () => a.close(); } catch {} };
+const stop = () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; ringing?.el.remove(); ringing = null; };
+const ringA = new Audio();
+const beep = () => { if (!ringA.paused) return; ringA.src = new URL(`sounds/ring${+localStorage.getItem("vp-ring") || 1}.mp3`, import.meta.url).href; ringA.play().catch(() => {}); };
 async function poll(auth) {
   try {
     if (auth.currentUser && !document.querySelector(".cl")) {
@@ -26,7 +27,7 @@ async function poll(auth) {
       if (ringing && ringing.id !== c?.id) stop();
       if (c && !ringing) {
         ringing = { id: c.id, el: card("ring", `${c.caller} te sună · ${c.name}`, ["Acceptă", () => { stop(); if (window.vpJoin) window.vpJoin(c.id); else location.href = page + "?join=" + c.id; }],
-          ["Refuză", () => { clearInterval(tone); fetch(`${API}/api/calls/${c.id}/decline`, { method: "POST", headers }); }]) };
+          ["Refuză", () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; fetch(`${API}/api/calls/${c.id}/decline`, { method: "POST", headers }); }]) };
         beep(); tone = setInterval(beep, 1500);
         if (window.Notification?.permission === "granted") { const n = new Notification("Apel VicPort", { body: `${c.caller} · ${c.name}`, tag: c.id }); n.onclick = () => { window.focus(); location.href = page + "?join=" + c.id; }; }
       }

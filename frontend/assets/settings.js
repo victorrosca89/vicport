@@ -12,6 +12,9 @@ const save = (k, v) => { P[k] = v; localStorage.setItem("vp-prefs", JSON.stringi
 const top = el("header", "st-head", "", root); el("h1", "", "Setări", top); el("p", "", "Preferințele de aspect se păstrează în acest browser. Contul și documentele sunt în cloud.", top);
 if (sessionStorage.getItem("vp-saved")) { sessionStorage.removeItem("vp-saved"); setTimeout(() => say("Salvat automat"), 100); }
 
+const snd = card("Sunet de apel"), ring = field(snd, "Ton", el("select")), test = new Audio();
+[1, 2, 3, 4].forEach((i) => ring.add(new Option("Ton " + i, i))); ring.value = localStorage.getItem("vp-ring") || "1";
+ring.onchange = () => { localStorage.setItem("vp-ring", ring.value); test.src = `assets/sounds/ring${ring.value}.mp3`; test.play().catch(() => {}); setTimeout(() => test.pause(), 5000); say("Salvat"); };
 const acc = card("Cont și profil"), note = el("p", "", "Se încarcă contul…", acc);
 (async () => {
   const auth = await initFirebase(); await auth?.authStateReady(); const user = auth?.currentUser;
@@ -21,7 +24,7 @@ const acc = card("Cont și profil"), note = el("p", "", "Se încarcă contul…"
   const name = input(acc, "Nume"), handle = input(acc, "Nume de utilizator"), bio = field(acc, "Descriere", el("textarea"));
   name.value = user.displayName || "";
   button(acc, "Salvează profilul", async () => { const body = {}; if (name.value.trim()) body.displayName = name.value.trim(); if (handle.value) body.username = handle.value.toLowerCase(); if (bio.value) body.bio = bio.value;
-    await A.updateProfile(body); say("Profil salvat."); });
+    await A.updateProfile(body); if (body.displayName) await F.updateProfile(user, { displayName: body.displayName }); await user.reload(); await user.getIdToken(true); name.value = auth.currentUser.displayName || ""; say("Profil salvat."); });
   const pf = el("a", "btn btn-ghost", "Schimbă avatarul și coperta", acc); pf.href = "profile.html?uid=" + encodeURIComponent(user.uid);
   const sec = card("Securitate");
   const old = input(sec, "Parola veche", "password"), next = input(sec, "Parola nouă", "password"), mail = input(sec, "E-mail nou", "email");

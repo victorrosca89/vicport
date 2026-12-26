@@ -9,7 +9,7 @@ async function load(bg) {
 const canvas = (s) => { const c = document.createElement("canvas"); c.width = c.height = s; return c; };
 export async function effects(source) {
   const v = document.createElement("video"); v.muted = v.playsInline = true; v.srcObject = new MediaStream([source]); await v.play();
-  const S = 540, out = canvas(S), frame = canvas(S), person = canvas(S), mask = canvas(S), tiny = canvas(36);
+  const S = 540, out = canvas(S), frame = canvas(S), person = canvas(S), mask = canvas(S), tiny = canvas(90);
   const o = out.getContext("2d"), f = frame.getContext("2d"), p = person.getContext("2d");
   const state = { center: false, bg: null };
   let goal, now, n = 0;
@@ -30,7 +30,7 @@ export async function effects(source) {
       const m = r.confidenceMasks[0], values = m.getAsFloat32Array(); mask.width = m.width; mask.height = m.height;
       const data = new ImageData(m.width, m.height); values.forEach((a, i) => (data.data[i * 4 + 3] = a * 255)); mask.getContext("2d").putImageData(data, 0, 0);
       p.globalCompositeOperation = "copy"; p.drawImage(frame, 0, 0); p.globalCompositeOperation = "destination-in"; p.drawImage(mask, 0, 0, S, S);
-      if (state.bg === "blur") { tiny.getContext("2d").drawImage(frame, 0, 0, 36, 36); o.drawImage(tiny, 0, 0, S, S); }
+      if (state.bg === "blur") { tiny.getContext("2d").drawImage(frame, 0, 0, 90, 90); o.imageSmoothingQuality = "high"; o.drawImage(tiny, 0, 0, S, S); }
       else { const i = state.bg, k = Math.max(S / i.width, S / i.height); o.drawImage(i, (S - i.width * k) / 2, (S - i.height * k) / 2, i.width * k, i.height * k); }
       o.drawImage(person, 0, 0);
     });

@@ -25,7 +25,7 @@ const show = (t, stream) => t.querySelectorAll("video, audio").forEach((v) => { 
 const full = (f) => { if (document.fullscreenElement) return document.exitFullscreen(); const v = f.querySelector("video"); if (f.requestFullscreen) f.requestFullscreen().catch(() => {}); else v.webkitEnterFullscreen?.(); };
 const panel = (name) => { const f = el("figure", "cl-share", call.stage), v = el("video", "", f); v.autoplay = v.playsInline = v.muted = true; el("figcaption", "", f, name); btn(f, "Ecran complet", () => full(f), "cl-full"); v.ondblclick = () => full(f); f.hidden = true; return f; };
 const camPanel = (t, m) => { t.cam ||= panel("Camera: " + m.name); const v = t.cam.querySelector("video"), src = t.querySelector("video").srcObject; if (v.srcObject !== src) v.srcObject = src; t.cam.hidden = !m.cam; };
-const label = (t, m, extra = "") => { camPanel(t, m); t.querySelector("figcaption").textContent = `${m.name}${m.mic ? "" : " · mut"}${extra}`; t.classList.toggle("off", !m.cam); };
+const label = (t, m, extra = "") => { t.querySelector("figcaption").textContent = `${m.name}${m.mic ? "" : " · mut"}${extra}`; t.classList.toggle("off", !m.cam); };
 const outgoing = () => [stream.getAudioTracks()[0] || null, ((!document.hidden || call.fx?.state.bg) && call.fx?.track) || stream.getVideoTracks()[0] || null, call.screen];
 const only = (track) => new MediaStream(track ? [track] : []);
 const share = (name) => panel("Ecranul: " + name);
@@ -132,10 +132,9 @@ async function start(id, ice, title) {
     call.screen = track; track.onended = stop; b.classList.add("on"); push();
   });
   call.chatBtn = control("chat", "Chat", (b) => { chat.hidden = !chat.hidden; b.classList.remove("new"); });
-  control("mini", "Minimizează", () => { let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
-  if (document.pictureInPictureEnabled) control("pip", "Picture in Picture", async () => { if (document.pictureInPictureElement) return document.exitPictureInPicture(); const v = [...box.querySelectorAll("video")].find((x) => x.videoWidth); if (!v) throw new Error("Nu există încă o imagine video."); await v.requestPictureInPicture(); });
+  control("mini", "Minimizează (Picture in Picture)", async () => { const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
   control("end", "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "cl-ic cl-end");
-  head.onclick = () => { box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
+  head.onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
   const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":"); if (++tick % 4 === 0) adapt(); }, 1000);
   sync();
 }
