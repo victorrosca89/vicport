@@ -9,7 +9,7 @@ const LEVELS = [[1080, 24, 2500000], [720, 24, 1500000], [540, 20, 800000], [360
 let call = null, stream, user, outbox = [], text = "", seen = 0;
 const peers = new Map();
 const myName = () => user.displayName || user.email.split("@")[0];
-const I = { bg: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4", center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", chat: "M4 5h16v11H9l-5 4z", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
+const I = { pip: "M3 5h18v14H3zM12 12h7v5h-7z", bg: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4", center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", chat: "M4 5h16v11H9l-5 4z", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
 const icon = (b, k, title, off) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/>${off ? '<path d="M4 3l16 18"/>' : ""}</svg>`; b.title = title; b.setAttribute("aria-label", title); };
 function tile(uid, m) {
   const t = el("figure", "cl-tile off", call.grid), bg = el("div", "cl-bg", t), c = el("div", "cl-circle", t);
@@ -20,12 +20,15 @@ function tile(uid, m) {
   if (uid !== "me") el("audio", "", t).autoplay = true;
   el("figcaption", "", t); return t;
 }
-const unlock = () => { if (document.querySelector(".cl-sound")) return; const b = btn(document.body, "Apasă pentru sunet", () => { document.querySelectorAll(".cl audio").forEach((a) => a.play().catch(() => {})); b.remove(); }, "btn btn-dark cl-sound"); };
+const unlock = () => addEventListener("pointerdown", () => document.querySelectorAll(".cl audio").forEach((a) => a.play().catch(() => {})), { once: true });
 const show = (t, stream) => t.querySelectorAll("video, audio").forEach((v) => { v.srcObject = stream; v.play().catch(() => v.tagName === "AUDIO" && unlock()); });
-const label = (t, m, extra = "") => { t.querySelector("figcaption").textContent = `${m.name}${m.mic ? "" : " · mut"}${extra}`; t.classList.toggle("off", !m.cam); };
-const outgoing = () => [stream.getAudioTracks()[0] || null, (!document.hidden && call.fx?.track) || stream.getVideoTracks()[0] || null, call.screen];
+const full = (f) => { if (document.fullscreenElement) return document.exitFullscreen(); const v = f.querySelector("video"); if (f.requestFullscreen) f.requestFullscreen().catch(() => {}); else v.webkitEnterFullscreen?.(); };
+const panel = (name) => { const f = el("figure", "cl-share", call.stage), v = el("video", "", f); v.autoplay = v.playsInline = v.muted = true; el("figcaption", "", f, name); btn(f, "Ecran complet", () => full(f), "cl-full"); v.ondblclick = () => full(f); f.hidden = true; return f; };
+const camPanel = (t, m) => { t.cam ||= panel("Camera: " + m.name); const v = t.cam.querySelector("video"), src = t.querySelector("video").srcObject; if (v.srcObject !== src) v.srcObject = src; t.cam.hidden = !m.cam; };
+const label = (t, m, extra = "") => { camPanel(t, m); t.querySelector("figcaption").textContent = `${m.name}${m.mic ? "" : " · mut"}${extra}`; t.classList.toggle("off", !m.cam); };
+const outgoing = () => [stream.getAudioTracks()[0] || null, ((!document.hidden || call.fx?.state.bg) && call.fx?.track) || stream.getVideoTracks()[0] || null, call.screen];
 const only = (track) => new MediaStream(track ? [track] : []);
-const share = (name) => { const f = el("figure", "cl-share", call.stage), v = el("video", "", f); v.autoplay = v.playsInline = v.muted = true; el("figcaption", "", f, "Ecranul: " + name); f.hidden = true; return f; };
+const share = (name) => panel("Ecranul: " + name);
 const push = () => { const o = outgoing(); peers.forEach((p) => p.pc.getTransceivers().forEach((x, i) => x.sender.replaceTrack(o[i]).catch(() => {})));
   const v = call.self.querySelector("video"); if (v.srcObject?.getVideoTracks()[0] !== (o[1] || undefined)) show(call.self, only(o[1]));
   call.mine.hidden = !call.screen; call.mine.querySelector("video").srcObject = only(call.screen); };
@@ -69,7 +72,7 @@ async function sync() {
   try {
     const d = await api(`/api/calls/${current.id}/sync`, { mic: current.mic, cam: current.cam, screen: !!current.screen, signals, text: message });
     if (call !== current) return;
-    for (const [uid, p] of peers) { const m = d.members.find((x) => x.uid === uid); if (!m || m.seq !== (p.seq ??= m.seq)) { p.pc.close(); p.t.remove(); p.screen.remove(); peers.delete(uid); } }
+    for (const [uid, p] of peers) { const m = d.members.find((x) => x.uid === uid); if (!m || m.seq !== (p.seq ??= m.seq)) { p.pc.close(); p.t.cam?.remove(); p.t.remove(); p.screen.remove(); peers.delete(uid); } }
     const me = d.members.find((x) => x.uid === d.me);
     for (const m of d.members) if (m.uid !== d.me && !peers.has(m.uid) && me.seq > m.seq) peer(m, true).seq = m.seq;
     for (const s of d.signals) await signal(s.from, s.data, d.members);
@@ -83,7 +86,7 @@ async function sync() {
   if (call === current) setTimeout(sync, 1000);
 }
 function end(reason) {
-  if (!call) return; clearInterval(call.timer); call.screen?.stop(); call.fx?.stop(); document.querySelector(".cl-sound")?.remove(); peers.forEach((p) => p.pc.close()); peers.clear(); stream.getTracks().forEach((t) => t.stop()); call = null; outbox = []; seen = 0;
+  if (!call) return; clearInterval(call.timer); if (root.querySelector(".cl-pre")) call.cancelPreview?.(); call.screen?.stop(); call.fx?.stop(); document.querySelector(".cl-sound")?.remove(); peers.forEach((p) => p.pc.close()); peers.clear(); stream.getTracks().forEach((t) => t.stop()); call = null; outbox = []; seen = 0;
   lobby(); if (reason) alert(reason);
 }
 async function start(id, ice, title) {
@@ -96,11 +99,23 @@ async function start(id, ice, title) {
   call.self = tile("me", { name: myName(), photo: await myPhoto() }); call.mine = share(myName());
   const control = (k, title, fn, cls = "cl-ic") => { const b = btn(bar, "", fn, cls); icon(b, k, title, k === "cam"); return b; };
   control("mic", "Microfon", (b) => { call.mic = !call.mic; stream.getAudioTracks().forEach((t) => (t.enabled = call.mic)); icon(b, "mic", "Microfon", !call.mic); });
+  const camOff = (b) => { call.fx?.stop(); call.fx = null; stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); }); call.cam = false; middle.classList.remove("on"); icon(b, "cam", "Cameră", true); push(); };
   control("cam", "Cameră", async (b) => {
-    if (call.cam) { call.fx?.stop(); call.fx = null; stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); }); middle.classList.remove("on"); }
-    else { const raw = await camera(); stream.addTrack(raw);
-      try { call.fx = await (await import("./effects.js?v=v54")).effects(raw); } catch {} }
-    call.cam = !call.cam; icon(b, "cam", "Cameră", !call.cam); push();
+    if (call.cam) return camOff(b);
+    if (box.querySelector(".cl-pre")) return;
+    const raw = await camera(), mine = call; let fx = null;
+    try { fx = await (await import("./effects.js?v=v54")).effects(raw); } catch {}
+    if (call !== mine) { fx?.stop(); return raw.stop(); }
+    const pre = el("div", "cl-pre", box), v = el("video", "", pre); v.muted = v.autoplay = v.playsInline = true; v.srcObject = new MediaStream([fx?.track || raw]);
+    const row = el("div", "cl-row", pre), pick = el("input", "", pre); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
+    const set = async (c) => { if (!fx) throw new Error("Efectele nu sunt disponibile pe acest dispozitiv."); await fx.set(c); };
+    btn(row, "Centrare", async (x) => { await set({ center: !fx?.state.center }); x.classList.toggle("on", fx.state.center); });
+    btn(row, "Fără fundal", () => set({ bg: null })); btn(row, "Fundal blurat", () => set({ bg: "blur" })); btn(row, "Alege o poză", () => pick.click());
+    pick.onchange = () => { const img = new Image(); img.onload = () => set({ bg: img }).catch((e) => alert(e.message)); img.src = URL.createObjectURL(pick.files[0]); };
+    const end2 = el("div", "cl-row", pre);
+    btn(end2, "Anulează", () => { fx?.stop(); raw.stop(); pre.remove(); }, "btn btn-ghost");
+    btn(end2, "Pornește camera", () => { pre.remove(); if (call !== mine) { fx?.stop(); return raw.stop(); } stream.addTrack(raw); call.fx = fx; call.cam = true; middle.classList.toggle("on", !!fx?.state.center); icon(b, "cam", "Cameră", false); push(); }, "btn btn-dark");
+    mine.cancelPreview = () => { fx?.stop(); raw.stop(); };
   });
   const apply = async (change) => { if (!call.fx) throw new Error("Pornește mai întâi camera."); await call.fx.set(change); };
   const middle = control("center", "Centrează-mă", async (b) => { await apply({ center: !call.fx?.state.center }); b.classList.toggle("on", call.fx.state.center); });
@@ -118,6 +133,7 @@ async function start(id, ice, title) {
   });
   call.chatBtn = control("chat", "Chat", (b) => { chat.hidden = !chat.hidden; b.classList.remove("new"); });
   control("mini", "Minimizează", () => { let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
+  if (document.pictureInPictureEnabled) control("pip", "Picture in Picture", async () => { if (document.pictureInPictureElement) return document.exitPictureInPicture(); const v = [...box.querySelectorAll("video")].find((x) => x.videoWidth); if (!v) throw new Error("Nu există încă o imagine video."); await v.requestPictureInPicture(); });
   control("end", "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "cl-ic cl-end");
   head.onclick = () => { box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
   const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":"); if (++tick % 4 === 0) adapt(); }, 1000);
