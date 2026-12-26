@@ -35,8 +35,9 @@ export async function effects(source) {
       o.drawImage(person, 0, 0);
     });
   };
-  draw(); const timer = setInterval(draw, 42);
+  draw(); // Ceasul rulează într-un worker: tabul ascuns nu încetinește centrarea.
+  const url = URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 42)"])), timer = new Worker(url); URL.revokeObjectURL(url); timer.onmessage = draw;
   const track = out.captureStream(24).getVideoTracks()[0];
   return { track, state, async set(change) { if (change.center) await load(false); if (change.bg) await load(true); Object.assign(state, change); },
-    stop: () => { clearInterval(timer); track.stop(); v.srcObject = null; } };
+    stop: () => { timer.terminate(); track.stop(); v.srcObject = null; } };
 }

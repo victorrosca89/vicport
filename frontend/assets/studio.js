@@ -1,5 +1,5 @@
 import { openDocument, TYPES } from "./office.js?v=v34";
-import { initFirebase, getIdToken } from "./firebase.js?v=v56";
+import { initFirebase, getIdToken } from "./firebase.js?v=v58";
 const root = document.getElementById("studioPage");
 const make = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent.appendChild(e); return e; };
 const button = (parent, label, fn, cls = "btn btn-ghost") => { const b = make("button", parent, label, cls); b.type = "button"; b.onclick = () => Promise.resolve(fn()).catch((e) => alert(e.message)); return b; };

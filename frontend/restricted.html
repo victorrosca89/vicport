@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Acces restricționat — VicPort</title>
-<link rel="stylesheet" href="assets/style.css?v=56"><script src="assets/config.js?v=20261223d"></script></head>
+<link rel="stylesheet" href="assets/style.css?v=58"><script src="assets/config.js?v=20261223d"></script></head>
 <body><main class="vp-terms"><div><h1>Acces restricționat</h1><p id="why">Se verifică contul…</p>
 <select id="fmt" aria-label="Format"><option value="json">JSON</option><option value="txt">Text</option></select>
 <button class="btn btn-dark" id="exp">Exportă datele mele</button> <button class="btn btn-ghost" id="out">Deconectare</button></div></main>
 <script type="module">
-import { initFirebase, getIdToken } from "./assets/firebase.js?v=v56";
+import { initFirebase, getIdToken } from "./assets/firebase.js?v=v58";
 const $ = (id) => document.getElementById(id), API = window.VICPORT_API_BASE;
 const auth = await initFirebase(); await auth?.authStateReady();
 if (!auth?.currentUser) location.replace("index.html");

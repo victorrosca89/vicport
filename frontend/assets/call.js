@@ -1,5 +1,5 @@
-import { hands } from "./hands.js?v=v56";
-import { initFirebase, getIdToken } from "./firebase.js?v=v56";
+import { hands } from "./hands.js?v=v58";
+import { initFirebase, getIdToken } from "./firebase.js?v=v58";
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
 const btn = (parent, text, fn, cls = "btn btn-ghost") => { const b = el("button", cls, parent, text); b.type = "button"; b.onclick = async () => { if (b.dataset.busy) return; b.dataset.busy = "1"; try { await fn(b); } catch (e) { alert(e.message); } finally { delete b.dataset.busy; } }; return b; };
@@ -27,7 +27,7 @@ const full = (f) => { if (document.fullscreenElement) return document.exitFullsc
 const panel = (name) => { const f = el("figure", "cl-share", call.stage), v = el("video", "", f); v.autoplay = v.playsInline = v.muted = true; el("figcaption", "", f, name); btn(f, "Ecran complet", () => full(f), "cl-full"); v.ondblclick = () => full(f); f.hidden = true; return f; };
 const camPanel = (t, m) => { t.cam ||= panel("Camera: " + m.name); const v = t.cam.querySelector("video"), src = t.querySelector("video").srcObject; if (v.srcObject !== src) v.srcObject = src; t.cam.hidden = !m.cam; };
 const label = (t, m, extra = "") => { t.querySelector("figcaption").textContent = `${m.name}${m.mic ? "" : " · mut"}${extra}`; t.classList.toggle("off", !m.cam); };
-const outgoing = () => [stream.getAudioTracks()[0] || null, ((!document.hidden || call.fx?.state.bg) && call.fx?.track) || stream.getVideoTracks()[0] || null, call.screen];
+const outgoing = () => [stream.getAudioTracks()[0] || null, ((!document.hidden || call.fx?.state.bg || call.fx?.state.center) && call.fx?.track) || stream.getVideoTracks()[0] || null, call.screen];
 const only = (track) => new MediaStream(track ? [track] : []);
 const share = (name) => panel("Ecranul: " + name);
 const push = () => { const o = outgoing(); peers.forEach((p) => p.pc.getTransceivers().forEach((x, i) => x.sender.replaceTrack(o[i]).catch(() => {})));
@@ -68,13 +68,31 @@ async function adapt() {
     await sender.setParameters(params).catch(() => {});
   }
 }
+async function float(box) {
+  const w = await documentPictureInPicture.requestWindow({ width: 360, height: 300 }), doc = w.document;
+  const css = doc.head.appendChild(doc.createElement("style"));
+  css.textContent = "body{margin:0;height:100vh;display:flex;flex-direction:column;background:#0d0d1f;color:#fff;font:600 13px system-ui}main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr;gap:6px;padding:6px}figure{margin:0;position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#23234a;display:grid;place-items:center;font-size:30px}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}figcaption{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#000a;font-size:12px}nav{display:flex;justify-content:center;gap:10px;padding:8px}button{border:0;border-radius:99px;padding:10px 18px;background:#ffffff24;color:#fff;font:inherit;cursor:pointer}.end{background:#e11d48}";
+  const grid = doc.body.appendChild(doc.createElement("main")), nav = doc.body.appendChild(doc.createElement("nav"));
+  const press = (label) => box.querySelector(`.cl-bar [aria-label="${label}"]`);
+  const add = (text, fn, cls = "") => { const b = nav.appendChild(doc.createElement("button")); b.textContent = text; b.className = cls; b.onclick = fn; return b; };
+  const mic = add("", () => press("Microfon").click()); add("Închide", () => { window.focus(); press("Închide apelul").click(); w.close(); }, "end");
+  let last = "";
+  const draw = () => {
+    if (!box.isConnected) return w.close();
+    mic.textContent = press("Microfon").classList.contains("muted") ? "Pornește microfonul" : "Oprește microfonul";
+    const items = [...box.querySelectorAll(".cl-tile, .cl-share")].filter((t) => !t.hidden).map((t) => { const v = t.querySelector("video"), on = !t.classList.contains("off"); return { name: t.querySelector("figcaption").textContent, src: on ? v.srcObject : null }; });
+    const key = items.map((i) => i.name + (i.src?.getVideoTracks()[0]?.id || "")).join("|"); if (key === last) return; last = key; grid.textContent = "";
+    for (const i of items) { const f = grid.appendChild(doc.createElement("figure")); if (i.src) { const v = f.appendChild(doc.createElement("video")); v.muted = v.autoplay = v.playsInline = true; v.srcObject = i.src; v.play().catch(() => {}); } else f.textContent = i.name.slice(0, 2).toUpperCase(); f.appendChild(doc.createElement("figcaption")).textContent = i.name; }
+  };
+  draw(); const timer = setInterval(draw, 500); w.addEventListener("pagehide", () => clearInterval(timer));
+}
 async function sync() {
   if (!call) return; const current = call, signals = outbox.splice(0), message = text; text = "";
   try {
     const d = await api(`/api/calls/${current.id}/sync`, { mic: current.mic, cam: current.cam, screen: !!current.screen, signals, text: message });
     if (call !== current) return;
     for (const [uid, p] of peers) { const m = d.members.find((x) => x.uid === uid); if (!m || m.seq !== (p.seq ??= m.seq)) { p.pc.close(); p.t.cam?.remove(); p.t.remove(); p.screen.remove(); peers.delete(uid); } }
-    const me = d.members.find((x) => x.uid === d.me);
+    const me = d.members.find((x) => x.uid === d.me); current.owner = d.owner;
     for (const m of d.members) if (m.uid !== d.me && !peers.has(m.uid) && me.seq > m.seq) peer(m, true).seq = m.seq;
     for (const s of d.signals) await signal(s.from, s.data, d.members);
     for (const m of d.members) { const p = peers.get(m.uid); if (p) p.screen.hidden = !m.screen; if (p) label(p.t, m, ["connected", "completed"].includes(p.pc.iceConnectionState) ? "" : " · se conectează…"); }
@@ -111,7 +129,7 @@ async function start(id, ice, title) {
     camBtn = b; if (call.cam) { menu.hidden = !menu.hidden; return; }
     if (box.querySelector(".cl-pre")) return;
     const raw = await camera(), mine = call; let fx = null;
-    try { fx = await (await import("./effects.js?v=v56")).effects(raw); } catch {}
+    try { fx = await (await import("./effects.js?v=v58")).effects(raw); } catch {}
     if (call !== mine) { fx?.stop(); return raw.stop(); }
     const pre = el("div", "cl-pre", box), v = el("video", "", pre); v.muted = v.autoplay = v.playsInline = true; v.srcObject = new MediaStream([fx?.track || raw]);
     const row = el("div", "cl-row", pre), pick = el("input", "", pre); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
@@ -134,17 +152,24 @@ async function start(id, ice, title) {
   opt("M5 5l14 14M12 3a9 9 0 100 18 9 9 0 000-18z", "Fără fundal", () => apply({ bg: null }));
   opt("M12 4a4 4 0 110 8 4 4 0 010-8zM5 20a7 7 0 0114 0M3 5h2M19 5h2M3 11h2M19 11h2", "Blur", () => apply({ bg: "blur" }));
   opt(I.bg, "Poză", () => file.click());
-  const count = opt("M7 12V6a1.5 1.5 0 013 0v5V4a1.5 1.5 0 013 0v7V5a1.5 1.5 0 013 0v7V8a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-2a6 6 0 01-4-2l-4-5c1-2 3-1 4 1", "Degete", async (x) => { call.counting = await call.hands.count(); x.classList.toggle("on", call.counting); });
+  const count = opt("M7 12V6a1.5 1.5 0 013 0v5V4a1.5 1.5 0 013 0v7V5a1.5 1.5 0 013 0v7V8a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-2a6 6 0 01-4-2l-4-5c1-2 3-1 4 1", "Degete", async (x) => { const name = x.querySelector("span"); name.textContent = "Se încarcă…"; try { call.counting = await call.hands.count(); x.classList.toggle("on", call.counting); } finally { name.textContent = "Degete"; } });
   if (navigator.mediaDevices.getDisplayMedia) control("screen", "Partajează ecranul", async (b) => {
     const stop = () => { call?.screen?.stop(); if (call) { call.screen = null; b.classList.remove("on"); push(); } };
     if (call.screen) return stop();
     const track = (await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { max: 24 } } })).getVideoTracks()[0];
     call.screen = track; track.onended = stop; b.classList.add("on"); push();
   });
-  control("mini", "Minimizează (Picture in Picture)", async () => { const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
+  control("mini", "Minimizează (Picture in Picture)", async () => { if (window.documentPictureInPicture) return float(box); const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
   control("hand", "Ridică mâna", (b) => b.classList.toggle("on", call.hands.raise()));
   call.chatBtn = control("chat", "Chat", (b) => { b.classList.remove("new"); b.classList.toggle("on", box.classList.toggle("chat")); });
-  control("end", "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "cl-ic cl-end");
+  const quit = async (action) => { await api(`/api/calls/${id}/${action}`, {}); end(); };
+  const hang = control("end", "Închide apelul", async () => {
+    if (!call.owner) return quit("leave").catch(() => end());
+    if (box.querySelector(".cl-ask")) return;
+    const ask = el("div", "cl-ask", box); ask.setAttribute("role", "dialog"); el("b", "", ask, "Închei apelul?");
+    btn(ask, "Închide pentru toți", () => quit("end"), "cl-all"); btn(ask, "Ies doar eu", () => quit("leave"), ""); btn(ask, "Rămân în apel", () => ask.remove(), "");
+  }, "cl-ic cl-end");
+  const svg = hang.firstChild, r = svg.firstChild.getBBox(); svg.setAttribute("viewBox", `${r.x + r.width / 2 - 12} ${r.y + r.height / 2 - 12} 24 24`);
   head.onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
   const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":"); if (++tick % 4 === 0) adapt(); }, 1000);
   sync();
@@ -160,7 +185,7 @@ async function media() {
   const audio = { echoCancellation: true, noiseSuppression: true };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio }); }
   catch (e) { throw new Error(e.name === "NotAllowedError" ? "Microfonul este blocat. Apasă pe lacătul din bara de adrese și permite microfonul." : e.name === "NotFoundError" ? "Nu am găsit niciun microfon pe acest dispozitiv." : "Microfonul nu a pornit: " + e.name); } }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v56"), { avatarFor } = await import("./app-common.js?v=v56");
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v58"), { avatarFor } = await import("./app-common.js?v=v58");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName(), photo: await myPhoto() }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
 async function lobby() {

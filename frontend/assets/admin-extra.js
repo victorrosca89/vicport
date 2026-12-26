@@ -1,4 +1,4 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=v56";
+import { initFirebase, getIdToken } from "./firebase.js?v=v58";
 const el = (tag, parent, text, cls) => { const e = parent.appendChild(document.createElement(tag)); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const api = async (path, data) => { let body; if (data) { body = new FormData(); for (const k in data) body.append(k, data[k]); }
   const r = await fetch(window.VICPORT_API_BASE + "/api/" + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } });

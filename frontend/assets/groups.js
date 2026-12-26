@@ -1,5 +1,5 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=v56";
-import { unlock, encrypt, decrypt } from "./e2e.js?v=v56";
+import { initFirebase, getIdToken } from "./firebase.js?v=v58";
+import { unlock, encrypt, decrypt } from "./e2e.js?v=v58";
 let user, me;
 const call = async (path, data) => { const body = data && new FormData(); for (const k in data) body.append(k, data[k]); const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } }); const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Eroare"); return j; };
 const secret = () => (me ||= unlock(user.uid, call).catch((e) => { me = null; throw e; }));
