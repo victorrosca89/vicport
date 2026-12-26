@@ -17,6 +17,10 @@ const snd = card("Sunet de apel"), ring = field(snd, "Ton", el("select")), test 
 ring.onchange = () => { localStorage.setItem("vp-ring", ring.value); test.src = `assets/sounds/ring${ring.value}.mp3`; test.play().catch(() => {}); setTimeout(() => test.pause(), 5000); say("Salvat"); };
 const themeCard = card("Mod întunecat"), theme = field(themeCard, "Temă", el("select")); theme.add(new Option("Luminoasă", "")); theme.add(new Option("Întunecată", "dark")); theme.value = localStorage.getItem("vp-theme") || "";
 theme.onchange = () => { localStorage.setItem("vp-theme", theme.value); document.documentElement.dataset.theme = theme.value; };
+const rep = card("Raportează o problemă"), where = field(rep, "Pagina", el("select")); ["Feed", "Apel", "Chat", "Grupuri", "Calendar", "Studio", "Setări", "Alta"].forEach((v) => where.add(new Option(v)));
+const part = field(rep, "Secțiunea", el("input")), what = field(rep, "Descrierea problemei (obligatoriu)", el("textarea"));
+button(rep, "Trimite în chat", async () => { if (!what.value.trim()) throw new Error("Descrie problema."); location.href = "chat.html?ask=" + encodeURIComponent(`Problemă pe pagina ${where.value}, secțiunea ${part.value || "-"}: ${what.value.trim()}`); });
+el("p", "set-hint", "Captura de ecran o poți atașa apoi în chat.", rep);
 const acc = card("Cont și profil"), note = el("p", "", "Se încarcă contul…", acc);
 (async () => {
   const auth = await initFirebase(); await auth?.authStateReady(); const user = auth?.currentUser;

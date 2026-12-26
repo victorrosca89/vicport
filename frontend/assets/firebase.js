@@ -50,7 +50,7 @@ export async function registerWithEmail(email, password, displayName) {
 export async function loginWithEmail(email, password) {
   await initFirebase();
   const a = requireAuth();
-  const cred = await signInWithEmailAndPassword(a, email, password);
+  const cred = await signInWithEmailAndPassword(a, email.trim().replace(/@vicport$/i, "@vicport.local"), password);
   return cred.user;
 }
 

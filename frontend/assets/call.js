@@ -99,14 +99,16 @@ async function start(id, ice, title) {
   const box = el("section", "cl", root), head = el("header", "cl-head", box); const logo = el("img", "", head); logo.src = "assets/logo-144.png"; logo.alt = "VicPort";
   el("b", "", head, title); const clock = el("time", "", head, "00:00"), status = el("span", "", head, "Se conectează…");
   const body = el("div", "cl-body", box), main = el("div", "cl-main", body), grid = el("div", "cl-grid", main), stage = el("div", "cl-stage", main), chat = el("aside", "cl-chat", body), log = el("div", "cl-log", chat), line = el("input", "", chat), bar = el("footer", "cl-bar", box);
-  line.placeholder = "Scrie și apasă Enter"; line.maxLength = 1000; line.onkeydown = (e) => { if (e.key === "Enter" && line.value.trim()) { text = line.value; line.value = ""; } };
+  line.placeholder = "Scrie și apasă Enter"; line.maxLength = 1000; line.onkeydown = (e) => { if (e.key === "Enter" && line.value.trim()) { if (!call.hands.say(myName(), line.value)) return alert("Încă nu este nimeni conectat."); call.write(myName(), line.value); line.value = ""; } };
   call = { id, ice, stage, grid, chat, log, status, mic: true, cam: false, screen: null };
-  call.self = tile("me", { name: myName(), photo: await myPhoto() }); call.mine = share(myName()); call.hands = hands(call.self);
+  call.self = tile("me", { name: myName(), photo: await myPhoto() }); call.mine = share(myName()); const write = (who, message) => { const low = log.scrollHeight - log.scrollTop - log.clientHeight < 60, row = el("p", "", log); el("b", "", row, who + " "); el("small", "", row, new Date().toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit" })); el("span", "", row, message); if (low) log.scrollTop = log.scrollHeight; };
+  call.write = write; call.hands = hands(call.self, (who, message) => { write(who, message); if (!box.classList.contains("chat")) call.chatBtn?.classList.add("new"); });
   const control = (k, title, fn, cls = "cl-ic") => { const b = btn(bar, "", fn, cls); icon(b, k, title, k === "cam"); return b; };
   control("mic", "Microfon", (b) => { call.mic = !call.mic; stream.getAudioTracks().forEach((t) => (t.enabled = call.mic)); icon(b, "mic", "Microfon", !call.mic); });
-  const camOff = (b) => { call.fx?.stop(); call.fx = null; stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); }); call.cam = false; middle.classList.remove("on"); icon(b, "cam", "Cameră", true); push(); };
+  let camBtn;
+  const camOff = (b) => { menu.hidden = true; count.classList.remove("on"); if (call.counting) { call.counting = false; call.hands.count(); } call.fx?.stop(); call.fx = null; stream.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); }); call.cam = false; middle.classList.remove("on"); icon(b, "cam", "Cameră", true); push(); };
   control("cam", "Cameră", async (b) => {
-    if (call.cam) return camOff(b);
+    camBtn = b; if (call.cam) { menu.hidden = !menu.hidden; return; }
     if (box.querySelector(".cl-pre")) return;
     const raw = await camera(), mine = call; let fx = null;
     try { fx = await (await import("./effects.js?v=v54")).effects(raw); } catch {}
@@ -122,25 +124,26 @@ async function start(id, ice, title) {
     btn(end2, "Pornește camera", () => { pre.remove(); if (call !== mine) { fx?.stop(); return raw.stop(); } stream.addTrack(raw); call.fx = fx; call.cam = true; middle.classList.toggle("on", !!fx?.state.center); icon(b, "cam", "Cameră", false); push(); }, "btn btn-dark");
     mine.cancelPreview = () => { fx?.stop(); raw.stop(); };
   });
-  const apply = async (change) => { if (!call.fx) throw new Error("Pornește mai întâi camera."); await call.fx.set(change); };
-  const middle = control("center", "Centrează-mă", async (b) => { await apply({ center: !call.fx?.state.center }); b.classList.toggle("on", call.fx.state.center); });
+  const apply = async (change) => { if (!call.fx) throw new Error("Efectele nu sunt disponibile."); await call.fx.set(change); };
   const menu = el("div", "cl-menu", box); menu.hidden = true;
+  const opt = (path, name, fn) => { const x = btn(menu, "", fn, "cl-opt"); x.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${name}</span>`; return x; };
   const file = el("input", "", menu); file.type = "file"; file.accept = "image/*"; file.hidden = true;
-  const choose = async (bg) => { await apply({ bg }); menu.hidden = true; };
-  btn(menu, "Fără efect", () => choose(null)); btn(menu, "Fundal blurat", () => choose("blur")); btn(menu, "Alege o poză", () => file.click());
-  file.onchange = () => { const img = new Image(); img.onload = () => choose(img).catch((e) => alert(e.message)); img.src = URL.createObjectURL(file.files[0]); };
-  control("bg", "Fundal", () => { menu.hidden = !menu.hidden; });
+  file.onchange = () => { const img = new Image(); img.onload = () => apply({ bg: img }).catch((e) => alert(e.message)); img.src = URL.createObjectURL(file.files[0]); };
+  opt(I.cam + "M4 3l16 18", "Oprește", () => camOff(camBtn));
+  const middle = opt(I.center, "Centrare", async (x) => { await apply({ center: !call.fx?.state.center }); x.classList.toggle("on", call.fx.state.center); });
+  opt("M5 5l14 14M12 3a9 9 0 100 18 9 9 0 000-18z", "Fără fundal", () => apply({ bg: null }));
+  opt("M12 4a4 4 0 110 8 4 4 0 010-8zM5 20a7 7 0 0114 0M3 5h2M19 5h2M3 11h2M19 11h2", "Blur", () => apply({ bg: "blur" }));
+  opt(I.bg, "Poză", () => file.click());
+  const count = opt("M7 12V6a1.5 1.5 0 013 0v5V4a1.5 1.5 0 013 0v7V5a1.5 1.5 0 013 0v7V8a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-2a6 6 0 01-4-2l-4-5c1-2 3-1 4 1", "Degete", async (x) => { call.counting = await call.hands.count(); x.classList.toggle("on", call.counting); });
   if (navigator.mediaDevices.getDisplayMedia) control("screen", "Partajează ecranul", async (b) => {
     const stop = () => { call?.screen?.stop(); if (call) { call.screen = null; b.classList.remove("on"); push(); } };
     if (call.screen) return stop();
     const track = (await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { max: 24 } } })).getVideoTracks()[0];
     call.screen = track; track.onended = stop; b.classList.add("on"); push();
   });
-  call.chatBtn = control("chat", "Chat", (b) => { chat.hidden = !chat.hidden; b.classList.remove("new"); });
   control("mini", "Minimizează (Picture in Picture)", async () => { const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
-  btn(bar, "123P", async (b) => { if (!call.cam) throw new Error("Pornește mai întâi camera."); b.classList.toggle("on", await call.hands.count()); }, "cl-ic");
   btn(bar, "✋", (b) => b.classList.toggle("on", call.hands.raise()), "cl-ic").title = "Ridică mâna";
-  control("chat", "Chat", (b) => b.classList.toggle("on", box.classList.toggle("chat")));
+  call.chatBtn = control("chat", "Chat", (b) => { b.classList.remove("new"); b.classList.toggle("on", box.classList.toggle("chat")); });
   control("end", "Închide apelul", async () => { await api(`/api/calls/${id}/leave`, {}).catch(() => {}); end(); }, "cl-ic cl-end");
   head.onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
   const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":"); if (++tick % 4 === 0) adapt(); }, 1000);
@@ -163,7 +166,11 @@ async function lobby() {
   document.querySelector(".cl-site")?.remove(); root.textContent = ""; const box = el("section", "cl-lobby", root); el("h1", "", box, "Apeluri VicPort");
   if (!user) return el("p", "", box, "Autentifică-te ca să poți suna.");
   const title = el("input", "", box); title.placeholder = "Numele apelului"; const mails = el("textarea", "", box); mails.placeholder = "E-mailurile invitaților (maximum 4)"; mails.rows = 3;
-  btn(box, "Pornește apelul", async () => { await media(); try { const f = new FormData(); f.append("title", title.value || "Apel"); f.append("name", myName()); f.append("photo", await myPhoto()); f.append("emails", mails.value); const d = await api("/api/calls", f); await start(d.id, d.ice, title.value || "Apel"); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }, "btn btn-dark");
+  const preset = JSON.parse(sessionStorage.getItem("vp-call") || "null"); sessionStorage.removeItem("vp-call");
+  if (preset) { title.value = preset.title.slice(0, 60); mails.value = preset.emails.split("\n").filter((m) => m !== user.email?.toLowerCase()).slice(0, 4).join("\n"); }
+  let recent = []; try { recent = JSON.parse(localStorage.getItem("vp-recent-" + user.uid)) || []; } catch {}
+  if (recent.length) { el("small", "", box, "Adăugări recente"); const row = el("div", "cl-row", box); recent.forEach((m) => btn(row, "+ " + m, () => { if (!mails.value.includes(m)) mails.value = (mails.value.trim() + "\n" + m).trim(); }, "btn btn-ghost")); }
+  btn(box, "Pornește apelul", async () => { localStorage.setItem("vp-recent-" + user.uid, JSON.stringify([...new Set([...mails.value.toLowerCase().split(/[\s,;]+/).filter((m) => m.includes("@")), ...recent])].slice(0, 6))); await media(); try { const f = new FormData(); f.append("title", title.value || "Apel"); f.append("name", myName()); f.append("photo", await myPhoto()); f.append("emails", mails.value); const d = await api("/api/calls", f); await start(d.id, d.ice, title.value || "Apel"); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }, "btn btn-dark");
   if ("Notification" in window && Notification.permission === "default") btn(box, "Permite notificările de apel", (b) => Notification.requestPermission().then(() => b.remove()));
   const { items } = await api("/api/calls");
   const want = new URLSearchParams(location.search).get("join"), hit = items.find((c) => c.id === want);

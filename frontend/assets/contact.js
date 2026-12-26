@@ -35,6 +35,7 @@ let uid = null, timer = 0, data = null, pending = [], seen = null, audio = null;
 const note = (t) => { list.textContent = ""; data = null; make("p", "", t, list); };
 const pop = () => { new Audio("assets/sounds/notify.mp3").play().catch(() => {}); };
 const profile = async () => { try { const id = data?.admin ? uid : await (await import("./app-common.js" + V)).getOwnerUid(); if (id) location.href = "profile.html?uid=" + encodeURIComponent(id); } catch {} };
+const groupsLink = Object.assign(document.createElement("a"), { className: "btn btn-ghost chat-groups", textContent: "Grupuri", href: new URL("../grupuri.html", import.meta.url).href }); queueMicrotask(() => title.after(groupsLink));
 title.className = "chat-name"; title.tabIndex = 0; title.onclick = profile; title.onkeydown = (e) => e.key === "Enter" && profile();
 const shownText = new Map();
 // text codat care se descifrează în mesajul nou

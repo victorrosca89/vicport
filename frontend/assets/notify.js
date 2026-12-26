@@ -40,6 +40,11 @@ initFirebase().then((auth) => auth && poll(auth));
 // Cont restricționat, termeni la primul acces, decor 2027.
 const nav = document.querySelector(".nav-links");
 if (nav) for (const [href, text] of [["grupuri", "Grupuri"], ["calendar", "Calendar"]]) { const a = nav.appendChild(document.createElement("a")); a.href = new URL(`../${href}.html`, import.meta.url).href; a.textContent = text; }
+if (!document.querySelector(".cl-bnav")) {
+  const bar = document.body.appendChild(document.createElement("nav")); bar.className = "cl-bnav"; bar.setAttribute("aria-label", "Meniu principal");
+  for (const [page, name, path] of [["index", "Feed", "M3 11l9-8 9 8v10h-6v-6H9v6H3z"], ["grupuri", "Grupuri", "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a6 6 0 014 7"], ["apel", "Apel", "M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z"], ["calendar", "Calendar", "M4 5h16v16H4zM4 10h16M8 2v5M16 2v5"], ["inbox", "Inbox", "M3 5h18v14H3zM3 6l9 7 9-7"]]) {
+    const a = bar.appendChild(document.createElement("a")); a.href = new URL(`../${page}.html`, import.meta.url).href; a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${name}</span>`; if (location.pathname.endsWith(`/${page}.html`)) a.setAttribute("aria-current", "page"); }
+}
 setInterval(async () => { try {
   const auth = await initFirebase(); if (!auth?.currentUser) return;
   const r = await fetch(API + "/api/calendar", { headers: { Authorization: "Bearer " + (await getIdToken()) } });
@@ -66,3 +71,14 @@ initFirebase().then((auth) => auth && import("./firebase.js?v=v54").then((f) => 
 })));
 
 window.vpNotify = true;
+
+// Notificare la ora evenimentului (cât timp VicPort este deschis)
+if (window === top) setInterval(async () => { try {
+  const auth = await initFirebase(); if (!auth?.currentUser) return;
+  const r = await fetch(API + "/api/calendar", { headers: { Authorization: "Bearer " + (await getIdToken()) } }); if (!r.ok) return;
+  for (const x of (await r.json()).items) { const late = Date.now() - new Date(x.start), key = "vp-ev-" + x.id;
+    if (late < 0 || late > 300000 || localStorage.getItem(key)) continue;
+    localStorage.setItem(key, "1"); new Audio(new URL("sounds/notify.mp3", import.meta.url).href).play().catch(() => {});
+    if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: x.title, tag: key });
+    const box = document.body.appendChild(document.createElement("div")); box.className = "vp-pop"; box.setAttribute("role", "alert"); box.textContent = "📅 " + x.title; box.onclick = () => box.remove(); setTimeout(() => box.remove(), 30000); }
+} catch {} }, 30000);
