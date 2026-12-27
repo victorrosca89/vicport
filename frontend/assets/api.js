@@ -1,7 +1,7 @@
 // ======================================================================
 // VicPort — Client API (wrapper peste fetch, cu token Firebase atașat)
 // ======================================================================
-import { getIdToken } from "./firebase.js?v=v64";
+import { getIdToken } from "./firebase.js?v=v65";
 import { icon } from "./icons.js?v=20261223d";
 
 const BASE = window.VICPORT_API_BASE;

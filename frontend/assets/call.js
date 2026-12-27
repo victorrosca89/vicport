@@ -1,5 +1,5 @@
-import { hands } from "./hands.js?v=v64";
-import { initFirebase, getIdToken } from "./firebase.js?v=v64";
+import { hands } from "./hands.js?v=v65";
+import { initFirebase, getIdToken } from "./firebase.js?v=v65";
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
 const btn = (parent, text, fn, cls = "btn btn-ghost") => { const b = el("button", cls, parent, text); b.type = "button"; b.onclick = async () => { if (b.dataset.busy) return; b.dataset.busy = "1"; try { await fn(b); } catch (e) { alert(e.message); } finally { delete b.dataset.busy; } }; return b; };
@@ -69,20 +69,21 @@ async function adapt() {
   }
 }
 async function float(box) {
-  const w = await documentPictureInPicture.requestWindow({ width: 360, height: 300 }), doc = w.document;
+  const w = await documentPictureInPicture.requestWindow({ width: 440, height: 360 }), doc = w.document;
   const css = doc.head.appendChild(doc.createElement("style"));
-  css.textContent = "body{margin:0;height:100vh;display:flex;flex-direction:column;background:#0d0d1f;color:#fff;font:600 13px system-ui}main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr;gap:6px;padding:6px}figure{margin:0;position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#23234a;display:grid;place-items:center;font-size:30px}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}figcaption{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#000a;font-size:12px}nav{display:flex;justify-content:center;gap:10px;padding:8px}button{border:0;border-radius:99px;padding:10px 18px;background:#ffffff24;color:#fff;font:inherit;cursor:pointer}.end{background:#e11d48}";
+  css.textContent = "body{margin:0;height:100vh;display:flex;flex-direction:column;background:#0d0d1f;color:#fff;font:600 13px system-ui}main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr;gap:6px;padding:6px}figure{margin:0;position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#23234a;display:grid;place-items:center;font-size:30px}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}figcaption{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#000a;font-size:12px}nav{display:flex;justify-content:center;gap:10px;padding:8px}button{border:0;border-radius:99px;padding:10px 18px;background:#ffffff24;color:#fff;font:inherit;cursor:pointer}.end{background:#e11d48}figure{cursor:pointer;min-width:0}figure.big{grid-column:1/-1;grid-row:span 3;order:-1}figure.share video{object-fit:contain}figure.mine video{transform:scaleX(-1)}figcaption{max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:260px),(max-height:200px){figcaption{display:none}nav{gap:4px;padding:4px}button{padding:6px 8px;font-size:11px}}";
   const grid = doc.body.appendChild(doc.createElement("main")), nav = doc.body.appendChild(doc.createElement("nav"));
   const press = (label) => box.querySelector(`.cl-bar [aria-label="${label}"]`);
   const add = (text, fn, cls = "") => { const b = nav.appendChild(doc.createElement("button")); b.textContent = text; b.className = cls; b.onclick = fn; return b; };
   const mic = add("", () => press("Microfon").click()); add("Închide", () => { window.focus(); press("Închide apelul").click(); w.close(); }, "end");
-  let last = "";
+  let last = "", picked = null;
   const draw = () => {
     if (!box.isConnected) return w.close();
     mic.textContent = press("Microfon").classList.contains("muted") ? "Pornește microfonul" : "Oprește microfonul";
-    const items = [...box.querySelectorAll(".cl-tile, .cl-share")].filter((t) => !t.hidden).map((t) => { const v = t.querySelector("video"), on = !t.classList.contains("off"); return { name: t.querySelector("figcaption").textContent, src: on ? v.srcObject : null }; });
-    const key = items.map((i) => i.name + (i.src?.getVideoTracks()[0]?.id || "")).join("|"); if (key === last) return; last = key; grid.textContent = "";
-    for (const i of items) { const f = grid.appendChild(doc.createElement("figure")); if (i.src) { const v = f.appendChild(doc.createElement("video")); v.muted = v.autoplay = v.playsInline = true; v.srcObject = i.src; v.play().catch(() => {}); } else f.textContent = i.name.slice(0, 2).toUpperCase(); f.appendChild(doc.createElement("figcaption")).textContent = i.name; }
+    const items = [...box.querySelectorAll(".cl-tile, .cl-share")].filter((t) => !t.hidden).map((t) => { const v = t.querySelector("video"), on = !t.classList.contains("off"); return { name: t.querySelector("figcaption").textContent, src: on ? v?.srcObject : null, share: t.classList.contains("cl-share"), mine: t.classList.contains("mine") }; });
+    const big = items.find((i) => i.name === picked) || items.find((i) => i.share && i.src);
+    const key = items.map((i) => i.name + (i.src?.getVideoTracks()[0]?.id || "")).join("|") + (big?.name || ""); if (key === last) return; last = key; grid.textContent = "";
+    for (const i of items) { const f = grid.appendChild(doc.createElement("figure")); f.className = [i === big && "big", i.share && "share", i.mine && "mine"].filter(Boolean).join(" "); f.onclick = () => { picked = picked === i.name ? null : i.name; last = ""; draw(); }; if (i.src) { const v = f.appendChild(doc.createElement("video")); v.muted = v.autoplay = v.playsInline = true; v.srcObject = i.src; v.play().catch(() => {}); } else f.textContent = i.name.slice(0, 2).toUpperCase(); f.appendChild(doc.createElement("figcaption")).textContent = i.name; }
   };
   draw(); const timer = setInterval(draw, 500); w.addEventListener("pagehide", () => clearInterval(timer));
 }
@@ -92,7 +93,7 @@ async function sync() {
     const d = await api(`/api/calls/${current.id}/sync`, { mic: current.mic, cam: current.cam, screen: !!current.screen, signals, text: message });
     if (call !== current) return;
     for (const [uid, p] of peers) { const m = d.members.find((x) => x.uid === uid); if (!m || m.seq !== (p.seq ??= m.seq)) { p.pc.close(); p.t.cam?.remove(); p.t.remove(); p.screen.remove(); peers.delete(uid); } }
-    const me = d.members.find((x) => x.uid === d.me); current.owner = d.owner;
+    const me = d.members.find((x) => x.uid === d.me); current.owner = d.owner; current.self?.classList.add("mine");
     for (const m of d.members) if (m.uid !== d.me && !peers.has(m.uid) && me.seq > m.seq) peer(m, true).seq = m.seq;
     for (const s of d.signals) await signal(s.from, s.data, d.members);
     for (const m of d.members) { const p = peers.get(m.uid); if (p) p.screen.hidden = !m.screen; if (p) label(p.t, m, ["connected", "completed"].includes(p.pc.iceConnectionState) ? "" : " · se conectează…"); }
@@ -129,17 +130,22 @@ async function start(id, ice, title) {
     camBtn = b; if (call.cam) { menu.hidden = !menu.hidden; return; }
     if (box.querySelector(".cl-pre")) return;
     const raw = await camera(), mine = call; let fx = null;
-    try { fx = await (await import("./effects.js?v=v64")).effects(raw); } catch {}
+    try { fx = await (await import("./effects.js?v=v65")).effects(raw); } catch {}
     if (call !== mine) { fx?.stop(); return raw.stop(); }
     const pre = el("div", "cl-pre", box), v = el("video", "", pre); v.muted = v.autoplay = v.playsInline = true; v.srcObject = new MediaStream([fx?.track || raw]);
     const row = el("div", "cl-row", pre), pick = el("input", "", pre); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
     const set = async (c) => { if (!fx) throw new Error("Efectele nu sunt disponibile pe acest dispozitiv."); await fx.set(c); };
-    btn(row, "Centrare", async (x) => { await set({ center: !fx?.state.center }); x.classList.toggle("on", fx.state.center); });
-    btn(row, "Fără fundal", () => set({ bg: null })); btn(row, "Fundal blurat", () => set({ bg: "blur" })); btn(row, "Alege o poză", () => pick.click());
+    let fingersOn = false;
+    const tool = (path, name, fn) => { const x = btn(row, "", fn, "cl-opt"); x.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${name}</span>`; return x; };
+    tool("M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", "Centrare", async (x) => { await set({ center: !fx?.state.center }); x.classList.toggle("on", fx.state.center); });
+    tool("M5 5l14 14M12 3a9 9 0 100 18 9 9 0 000-18z", "Fără fundal", () => set({ bg: null }));
+    tool("M12 4a4 4 0 110 8 4 4 0 010-8zM5 20a7 7 0 0114 0M3 5h2M19 5h2", "Blurat", () => set({ bg: "blur" }));
+    tool("M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4", "Poză", () => pick.click());
+    tool(I.hand, "123 Degete", (x) => { fingersOn = !fingersOn; x.classList.toggle("on", fingersOn); });
     pick.onchange = () => { const img = new Image(); img.onload = () => set({ bg: img }).catch((e) => alert(e.message)); img.src = URL.createObjectURL(pick.files[0]); };
     const end2 = el("div", "cl-row", pre);
     btn(end2, "Anulează", () => { fx?.stop(); raw.stop(); pre.remove(); }, "btn btn-ghost");
-    btn(end2, "Pornește camera", () => { pre.remove(); if (call !== mine) { fx?.stop(); return raw.stop(); } stream.addTrack(raw); call.fx = fx; call.cam = true; middle.classList.toggle("on", !!fx?.state.center); icon(b, "cam", "Cameră", false); push(); }, "btn btn-dark");
+    btn(end2, "Pornește camera", () => { pre.remove(); if (call !== mine) { fx?.stop(); return raw.stop(); } stream.addTrack(raw); call.fx = fx; call.cam = true; middle.classList.toggle("on", !!fx?.state.center); icon(b, "cam", "Cameră", false); push(); if (fingersOn && !call.counting) call.hands.count().then((on) => { mine.counting = on; count.classList.toggle("on", on); }).catch((e) => alert("Numărarea degetelor nu a pornit: " + e.message)); }, "btn btn-dark");
     mine.cancelPreview = () => { fx?.stop(); raw.stop(); };
   });
   const apply = async (change) => { if (!call.fx) throw new Error("Efectele nu sunt disponibile."); await call.fx.set(change); };
@@ -190,7 +196,7 @@ async function media() {
   const audio = { echoCancellation: true, noiseSuppression: true };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio }); }
   catch (e) { throw new Error(e.name === "NotAllowedError" ? "Microfonul este blocat. Apasă pe lacătul din bara de adrese și permite microfonul." : e.name === "NotFoundError" ? "Nu am găsit niciun microfon pe acest dispozitiv." : "Microfonul nu a pornit: " + e.name); } }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v64"), { avatarFor } = await import("./app-common.js?v=v64");
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v65"), { avatarFor } = await import("./app-common.js?v=v65");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName(), photo: await myPhoto() }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
 async function lobby() {

@@ -20,7 +20,7 @@ export function hands(tile, onChat) {
       seen = flat ? seen + 1 : 0; gesture = seen >= 7;
       if (found.length && !flat) count = found.reduce((sum, p) => sum + fingers(p), 0);
     }
-    const state = { n: count, hand: manual || gesture, p: points, a: aspect };
+    const state = { n: on ? count ?? 0 : null, hand: manual || gesture, p: points, a: aspect };
     dots(tile, state);
     badge(tile, state);
     links.forEach((c) => c.readyState === "open" && c.send(JSON.stringify(state)));

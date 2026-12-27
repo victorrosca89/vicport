@@ -1,5 +1,5 @@
 // Sonerie de apel, anunț, cookie-uri și permisiunea pentru notificări.
-import { initFirebase, getIdToken } from "./firebase.js?v=v64";
+import { initFirebase, getIdToken } from "./firebase.js?v=v65";
 const API = window.VICPORT_API_BASE, page = new URL("../apel.html", import.meta.url).href;
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
@@ -84,7 +84,7 @@ setInterval(async () => { try {
     if (late < 0 || late > 600000 || get(key)) continue; set(key, 1); card("event", "Acum: " + e.title, ["Închide"]);
     if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: e.title, tag: e.id }); }
 } catch {} }, 60000);
-initFirebase().then((auth) => auth && import("./firebase.js?v=v64").then((f) => f.onAuthChange(async (u) => {
+initFirebase().then((auth) => auth && import("./firebase.js?v=v65").then((f) => f.onAuthChange(async (u) => {
   document.querySelector(".vp-terms")?.remove();
   if (!u) return;
   const headers = { Authorization: "Bearer " + (await getIdToken()) };
