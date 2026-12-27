@@ -128,12 +128,12 @@ export function renderAuthArea(el, user, profile, opts = {}) {
   const admin = profile && (profile.role === "admin" || profile.role === "owner");
   const wasOpen = el.querySelector("details")?.open;
   el.innerHTML = `
+    <a class="icon-btn" href="profile.html" title="Profilul meu" aria-label="Profilul meu">${icon("user", 17)}</a>
+    <a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări">${icon("settings", 17)}</a>
     <details class="acc"${wasOpen ? " open" : ""}>
       <summary class="nav-avatar${onProfile ? " is-current" : ""}" aria-label="Contul meu" data-testid="nav-user-avatar"><img class="avatar" width="32" height="32" src="${avatarUrl(name)}" alt="" /></summary>
       <div class="acc-menu">
-        <a href="profile.html">Profilul meu</a>
         <a href="apel.html">Apeluri</a>
-        <a href="settings.html">Setări</a>
         ${admin ? '<a class="acc-admin" href="admin.html" data-testid="nav-link-admin">Studio Admin</a>' : ""}
         <button type="button" class="nav-logout" data-testid="logout-button">Ieși din cont</button>
       </div>

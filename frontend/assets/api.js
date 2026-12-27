@@ -13,6 +13,10 @@ const BASE = window.VICPORT_API_BASE;
 const REQUEST_TIMEOUT_MS = 25000;
 
 function errorMessage(data, status) {
+  const text = errorText(data, status);
+  return /VP-/.test(text) ? text : `${text} (cod VP-${status || "NET"})`;
+}
+function errorText(data, status) {
   const d = data && data.detail;
   if (typeof d === "string" && d) return d;
   if (Array.isArray(d) && d.length) {

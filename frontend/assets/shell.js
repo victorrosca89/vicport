@@ -8,7 +8,7 @@ if (window === top) {
   if (main && !["apel", "grupuri", "chat", "studio", "restricted"].includes(page)) {
     const f = document.body.appendChild(document.createElement("footer")); f.className = "big";
     const home = new URL("../portofoliu.html", document.currentScript.src).href;
-    f.innerHTML = `<a class="pill" href="${home}">Despre platformă</a><p>Roșca Victor<b>*</b></p><small>© 2026 VicPort</small>`;
+    f.innerHTML = `<a class="pill" href="${home}">Despre platformă</a><p>by Roșca Victor<b>*</b></p><small>© 2026 VicPort</small>`;
   }
 }
 for (const b of document.querySelectorAll(".poster[data-cat]")) b.addEventListener("click", () => {

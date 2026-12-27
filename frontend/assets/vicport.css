@@ -2567,3 +2567,30 @@ html body main.dl .dl-hero{background:#121316;color:#F5F4F0;border-radius:12px}
 html body main.dl .dl-hero h1{color:#F5F4F0}
 html body main.vp-sheet p{color:var(--muted)}
 html body main.vp-sheet a{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none}
+/* dosare suprapuse 3D: se deschide doar cel de sub cursor */
+html body .files{perspective:1600px}
+html body .files .folder{position:relative;top:0;min-height:0;margin-top:34px;transform-origin:50% 100%;transform:rotateX(-7deg);transition:transform .35s,margin .35s;cursor:pointer}
+html body .files .folder>div{max-height:84px;overflow:hidden;padding-block:14px;transition:max-height .45s}
+html body .files .folder h3{font-size:clamp(2rem,5vw,3.6rem);margin-bottom:18px}
+html body .files .folder:is(:hover,:focus-within,:focus){transform:none;margin-block:58px 24px}
+html body .files .folder:is(:hover,:focus-within,:focus)>div{max-height:520px}
+/* tranziție între pagini */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vp-out .2s ease both}
+::view-transition-new(root){animation:vp-in .35s ease both}
+@keyframes vp-out{to{opacity:0;translate:0 -12px}}
+@keyframes vp-in{from{opacity:0;translate:0 18px}}
+/* apel: etapa curentă fără bulă */
+html body .cl-lobby>.cl-steps li[aria-current]{background:none;border-radius:0;padding-inline:0;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+/* căutare: un singur câmp */
+html body .ns-bar input[type=search]{border:0;background:transparent;box-shadow:none;outline:0;border-radius:0}
+html body .ns-bar:focus-within{outline:2px solid #E85B3F}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}html body .files .folder,html body .files .folder>div{transition:none;transform:none}}
+html body .files .folder{margin-top:-22px;box-shadow:0 -14px 24px -12px #0007}
+html body .files .folder>div{max-height:122px;padding-top:20px}
+html body .files .folder h3{color:var(--t);line-height:1;margin-top:0}
+html body .files .folder:nth-of-type(1){margin-top:44px}
+html body .files .folder:is(:hover,:focus-within,:focus){margin-block:12px 30px}
+html body .files .folder:is(:hover,:focus-within,:focus)>div{max-height:560px}
+html body .files .folder>div>:not(h3){opacity:0;transition:opacity .3s}
+html body .files .folder:is(:hover,:focus-within,:focus)>div>*{opacity:1}
