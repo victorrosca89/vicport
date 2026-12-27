@@ -2636,7 +2636,6 @@ html body .files .folder .tab::before{right:100%;border-left:20px solid transpar
 html body .files .folder .tab::after{left:100%;border-right:20px solid transparent}
 
 /* v88: finisaje unificate */
-html{scrollbar-gutter:stable}
 ::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:#7d93b8;border:3px solid transparent;background-clip:padding-box;border-radius:8px}
 ::-webkit-scrollbar-thumb:hover{background-color:#4d6b9e}::-webkit-scrollbar-thumb:active{background-color:#2c4c80}
@@ -2659,3 +2658,14 @@ html body .vp-down .vp-3d i{animation:vpf 6s ease-in-out infinite alternate}html
 .vp-down .n404{display:flex;justify-content:center;align-items:center;gap:10px;font:800 clamp(90px,25vw,170px)/1 var(--head);text-shadow:1px 1px #3978B9,2px 2px #3978B9,3px 3px #3978B9,4px 4px #3978B9,5px 5px #3978B9,6px 6px #3978B9,12px 14px 22px #0005}.vp-down .n404 img{width:.8em;height:.8em}
 .clock b>span{display:block}
 @media(prefers-reduced-motion:reduce){html body .vp-down .vp-3d i{animation:none}}
+
+/* v93 */
+::-webkit-scrollbar,::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent!important}
+html body .vp-down .n404{font-family:var(--head);color:var(--ink);text-shadow:none;letter-spacing:-.05em}
+html body .vp-down,html body .vp-down *,html body footer.big,html body footer.big *{text-align:center}
+html body footer.big .fc,html body footer.big .fl{justify-content:center}
+body:has(footer.big){margin-bottom:0!important;padding-bottom:0!important}
+html body footer.big{box-shadow:0 100vh 0 100vh #121316}
+html body footer.big .vp-legal{margin:20px 0 0;padding:0;border:0;color:#cfcdc6;background:none}
+html body footer.big .vp-legal>*{color:#cfcdc6}
+.vp-roll{display:inline-block;white-space:pre}

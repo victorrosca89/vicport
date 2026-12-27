@@ -24,7 +24,7 @@ document.documentElement.dataset.theme = localStorage.getItem("vp-theme") || "";
     import("./maintenance.js?v=v47"); const foot = document.body.appendChild(document.createElement("div")); foot.className = "vp-legal";
     const terms = foot.appendChild(document.createElement("a")); terms.href = "termeni.html"; terms.textContent = "Termeni și condiții";
     const who = foot.appendChild(document.createElement("a")); who.href = "raportare.html"; who.textContent = "Raportează o persoană";
-    const rep = foot.appendChild(document.createElement("button")); rep.type = "button"; rep.textContent = "Raportează o problemă";
+    const rep = foot.appendChild(document.createElement("button")); document.querySelector("footer.big .fc")?.before(foot); rep.type = "button"; rep.textContent = "Raportează o problemă";
     rep.onclick = async () => { const reason = prompt("Ce vrei să raportezi?"); if (!reason?.trim()) return;
       try { const { getIdToken } = await import("./firebase.js?v=v67"); const fd = new FormData(); fd.append("reason", reason); fd.append("url", location.href);
         const r = await fetch((window.VICPORT_API_BASE || "https://victorrosca89-room89.hf.space") + "/api/reports", { method: "POST", body: fd, headers: { Authorization: "Bearer " + (await getIdToken()) } });

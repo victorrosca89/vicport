@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=92"></head>
+<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=93"></head>
 <body><main class="vp-down">
 <div class="vp-3d" aria-hidden="true"><i></i><i></i><i></i></div>
 <p class="meta">[.VICPORT / <span id="code">VP-500</span>]</p>
@@ -12,6 +12,7 @@
 <p class="safe">Datele salvate anterior rămân în siguranță. <span id="incident"></span></p>
 </main>
 <script src="assets/config.js?v=20261223d"></script>
+<script src="assets/roll.js?v=93"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 let d = null; try { d = JSON.parse(localStorage.getItem("vp-down")); } catch {}
@@ -33,13 +34,7 @@ function tick() {
   const left = Math.max(0, d.until - Date.now()) / 1000 | 0, cool = Math.ceil((wait - Date.now()) / 1000);
   const c = $("clock");
   if (!c.children.length) c.innerHTML = ["ore", "minute", "secunde"].map((x) => `<b><span></span><small>${x}</small></b>`).join("");
-  [left / 3600 | 0, (left / 60 | 0) % 60, left % 60].forEach((n, k) => { const s = c.children[k].firstChild, v = String(n).padStart(2, "0"), old = s.textContent;
-    if (old === v) return;
-    if (!old || matchMedia("(prefers-reduced-motion: reduce)").matches) return void (s.textContent = v);
-    s.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(60%)", opacity: 0 }], { duration: 180, easing: "ease-in" }).onfinish = () => { s.textContent = v;
-      s.animate([{ transform: "translateY(60%)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.2,.9,.3,1.4)" }); }; });
-  $("retry").disabled = left > 0 && cool > 0;
-  $("retry").textContent = !left ? "Deschide VicPort" : cool > 0 ? `Reîncearcă în ${cool}s` : "Reîncearcă";
+  [left / 3600 | 0, (left / 60 | 0) % 60, left % 60].forEach((n, k) => vpRoll(c.children[k].firstChild, String(n).padStart(2, "0")));
   $("until").textContent = left ? `Platforma poate redeveni disponibilă oricând în acest interval, de cel mult 2 zile (până pe ${new Date(d.until).toLocaleString("ro-RO", { dateStyle: "long", timeStyle: "short" })}).` : "Timpul de așteptare s-a încheiat. Poți încerca din nou.";
 }
 $("retry").onclick = async () => {
@@ -48,5 +43,5 @@ $("retry").onclick = async () => {
   try { const api = window.VICPORT_API_BASE; if ((await fetch(api + "/api/posts?limit=1", { cache: "no-store" })).ok) open(); } catch {}
 };
 tick(); setInterval(tick, 1000);
-</script><script src="assets/shell.js?v=92"></script>
+</script><script src="assets/shell.js?v=93"></script>
 </body></html>

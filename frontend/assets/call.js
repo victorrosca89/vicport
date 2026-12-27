@@ -216,7 +216,7 @@ async function start(id, ice, title) {
   }, "cl-ic cl-end");
   const svg = hang.firstChild, r = svg.firstChild.getBBox(); svg.setAttribute("viewBox", `${r.x + r.width / 2 - 12} ${r.y + r.height / 2 - 12} 24 24`);
   head.onclick = () => { if (document.pictureInPictureElement) document.exitPictureInPicture(); box.classList.remove("mini"); const f = document.querySelector(".cl-site"); if (f) f.hidden = true; };
-  const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; clock.textContent = [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":"); if (++tick % 4 === 0) adapt(); }, 1000);
+  const t0 = Date.now(); let tick = 0; call.timer = setInterval(() => { const s = (Date.now() - t0) / 1000 | 0; window.vpRoll(clock, [s / 3600 | 0, (s / 60 | 0) % 60, s % 60].filter((x, i) => i || x).map((x) => String(x).padStart(2, "0")).join(":")); if (++tick % 4 === 0) adapt(); }, 1000);
   sync();
 }
 async function camera() {
