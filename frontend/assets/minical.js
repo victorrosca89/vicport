@@ -1,5 +1,5 @@
 // Calendarul mic de pe pagina principală: evenimentele reale ale contului.
-import { onAuthChange, getIdToken } from "./firebase.js?v=v76";
+import { onAuthChange, getIdToken } from "./firebase.js?v=v67";
 const root = document.getElementById("minical"), today = new Date();
 let month = new Date(today.getFullYear(), today.getMonth(), 1), items = [], note = "Se încarcă…";
 const add = (parent, tag, text = "", cls = "") => { const e = parent.appendChild(document.createElement(tag)); e.textContent = text; e.className = cls; return e; };
@@ -8,7 +8,7 @@ function draw() {
   const head = add(root, "header");
   const move = (n, text, label) => { const b = add(head, "button", text); b.type = "button"; b.setAttribute("aria-label", label);
     b.onclick = () => { month = new Date(month.getFullYear(), month.getMonth() + n, 1); draw(); }; };
-  move(-1, "", "Luna anterioară"); add(head, "h2", month.toLocaleDateString("ro-RO", { month: "long", year: "numeric" })); move(1, "", "Luna următoare");
+  move(-1, "‹", "Luna anterioară"); add(head, "h2", month.toLocaleDateString("ro-RO", { month: "long", year: "numeric" })); move(1, "›", "Luna următoare");
   const grid = add(root, "div", "", "mc-grid");
   ["Lu", "Ma", "Mi", "Jo", "Vi", "Sâ", "Du"].forEach((d) => add(grid, "b", d));
   const y = month.getFullYear(), m = month.getMonth();

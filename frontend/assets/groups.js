@@ -1,5 +1,5 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=v76";
-import { unlock, encrypt, decrypt } from "./e2e.js?v=v76";
+import { initFirebase, getIdToken } from "./firebase.js?v=v67";
+import { unlock, encrypt, decrypt } from "./e2e.js?v=v67";
 let user, me;
 const call = async (path, data) => { const body = data && new FormData(); for (const k in data) body.append(k, data[k]); const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } }); const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Eroare"); return j; };
 const secret = () => (me ||= unlock(user.uid, call).catch((e) => { me = null; throw e; }));
@@ -20,7 +20,7 @@ async function list() {
   el("h2", side, "Chat");
   const support = el("button", side, "", "mc-item"); support.type = "button"; el("i", support, "A"); el("span", support, admin ? "Mesaje private" : "Administrator");
   support.onclick = () => { clearTimeout(timer); current = null; side.querySelectorAll(".mc-item").forEach((x) => x.removeAttribute("aria-current")); support.setAttribute("aria-current", "true"); root.classList.add("opened"); main.textContent = "";
-    const back = el("button", main, "Conversații", "mc-back chev"); back.type = "button"; back.onclick = () => root.classList.remove("opened");
+    const back = el("button", main, "‹ Conversații", "mc-back"); back.type = "button"; back.onclick = () => root.classList.remove("opened");
     const frame = el("iframe", main, "", "mc-frame"); frame.title = "Conversație privată"; frame.src = "chat.html"; };
   el("small", side, "Grupuri");
   if (!d.items.length) el("p", side, "Nu faci parte încă din niciun grup.");
@@ -33,7 +33,7 @@ const iso = (date, time) => new Date(`${date}T${time}`).toISOString();
 const unpack = (text) => { if (!text.startsWith("vp1:")) return null; try { return JSON.parse(text.slice(4)); } catch { return null; } };
 function open(g, view) {
   clearTimeout(timer); current = g.id; view.textContent = "";
-  const top = el("header", view), back = el("button", top, "", "mc-back chev"); back.type = "button"; back.setAttribute("aria-label", "Înapoi la conversații"); back.onclick = () => root.classList.remove("opened");
+  const top = el("header", view), back = el("button", top, "‹", "mc-back"); back.type = "button"; back.setAttribute("aria-label", "Înapoi la conversații"); back.onclick = () => root.classList.remove("opened");
   el("h3", top, g.name);
   const callBtn = el("button", top, "Apelează", "btn btn-ghost"); callBtn.onclick = () => { sessionStorage.setItem("vp-call", JSON.stringify({ title: g.name, emails: g.members.join("\n") })); location.href = "apel.html"; };
   const info = el("button", top, "Detalii", "btn btn-ghost"), details = el("div", view, "", "mc-details"); details.hidden = true; info.onclick = () => (details.hidden = !details.hidden);

@@ -4,8 +4,8 @@
 //  viewer pentru TOATE tipurile de fișiere, miniaturi (imagine/GIF/video/PDF/audio),
 //  editor de poză de profil și copertă, player video/audio, distribuire cu QR)
 // ======================================================================
-import { onAuthChange, logout } from "./firebase.js?v=v76";
-import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=v76";
+import { onAuthChange, logout } from "./firebase.js?v=v67";
+import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=v67";
 import "./navsearch.js?v=v32";
 import { icon } from "./icons.js?v=20261223d";
 import { qrToCanvas } from "./qr.js?v=20261223d";
@@ -119,7 +119,7 @@ export function renderAuthArea(el, user, profile, opts = {}) {
   if (!el) return;
   if (!user) {
     el.innerHTML = `<button class="btn btn-ghost btn-sm nav-login" data-testid="login-trigger">${icon("user", 15)}Autentificare</button>`;
-    el.insertAdjacentHTML("afterbegin", `<a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări">${icon("settings", 17) || ""}</a>`);
+    el.insertAdjacentHTML("afterbegin", `<a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări">${icon("settings", 17) || "⚙"}</a>`);
     el.querySelector("button").onclick = () => (opts.onLogin ? opts.onLogin() : (window.location.href = "index.html?login=1"));
     return;
   }

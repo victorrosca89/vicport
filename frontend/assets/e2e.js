@@ -43,5 +43,5 @@ export async function encrypt(me, people, text) {
 export async function decrypt(me, mail, text) {
   if (!text.startsWith("e2e1:")) return text;
   try { const m = JSON.parse(text.slice(5)), raw = await open(await shared(me.key, m.from), m.keys[mail]);
-    return "" + dec.decode(await open(await C.importKey("raw", raw, "AES-GCM", false, ["decrypt"]), m)); } catch { return "Mesaj care nu poate fi citit cu cheile tale."; }
+    return "🔒 " + dec.decode(await open(await C.importKey("raw", raw, "AES-GCM", false, ["decrypt"]), m)); } catch { return "🔒 Mesaj care nu poate fi citit cu cheile tale."; }
 }

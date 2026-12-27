@@ -9,7 +9,7 @@ const dots = (t, s) => { const box = t.querySelector(".cl-circle"), NS = "http:/
 
 export function hands(tile, onChat) {
   const links = new Set(); let on = false, manual = false, model, seen = 0, count = null, gesture = false, busy = false;
-  const badge = (t, s) => { let b = t.querySelector(".cl-count"); if (!b) { b = document.createElement("b"); b.className = "cl-count"; t.append(b); } b.textContent = [s.hand ? "Mână sus" : "", s.n ?? ""].join(" ").trim(); b.hidden = !b.textContent; };
+  const badge = (t, s) => { let b = t.querySelector(".cl-count"); if (!b) { b = document.createElement("b"); b.className = "cl-count"; t.append(b); } b.textContent = [s.hand ? "✋" : "", s.n ?? ""].join(" ").trim(); b.hidden = !b.textContent; };
   const timer = setInterval(() => {
     const v = tile.querySelector("video");
     count = null; gesture = false; let points = [], aspect = 1;

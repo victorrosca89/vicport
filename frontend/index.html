@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=76" />
+<link rel="stylesheet" href="assets/vicport.css?v=82" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -28,7 +28,7 @@ window.addEventListener("error", function (e) {
 <script src="assets/config.js?v=20261223d"></script>
 <script src="assets/gate.js?v=75"></script>
 <script src="assets/rich.js?v=22"></script>
-<script src="assets/terms.js?v=v76"></script>
+<script src="assets/terms.js?v=v67"></script>
 <script src="assets/prefs.js?v=71"></script>
 <meta name="description" content="Portofoliu și blog cu proiecte, articole și idei despre tehnologie, design, biologie, inginerie și educație.">
 <link rel="canonical" href="https://victorrosca89.github.io/vicport/feed/">
@@ -39,14 +39,13 @@ window.addEventListener("error", function (e) {
 <meta property="og:image" content="https://victorrosca89.github.io/vicport/assets/share.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "VicPort: proiecte, articole și idei", "url": "https://victorrosca89.github.io/vicport/feed/", "description": "Portofoliu și blog cu proiecte, articole și idei despre tehnologie, design, biologie, inginerie și educație.", "inLanguage": "ro"}</script>
-<link rel="stylesheet" href="assets/home.css?v=76">
+<link rel="stylesheet" href="assets/home.css?v=70">
 <meta property="og:site_name" content="VicPort">
 <meta property="og:locale" content="ro_RO">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="VicPort: corabie și far desenate din caractere">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/archive.css?v=76">
 </head>
 <body>
 
@@ -73,14 +72,15 @@ window.addEventListener("error", function (e) {
   <div class="notice" id="demoNotice" hidden data-testid="demo-notice"></div>
 
   <div class="page-head centered hero-live">
-    <div class="sheets" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="word" aria-hidden="true"><span>V</span><span>I</span><span>C</span><span>P</span><span>O</span><span>R</span><span>T</span><b>*</b></div><div class="posters"><button class="poster" type="button" data-cat="design" aria-pressed="false" style="--c:#E85B3F;--t:#fff;--i:0"><small>Dosar <em>01</em></small><strong>01</strong><span>Design</span></button><button class="poster" type="button" data-cat="tehnologie" aria-pressed="false" style="--c:#3978B9;--t:#fff;--i:1"><small>Dosar <em>02</em></small><strong>02</strong><span>Tehnologie</span></button><button class="poster" type="button" data-cat="biologie" aria-pressed="false" style="--c:#5C946A;--t:#fff;--i:2"><small>Dosar <em>03</em></small><strong>03</strong><span>Biologie</span></button><button class="poster" type="button" data-cat="educatie" aria-pressed="false" style="--c:#E5B630;--t:#121316;--i:3"><small>Dosar <em>04</em></small><strong>04</strong><span>Educație</span></button><button class="poster" type="button" data-cat="inginerie" aria-pressed="false" style="--c:#24272B;--t:#fff;--i:4"><small>Dosar <em>05</em></small><strong>05</strong><span>Diverse</span></button></div>
     <div>
       <h1 class="page-title" data-testid="feed-title">Idei, proiecte, articole.</h1>
       <a class="btn btn-dark" href="#feedGrid" id="explore">Explorează</a>
     </div>
   </div>
-  <div class="cats" id="cats"></div>
-  <section id="minical" aria-label="Calendar"></section>
+  <div class="belt" aria-hidden="true"><div><span>Design</span><i>*</i><span>Tehnologie</span><i>*</i><span>Biologie</span><i>*</i><span>Educație</span><i>*</i><span>Diverse</span><i>*</i><span>Design</span><i>*</i><span>Tehnologie</span><i>*</i><span>Biologie</span><i>*</i><span>Educație</span><i>*</i><span>Diverse</span><i>*</i><span>Design</span><i>*</i><span>Tehnologie</span><i>*</i><span>Biologie</span><i>*</i><span>Educație</span><i>*</i><span>Diverse</span><i>*</i><span>Design</span><i>*</i><span>Tehnologie</span><i>*</i><span>Biologie</span><i>*</i><span>Educație</span><i>*</i><span>Diverse</span><i>*</i></div></div>
+  <p class="meta">[.arhivă / feed]</p><h2 class="sec">Dosarele lucrărilor</h2>
+  
   <div class="toolbar centered">
     <div class="topic-filter" id="topicFilter" data-testid="topic-filter"></div>
   </div>
@@ -90,6 +90,7 @@ window.addEventListener("error", function (e) {
   <section class="feed" id="feedGrid" data-testid="feed-grid">
     <div class="empty"><div class="spinner"></div></div>
   </section>
+  <section id="minical" aria-label="Calendar"></section>
 </main>
 
 <footer class="footer">
@@ -100,8 +101,8 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { initFirebase, onAuthChange, loginWithGoogle, registerWithEmail, loginWithEmail, resetPassword, logout } from "./assets/firebase.js?v=v76";
-import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, avatarUrl, tagLabel, profileHref, stableSig } from "./assets/api.js?v=v76";
+import { initFirebase, onAuthChange, loginWithGoogle, registerWithEmail, loginWithEmail, resetPassword, logout } from "./assets/firebase.js?v=v67";
+import { Api, toast, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, avatarUrl, tagLabel, profileHref, stableSig } from "./assets/api.js?v=v67";
 import { icon } from "./assets/icons.js?v=20261223d";
 import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, fxReset, openShareModal, likeView, paintLike, toggleLike, attachmentSummary, viewKind, displayName } from "./assets/app-common.js?v=72";
 import { readSearch, applySearch, FILE_FILTERS } from "./assets/navsearch.js?v=v32";
@@ -471,13 +472,13 @@ function openNewPostModal() {
   document.getElementById("saveDraftBtn").onclick = () => submitPost("draft");
 }
 </script>
-<script src="assets/winter.js?v=v76" defer></script>
-<script type="module" src="assets/contact.js?v=v76"></script>
+<script src="assets/winter.js?v=v67" defer></script>
+<script type="module" src="assets/contact.js?v=v67"></script>
 <script src="assets/emoji.js?v=v41" defer></script>
 <script type="module" src="assets/views.js?v=28"></script>
-<script type="module" src="assets/extras.js?v=v76"></script>
-<script type="module" src="assets/cats.js?v=76"></script>
-<script type="module" src="assets/minical.js?v=76"></script>
-<nav class="site-links" aria-label="Paginile VicPort"><a href="index.html" aria-label="Feed VicPort" title="Feed VicPort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Feed VicPort</span></a><a href="despre.html" aria-label="Despre VicPort" title="Despre VicPort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01"/></svg><span>Despre VicPort</span></a><a href="download.html" aria-label="Instalare aplicație" title="Instalare aplicație"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span>Instalare aplicație</span></a><a href="termeni.html" aria-label="Termeni și condiții" title="Termeni și condiții"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span>Termeni și condiții</span></a></nav>
+<script type="module" src="assets/extras.js?v=v67"></script>
+<script type="module" src="assets/minical.js?v=70"></script>
+<nav class="site-links" aria-label="Paginile VicPort"><a href="index.html">Feed VicPort</a><a href="despre.html">Despre VicPort</a><a href="download.html">Instalare aplicație</a><a href="termeni.html">Termeni și condiții</a></nav>
+<script src="assets/shell.js?v=78"></script>
 </body>
 </html>

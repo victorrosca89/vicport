@@ -1,4 +1,4 @@
-import { onAuthChange, getIdToken } from "./firebase.js?v=v76";
+import { onAuthChange, getIdToken } from "./firebase.js?v=v67";
 const $ = (id) => document.getElementById(id), form = $("rf"), msg = $("msg"), list = $("list");
 const api = async (path, body) => fetch(window.VICPORT_API_BASE + "/api/user-reports" + path, { method: body ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } });
 const add = (parent, tag, text = "") => { const e = parent.appendChild(document.createElement(tag)); e.textContent = text; return e; };

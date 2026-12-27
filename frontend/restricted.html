@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Acces restricționat — VicPort</title>
-<link rel="stylesheet" href="assets/style.css?v=76"><script src="assets/config.js?v=20261223d"></script><link rel="stylesheet" href="assets/archive.css?v=76">
+<link rel="stylesheet" href="assets/vicport.css?v=82"><script src="assets/config.js?v=20261223d"></script>
 </head>
 <body><main class="vp-terms"><div class="r403">
 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V8a4 4 0 018 0v3M12 15v2"/></svg><small>403 • Acces restricționat</small>
@@ -9,7 +9,7 @@
 <button class="btn btn-dark" id="exp">Exportă datele mele</button><button class="btn btn-ghost" id="out">Deconectare</button>
 <p id="who"></p></div></main>
 <script type="module">
-import { initFirebase, getIdToken } from "./assets/firebase.js?v=v76";
+import { initFirebase, getIdToken } from "./assets/firebase.js?v=v67";
 const $ = (id) => document.getElementById(id), API = window.VICPORT_API_BASE;
 const auth = await initFirebase(); await auth?.authStateReady();
 if (auth?.currentUser) $("who").textContent = "Conectat ca: " + auth.currentUser.email;
@@ -21,4 +21,5 @@ $("why").textContent = s.banned ? "Contul tău a fost blocat de administrator." 
 $("out").onclick = () => auth.signOut().then(() => location.replace("index.html"));
 $("exp").onclick = async () => { const r = await get("/api/export?format=" + $("fmt").value); if (!r.ok) return alert("Exportul a eșuat (" + r.status + ").");
   const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "vicport-date.zip"; a.click(); };
-</script></body></html>
+</script><script src="assets/shell.js?v=78"></script>
+</body></html>

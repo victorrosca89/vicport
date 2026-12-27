@@ -1,12 +1,12 @@
 // Sonerie de apel, anunț, cookie-uri și permisiunea pentru notificări.
-import { initFirebase, getIdToken } from "./firebase.js?v=v76";
+import { initFirebase, getIdToken } from "./firebase.js?v=v67";
 const API = window.VICPORT_API_BASE, page = new URL("../apel.html", import.meta.url).href;
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const card = (cls, text, ...actions) => { const d = document.body.appendChild(document.createElement("div")); d.className = "vp-pop " + cls; d.appendChild(document.createElement("p")).textContent = text;
   for (const [name, fn] of actions) { const b = d.appendChild(document.createElement("button")); b.type = "button"; b.textContent = name; b.onclick = () => { d.remove(); fn?.(); }; } return d; };
 const ask = () => !get("vp-ask-call") && "Notification" in window && Notification.permission === "default" && (set("vp-ask-call", "1"), 1) && card("ask", "Vrei notificări când te sună cineva?", ["Permite", () => Notification.requestPermission()], ["Mai târziu"]);
-if (!get("vp-cookies")) card("cookie", "VicPort păstrează în browser doar ce e necesar: autentificarea și preferințele tale. Fără reclame.", ["Am înțeles", () => { set("vp-cookies", "ok"); ask(); }]);
+if (!get("vp-cookies")) card("cookie", "🍪 VicPort păstrează în browser doar ce e necesar: autentificarea și preferințele tale. Fără reclame.", ["Am înțeles", () => { set("vp-cookies", "ok"); ask(); }]);
 else ask();
 fetch(API + "/api/announce").then((r) => r.json()).then((a) => {
   const box = document.getElementById("vpAnnounce"); if (box) { box.value = a.text || ""; box.dispatchEvent(new Event("input")); }
@@ -61,7 +61,7 @@ if (!document.querySelector(".cl-bnav")) {
   const I = { index: "M3 11l9-8 9 8v10h-6v-6H9v6H3z", grupuri: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a6 6 0 014 7", apel: "M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z", inbox: "M3 5h18v14H3zM3 6l9 7 9-7", more: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
     calendar: "M4 5h16v16H4zM4 10h16M8 2v5M16 2v5", despre: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01", saved: "M6 3h12v18l-6-4-6 4z", studio: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", noutati: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5", profile: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" };
   const here = (page) => location.pathname.endsWith(`/${page}.html`);
-  const item = (parent, page, name, tag = "a") => { const a = parent.appendChild(document.createElement(tag)); if (tag === "a") { a.href = new URL(`../${page}.html`, import.meta.url).href; if (here(page)) a.setAttribute("aria-current", "page"); } a.setAttribute("aria-label", name); a.title = name; a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[page]}"/></svg><span>${name}</span>`; return a; };
+  const item = (parent, page, name, tag = "a") => { const a = parent.appendChild(document.createElement(tag)); if (tag === "a") { a.href = new URL(`../${page}.html`, import.meta.url).href; if (here(page)) a.setAttribute("aria-current", "page"); } a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[page]}"/></svg><span>${name}</span>`; return a; };
   item(bar, "index", "Feed"); item(bar, "grupuri", "Chat"); item(bar, "apel", "Apel"); item(bar, "inbox", "Inbox");
   const more = item(bar, "more", "Mai mult", "button"); more.type = "button"; more.setAttribute("aria-expanded", "false");
   const open = (on) => { sheet.hidden = !on; more.setAttribute("aria-expanded", String(on)); };
@@ -84,7 +84,7 @@ setInterval(async () => { try {
     if (late < 0 || late > 600000 || get(key)) continue; set(key, 1); card("event", "Acum: " + e.title, ["Închide"]);
     if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: e.title, tag: e.id }); }
 } catch {} }, 60000);
-initFirebase().then((auth) => auth && import("./firebase.js?v=v76").then((f) => f.onAuthChange(async (u) => {
+initFirebase().then((auth) => auth && import("./firebase.js?v=v67").then((f) => f.onAuthChange(async (u) => {
   document.querySelector(".vp-terms")?.remove();
   if (!u) return;
   const headers = { Authorization: "Bearer " + (await getIdToken()) };
@@ -112,7 +112,7 @@ if (window === top) setInterval(async () => { try {
     if (late < 0 || late > 300000 || localStorage.getItem(key)) continue;
     localStorage.setItem(key, "1"); new Audio(new URL("sounds/notify.mp3", import.meta.url).href).play().catch(() => {});
     if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: x.title, tag: key });
-    const box = document.body.appendChild(document.createElement("div")); box.className = "vp-pop"; box.setAttribute("role", "alert"); box.textContent = "Eveniment: " + x.title; box.onclick = () => box.remove(); setTimeout(() => box.remove(), 30000); }
+    const box = document.body.appendChild(document.createElement("div")); box.className = "vp-pop"; box.setAttribute("role", "alert"); box.textContent = "📅 " + x.title; box.onclick = () => box.remove(); setTimeout(() => box.remove(), 30000); }
 } catch {} }, 30000);
 
 if (window !== top) document.documentElement.classList.add("embed");
@@ -126,3 +126,8 @@ document.addEventListener("click", (e) => {
   const no = d.appendChild(document.createElement("button")); no.className = "btn btn-ghost"; no.textContent = "Rămân aici";
   go.addEventListener("click", () => d.close()); no.onclick = () => d.close(); d.onclose = () => d.remove(); d.showModal();
 }, true);
+// Artă ASCII, câte una pe pagină.
+const ART = { index: "  [ </> ] Tehnologie    ( @ ) Biologie    { * } Diverse\n  -----o-----o-----o-----o-----o-----o-----o-----", grupuri: " .------.      .------.\n | salut |  <>  | hey! |\n '--v----'      '----v-'", calendar: " _||___||_\n |  L M M |\n |  # . . |\n '-------'", inbox: " .-------.\n | \\   / |\n |  '-'  |\n '-------'", saved: "  ______\n /     //\n/_____//\n(____(/", despre: "  __      ___      ___          _\n  \\ \\    / (_)__  | _ \\___ _ _| |_\n   \\ \\/\\/ /| / _| |  _/ _ \\ '_|  _|\n    \\_/\\_/ |_\\__| |_| \\___/_|  \\__|", noutati: "   *  .  NOU  .  *\n  ---==[ VicPort ]==---", studio: "  .---.\n  | A |  ==>  [doc]\n  '---'", settings: "  [ o----- ]\n  [ ----o- ]\n  [ --o--- ]" };
+const artPage = location.pathname.replace(/\/$/, "").split("/").pop().replace(".html", "");
+const art = ART[artPage] ?? (document.querySelector("#tabs, [data-testid=feed]") ? ART.index : ""), host = document.querySelector("main");
+if (art && host && window === top && artPage !== "grupuri") { const pre = document.createElement("pre"); pre.className = "ascii"; pre.setAttribute("aria-hidden", "true"); pre.textContent = art; host.prepend(pre); }

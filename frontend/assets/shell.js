@@ -1,0 +1,20 @@
+// Antetul, subsolul și etichetele comune, în stilul paginii de prezentare.
+if (window === top) {
+  const brand = document.querySelector(".navbar .brand");
+  if (brand) { brand.classList.add("logo"); for (const n of [...brand.childNodes]) if (n.nodeType === 3 && n.textContent.trim()) n.textContent = " VICPORT"; brand.insertAdjacentHTML("beforeend", "<b>*</b>"); }
+  const main = document.querySelector("main"), title = main?.querySelector("h1:not(.sr)");
+  const page = location.pathname.replace(/\/$/, "").split("/").pop().replace(".html", "");
+  if (title && !document.querySelector(".word") && !["apel", "grupuri", "chat"].includes(page)) title.insertAdjacentHTML("beforebegin", `<p class="meta">[.vicport / ${title.textContent.trim().toLowerCase().replace(/[<>&]/g, "")}]</p>`);
+  if (main && !["apel", "grupuri", "chat", "studio", "restricted"].includes(page)) {
+    const f = document.body.appendChild(document.createElement("footer")); f.className = "big";
+    const home = new URL("../portofoliu.html", document.currentScript.src).href;
+    f.innerHTML = `<a class="pill" href="${home}">Despre platformă</a><p>Roșca Victor<b>*</b></p><small>© 2026 VicPort</small>`;
+  }
+}
+for (const b of document.querySelectorAll(".poster[data-cat]")) b.addEventListener("click", () => {
+  const chip = document.querySelector(`#topicFilter [data-topic="${b.dataset.cat}"]`), on = b.getAttribute("aria-pressed") !== "true";
+  document.querySelectorAll(".poster[data-cat]").forEach((x) => x.setAttribute("aria-pressed", String(on && x === b)));
+  if (chip && chip.classList.contains("active") !== on) chip.click();
+  document.getElementById("feedGrid")?.scrollIntoView({ behavior: "smooth" });
+});
+if (location.hash) setTimeout(() => document.querySelector(`.poster[data-cat="${CSS.escape(location.hash.slice(1))}"]`)?.click(), 1500);

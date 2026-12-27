@@ -1,5 +1,5 @@
-import { hands } from "./hands.js?v=v76";
-import { initFirebase, getIdToken } from "./firebase.js?v=v76";
+import { hands } from "./hands.js?v=v67";
+import { initFirebase, getIdToken } from "./firebase.js?v=v67";
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
 const btn = (parent, text, fn, cls = "btn btn-ghost") => { const b = el("button", cls, parent, text); b.type = "button"; b.onclick = async () => { if (b.dataset.busy) return; b.dataset.busy = "1"; try { await fn(b); } catch (e) { alert(e.message); } finally { delete b.dataset.busy; } }; return b; };
@@ -71,7 +71,7 @@ async function adapt() {
 async function float(box) {
   const w = await documentPictureInPicture.requestWindow({ width: 440, height: 360 }), doc = w.document;
   const css = doc.head.appendChild(doc.createElement("style"));
-  css.textContent = "body{margin:0;height:100vh;display:flex;flex-direction:column;background:#0d0d1f;color:#fff;font:600 13px system-ui}main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr;gap:6px;padding:6px}figure{margin:0;position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#23234a;display:grid;place-items:center;font-size:30px}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}figcaption{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#000a;font-size:12px}nav{display:flex;justify-content:center;gap:10px;padding:8px}button{border:0;border-radius:99px;width:40px;height:40px;flex:none;display:grid;place-items:center;padding:0;background:#ffffff24;color:#fff;font:inherit;cursor:pointer}nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}button.off{background:#fbbf24;color:#17163a}button.on{background:#a5b4fc;color:#17163a}.end{background:#e11d48}figure{cursor:pointer;min-width:0}figure.big{grid-column:1/-1;grid-row:span 3;order:-1}figure.share video{object-fit:contain}figure:not(.share) video{transform:scaleX(-1)}figcaption{max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:260px),(max-height:200px){figcaption{display:none}nav{gap:4px;padding:4px}button{width:30px;height:30px}}";
+  css.textContent = "body{margin:0;height:100vh;display:flex;flex-direction:column;background:#111215;color:#fff;font:600 13px DM Sans,system-ui}main{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));grid-auto-rows:1fr;gap:6px;padding:6px}figure{margin:0;position:relative;min-height:0;border-radius:14px;overflow:hidden;background:#1A1C20;display:grid;place-items:center;font-size:30px}video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}figcaption{position:absolute;left:6px;bottom:6px;padding:2px 8px;border-radius:8px;background:#F5F4F0;color:#121316;font:600 11px JetBrains Mono,monospace}nav{display:flex;justify-content:center;gap:10px;padding:8px}button{border:0;border-radius:99px;width:44px;height:44px;flex:none;display:grid;place-items:center;padding:0;background:#ffffff24;color:#fff;font:inherit;cursor:pointer}nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}button.off{background:#E5B630;color:#121316}button.on{background:#F5F4F0;color:#121316}.end{background:#D33A2C}figure{border:2px solid #2A2D35}figure.talk{border-color:#E85B3F}figure{cursor:pointer;min-width:0}figure.big{grid-column:1/-1;grid-row:span 3;order:-1}figure.share video{object-fit:contain}figure:not(.share) video{transform:scaleX(-1)}figcaption{max-width:90%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}@media(max-width:260px),(max-height:200px){figcaption{display:none}nav{gap:4px;padding:4px}button{width:30px;height:30px}}";
   const grid = doc.body.appendChild(doc.createElement("main")), nav = doc.body.appendChild(doc.createElement("nav"));
   const press = (label) => box.querySelector(`.cl-bar [aria-label="${label}"]`);
   const buttons = ["Microfon", "Cameră", "Partajează ecranul", "Ridică mâna", "Chat", "Închide apelul"].map((part) => {
@@ -165,7 +165,7 @@ async function start(id, ice, title) {
     camBtn = b; if (call.cam) { menu.hidden = !menu.hidden; return; }
     if (box.querySelector(".cl-pre")) return;
     const raw = await camera(), mine = call; let fx = null;
-    try { fx = await (await import("./effects.js?v=v76")).effects(raw); } catch {}
+    try { fx = await (await import("./effects.js?v=v67")).effects(raw); } catch {}
     if (call !== mine) { fx?.stop(); return raw.stop(); }
     const pre = el("div", "cl-pre", box), v = el("video", "", pre); v.muted = v.autoplay = v.playsInline = true; v.srcObject = new MediaStream([fx?.track || raw]);
     const row = el("div", "cl-row", pre), pick = el("input", "", pre); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
@@ -230,7 +230,7 @@ async function media() {
   const audio = { echoCancellation: true, noiseSuppression: true };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio }); }
   catch (e) { throw new Error(e.name === "NotAllowedError" ? "Microfonul este blocat. Apasă pe lacătul din bara de adrese și permite microfonul." : e.name === "NotFoundError" ? "Nu am găsit niciun microfon pe acest dispozitiv." : "Microfonul nu a pornit: " + e.name); } }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v76"), { avatarFor } = await import("./app-common.js?v=v76");
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v67"), { avatarFor } = await import("./app-common.js?v=v67");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName(), photo: await myPhoto() }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
 // Coloana cu etapele și testul de cameră, cu numărul real de cadre pe secundă.
