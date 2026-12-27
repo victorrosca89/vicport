@@ -6,7 +6,9 @@
     try { const r = await fetch(url, { cache: "no-store", signal: c.signal }); return r.ok && (await r.json()).status === "ok"; }
     catch { return false; } finally { clearTimeout(t); } };
   const text = (title, body) => { gate.querySelector("h1").textContent = title; gate.querySelector("p").textContent = body; };
+  const PUBLIC = /\/(feed|about|instalare|termeni)(\/|$)|(index|despre|download|termeni)\.html$/.test(location.pathname);
   function lock() {
+    if (PUBLIC) return root.classList.add("srv-ok"); // nu se blochează niciodată
     root.classList.remove("srv-ok"); since = Date.now();
     gate = document.createElement("div"); gate.id = "vp-gate"; gate.setAttribute("role", "alert");
     gate.innerHTML = '<div><img src="assets/logo-144.png" alt="VicPort" width="72" height="72"><h1></h1><p></p><span class="gate-spin" aria-hidden="true"></span></div>';
@@ -20,7 +22,9 @@
     })();
   }
   setInterval(async () => { if (gate || document.hidden) return; fails = (await ping()) ? 0 : fails + 1; if (fails >= 2) lock(); }, 45000);
-  document.addEventListener("DOMContentLoaded", lock);
+  // Paginile publice statice se văd imediat, și fără server (contează pentru viteză și motoarele de căutare).
+  if (/\/(feed|about|instalare|termeni)(\/|$)|(index|despre|download|termeni)\.html$/.test(location.pathname)) root.classList.add("srv-ok");
+  else document.addEventListener("DOMContentLoaded", lock);
 })();
 
 // Internet pierdut în timp ce pagina e deschisă

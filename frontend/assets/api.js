@@ -1,7 +1,7 @@
 // ======================================================================
 // VicPort — Client API (wrapper peste fetch, cu token Firebase atașat)
 // ======================================================================
-import { getIdToken } from "./firebase.js?v=v65";
+import { getIdToken } from "./firebase.js?v=v76";
 import { icon } from "./icons.js?v=20261223d";
 
 const BASE = window.VICPORT_API_BASE;
@@ -155,7 +155,7 @@ export const TOPIC_STYLES = {
 export const TOPIC_COLORS = Object.fromEntries(Object.entries(TOPIC_STYLES).map(([k, v]) => [k, v.bg]));
 export const TOPIC_LABELS = {
   educatie: "Educație", design: "Design",
-  tehnologie: "Tehnologie", biologie: "Biologie", inginerie: "Inginerie",
+  tehnologie: "Tehnologie", biologie: "Biologie", inginerie: "Diverse",
 };
 // Hashtagurile se stochează fără „#"; vechile postări pot avea „#Tag" — le afișăm uniform.
 export const tagLabel = (h) => String(h || "").replace(/^#+/, "");

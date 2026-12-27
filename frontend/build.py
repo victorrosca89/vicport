@@ -1,7 +1,7 @@
 """Generează dist/ cu adrese fără .html pentru GitHub Pages."""
 import re, shutil, pathlib
 ROOT = pathlib.Path(__file__).parent; OUT = ROOT / "dist"
-ROUTES = {"index": "feed", "despre": "about", "admin": "admin", "studio": "studio", "chat": "chat", "grupuri": "grupuri", "calendar": "calendar", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel"}
+ROUTES = {"index": "feed", "despre": "about", "admin": "admin", "studio": "studio", "chat": "chat", "grupuri": "grupuri", "calendar": "calendar", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel", "raportare": "raportare"}
 LINK = re.compile(r"(?<![\w.-])(?:\./)?(%s)\.html" % "|".join(ROUTES))
 clean = lambda text: LINK.sub(lambda m: ROUTES[m[1]] + "/" if ROUTES[m[1]] else "./", text)
 shutil.rmtree(OUT, ignore_errors=True)
@@ -15,5 +15,5 @@ for name, route in ROUTES.items():
         (OUT / route).mkdir(exist_ok=True)
     (OUT / route / "index.html").write_text(html, "utf-8")
     if True:  # linkurile vechi și rădăcina trimit la ruta nouă
-        (OUT / f"{name}.html").write_text(f'<!doctype html><meta charset="utf-8"><script>location.replace("{route}/"+location.search+location.hash)</script>', "utf-8")
+        (OUT / f"{name}.html").write_text(f'<!doctype html><html lang="ro"><meta charset="utf-8"><title>VicPort</title><link rel="canonical" href="https://victorrosca89.github.io/vicport/{route}/"><script>location.replace("{route}/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url={route}/"></noscript><a href="{route}/">Deschide VicPort</a></html>', "utf-8")
 (OUT / ".nojekyll").touch()

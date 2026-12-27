@@ -1,0 +1,60 @@
+/* Arhivă interactivă: designul clar de bază, organizat ca dosare cu grosime reală. */
+:root{--edge:#c9cdd5;--kraft:#e7c992;--kraft-ink:#4a3510;--r:14px}
+[data-theme="dark"]{--edge:#444b5f;--kraft:#8a6d38;--kraft-ink:#fff7e6}
+body{background:var(--bg)}
+/* grosime: foile de dedesubt sunt umbre ale aceluiași element, deci nu se pot intersecta */
+.post-card,.card,.gr-card,.vp-card,.news article,.cats button,#minical,.ann,.mc-side,.mc-main,.cl-lobby{border:1px solid var(--edge);border-radius:var(--r);background:var(--card);
+  box-shadow:0 4px 0 -3px var(--card),0 4px 0 -2px var(--edge),0 8px 0 -6px var(--card),0 8px 0 -5px var(--edge),0 18px 30px -22px #0006;transition:transform .22s var(--ease)}
+.feed{padding:4px 6px 14px 30px}
+.post-card{position:relative;overflow:visible;margin-bottom:12px}
+.post-card:hover,.post-card:focus-within{transform:translateY(-4px)}
+.post-card img:first-of-type{border-radius:var(--r) var(--r) 0 0}
+.post-card[data-topic]::after{content:"Diverse";position:absolute;top:18px;right:100%;writing-mode:vertical-rl;rotate:180deg;padding:10px 4px;border-radius:0 8px 8px 0;background:var(--kraft);color:var(--kraft-ink);font:600 11px var(--font-ui)}
+.post-card[data-topic="tehnologie"]::after{content:"Tehnologie"}.post-card[data-topic="biologie"]::after{content:"Biologie"}.post-card[data-topic="educatie"]::after{content:"Educație"}.post-card[data-topic="design"]::after{content:"Design"}
+/* prezentarea */
+.page-head.hero-live{position:relative;border:1px solid var(--edge);border-radius:0 var(--r) var(--r) var(--r);background:var(--card);margin-top:36px;padding:clamp(20px,4vw,40px);text-align:left;box-shadow:0 6px 0 -4px var(--card),0 6px 0 -3px var(--edge),0 24px 40px -30px #0007}
+.page-head.hero-live::before{content:"";position:absolute;left:-1px;bottom:100%;width:150px;height:22px;background:var(--kraft);border-radius:12px 18px 0 0}
+.hero-live .btn{min-height:48px;padding:0 26px}
+.sheets{position:relative;height:200px;perspective:900px;transform-style:preserve-3d;order:2;margin:0 18px}
+.sheets i{position:absolute;inset:24px 26px 12px 0;border:1px solid var(--edge);border-radius:12px;background:var(--subtle);transition:transform .3s var(--ease)}
+.sheets i::before{content:"";position:absolute;right:-13px;top:20px;width:12px;height:46px;border-radius:0 7px 7px 0;background:var(--topic-tehnologie)}
+.sheets i:nth-child(1){transform:translate3d(24px,-22px,0) rotate(5deg)}.sheets i:nth-child(1)::before{background:var(--topic-biologie)}
+.sheets i:nth-child(2){transform:translate3d(12px,-11px,14px) rotate(2.5deg)}.sheets i:nth-child(2)::before{background:var(--topic-design);top:74px}
+.sheets i:nth-child(3){transform:translate3d(0,0,28px);background:var(--card)}.sheets i:nth-child(3)::before{top:128px}
+.sheets i:nth-child(3)::after{content:"";position:absolute;left:20px;right:30%;top:24px;height:12px;border-radius:6px;background:var(--line);box-shadow:0 30px 0 var(--subtle),0 56px 0 var(--subtle)}
+.hero-live:hover .sheets i:nth-child(1){transform:translate3d(30px,-30px,0) rotate(7deg)}.hero-live:hover .sheets i:nth-child(2){transform:translate3d(15px,-15px,14px) rotate(3.5deg)}
+/* dosarele de categorii: înclinate în repaus, drepte când sunt active */
+.cats{margin:34px 0 22px;gap:18px}
+.cats button{position:relative;border-radius:0 var(--r) var(--r) var(--r);align-items:flex-start;text-align:left;padding:18px;transform:perspective(900px) rotateX(5deg);transform-origin:bottom}
+.cats button::before{content:"";position:absolute;left:-1px;bottom:100%;width:42%;height:12px;border-radius:9px 12px 0 0;background:var(--topic-tehnologie)}
+.cats [data-cat="biologie"]::before{background:var(--topic-biologie)}.cats [data-cat="diverse"]::before{background:var(--topic-design)}
+.cats button:hover,.cats button:focus-visible,.cats button[aria-pressed="true"]{transform:none}
+.cats button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink),0 4px 0 -2px var(--edge)}
+.cats svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* butoane fizice */
+.btn,.cl-bnav :is(a,button){box-shadow:0 3px 0 var(--edge);transition:transform .12s}
+.btn:hover:not(:disabled){box-shadow:0 3px 0 var(--edge);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 var(--edge)}
+html body .btn-dark,html body .cl-lobby>.btn,html body .chat-open{background:var(--ink)!important;color:var(--card)!important;border-color:var(--ink)!important}
+.ann-view{background:var(--subtle);color:var(--ink)}
+/* meniul de jos: doar butoane cu pictogramă */
+html body .cl-bnav{gap:8px;padding:8px 10px 11px;border-color:var(--edge);border-radius:20px;width:min(440px,calc(100vw - 20px))}
+html body .cl-bnav :is(a,button){min-height:46px;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink)}
+html body .cl-bnav span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html body .cl-bnav svg{width:23px;height:23px}
+html body .cl-bnav :is([aria-current],[aria-expanded="true"]){background:var(--ink);color:var(--card);transform:translateY(3px);box-shadow:none}
+html body{padding-bottom:88px}
+html body .cl-more:not([hidden]){bottom:84px}
+html body .chat-open{bottom:88px!important}
+html body:has(#chatPage) .chat-box{bottom:84px!important}
+.chev::before{content:"";display:inline-block;width:9px;height:9px;border:solid currentColor;border-width:0 0 2px 2px;rotate:45deg;margin-right:6px}
+#minical header button::before{content:"";display:inline-block;width:8px;height:8px;border:solid currentColor;border-width:0 0 2px 2px;rotate:45deg}
+#minical header button:last-of-type::before{rotate:-135deg}
+.win-bar .dots{display:flex;gap:5px}.win-bar .dots i{width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.35}
+@media(max-width:800px){.sheets{display:none}.cats{gap:10px}.cats button{padding:12px;align-items:center}.feed{padding-left:26px;padding-right:4px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}.cats button{transform:none}.post-card:hover{transform:none}}
+html body .chat-open{background:#17191d!important;color:#fff!important;border:1px solid var(--edge)!important}
+.site-links{display:flex;justify-content:center;gap:10px;margin:14px 0}
+html body .site-links a{display:grid;place-items:center;width:46px;height:46px;padding:0;margin:0;border:1px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--edge)}
+.site-links a:active{transform:translateY(3px);box-shadow:none}.site-links svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.site-links span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}

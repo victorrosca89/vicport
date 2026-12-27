@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>VicPort</title>
+<title>VicPort — Despre platformă</title>
 <link rel="icon" sizes="96x96" href="assets/logo-96.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=65" />
+<link rel="stylesheet" href="assets/style.css?v=76" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -26,19 +26,26 @@ window.addEventListener("error", function (e) {
 <style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
 <noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
 <script src="assets/config.js?v=20261223d"></script>
-<script src="assets/gate.js?v=28"></script>
+<script src="assets/gate.js?v=75"></script>
 <script src="assets/rich.js?v=22"></script>
-<script src="assets/terms.js?v=v65"></script>
-<script src="assets/prefs.js?v=v65"></script>
+<script src="assets/terms.js?v=v76"></script>
+<script src="assets/prefs.js?v=71"></script>
 <meta name="description" content="Ce este VicPort, platforma de portofoliu și blog a lui Roșca Victor.">
 <link rel="canonical" href="https://victorrosca89.github.io/vicport/about/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Despre VicPort">
+<meta property="og:title" content="VicPort — Despre platformă">
 <meta property="og:description" content="Ce este VicPort, platforma de portofoliu și blog a lui Roșca Victor.">
 <meta property="og:url" content="https://victorrosca89.github.io/vicport/about/">
-<meta property="og:image" content="https://victorrosca89.github.io/vicport/assets/logo-256.png">
+<meta property="og:image" content="https://victorrosca89.github.io/vicport/assets/share.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Despre VicPort", "url": "https://victorrosca89.github.io/vicport/about/", "description": "Ce este VicPort, platforma de portofoliu și blog a lui Roșca Victor.", "inLanguage": "ro"}</script>
+<meta property="og:site_name" content="VicPort">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VicPort: corabie și far desenate din caractere">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/archive.css?v=76">
 </head>
 <body>
 
@@ -105,8 +112,8 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { Api, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, tagLabel } from "./assets/api.js?v=v65";
-import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, getOwnerUid, avatarFor } from "./assets/app-common.js?v=v65";
+import { Api, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, tagLabel } from "./assets/api.js?v=v76";
+import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, getOwnerUid, avatarFor } from "./assets/app-common.js?v=72";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 watchAuth((user, profile) => renderAuthArea(document.getElementById("authArea"), user, profile));
@@ -174,9 +181,10 @@ startAutoRefresh(() => load(true), 5000);
   } catch {}
 })();
 </script>
-<script src="assets/winter.js?v=v65" defer></script>
-<script type="module" src="assets/contact.js?v=v65"></script>
+<script src="assets/winter.js?v=v76" defer></script>
+<script type="module" src="assets/contact.js?v=v76"></script>
 <script src="assets/emoji.js?v=v41" defer></script>
-<script type="module" src="assets/extras.js?v=v65"></script>
+<script type="module" src="assets/extras.js?v=v76"></script>
+<nav class="site-links" aria-label="Paginile VicPort"><a href="index.html" aria-label="Feed VicPort" title="Feed VicPort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Feed VicPort</span></a><a href="despre.html" aria-label="Despre VicPort" title="Despre VicPort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01"/></svg><span>Despre VicPort</span></a><a href="download.html" aria-label="Instalare aplicație" title="Instalare aplicație"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span>Instalare aplicație</span></a><a href="termeni.html" aria-label="Termeni și condiții" title="Termeni și condiții"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span>Termeni și condiții</span></a></nav>
 </body>
 </html>

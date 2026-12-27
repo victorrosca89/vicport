@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Instalare aplicație — VicPort</title>
+<title>VicPort — Instalare aplicație</title>
 <link rel="icon" sizes="96x96" href="assets/logo-96.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=65" />
+<link rel="stylesheet" href="assets/style.css?v=76" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -24,8 +24,8 @@ window.addEventListener("error", function (e) {
 </script>
 <link rel="manifest" href="manifest.json" />
 <script src="assets/config.js?v=20261223d"></script>
-<script src="assets/terms.js?v=v65"></script>
-<script src="assets/prefs.js?v=v65"></script>
+<script src="assets/terms.js?v=v76"></script>
+<script src="assets/prefs.js?v=71"></script>
 <style>
 .dl{max-width:1040px;margin:0 auto;padding:20px 16px 80px}
 .dl-hero{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;align-items:center;padding:48px 36px;border-radius:28px;color:#fff;background:radial-gradient(90% 120% at 100% 0,#3f86d6,#17335c 55%,#0c1a30)}
@@ -46,12 +46,19 @@ window.addEventListener("error", function (e) {
 <meta name="description" content="Descarcă aplicația VicPort pentru Windows 10 și 11 și vezi cerințele minime.">
 <link rel="canonical" href="https://victorrosca89.github.io/vicport/instalare/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="VicPort pentru Windows">
+<meta property="og:title" content="VicPort — Instalare aplicație">
 <meta property="og:description" content="Descarcă aplicația VicPort pentru Windows 10 și 11 și vezi cerințele minime.">
 <meta property="og:url" content="https://victorrosca89.github.io/vicport/instalare/">
-<meta property="og:image" content="https://victorrosca89.github.io/vicport/assets/logo-256.png">
+<meta property="og:image" content="https://victorrosca89.github.io/vicport/assets/share.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "VicPort pentru Windows", "url": "https://victorrosca89.github.io/vicport/instalare/", "description": "Descarcă aplicația VicPort pentru Windows 10 și 11 și vezi cerințele minime.", "inLanguage": "ro"}</script>
+<meta property="og:site_name" content="VicPort">
+<meta property="og:locale" content="ro_RO">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="VicPort: corabie și far desenate din caractere">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/archive.css?v=76">
 </head>
 <body>
 <header class="navbar">
@@ -71,8 +78,8 @@ window.addEventListener("error", function (e) {
 <section class="dl-hero">
 <div><h1>VicPort pe calculatorul tău</h1><p>Platforma ta într-o fereastră proprie, pentru Windows.</p>
 <a class="dl-btn" id="dlBtn" aria-disabled="true">Descarcă pentru Windows</a>
-<p id="dlInfo" role="status">Versiunea 2.4 (Release)</p></div>
-<div class="win" aria-hidden="true"><div class="win-bar"><span>VicPort</span><span>—  ☐  ✕</span></div><div class="win-body"><img src="assets/logo-256.png" alt="">Idei, proiecte, articole.</div></div>
+<p id="dlInfo" role="status">Versiunea 3.2.0 (Release)</p></div>
+<div class="win" aria-hidden="true"><div class="win-bar"><span>VicPort</span><span class="dots"><i></i><i></i><i></i></span></div><div class="win-body"><img src="assets/logo-256.png" alt="">Idei, proiecte, articole.</div></div>
 </section>
 <h2>Cerințe minime</h2><dl><div><dt>Sistem de operare</dt><dd>Windows 10 (versiunea 1803+) sau Windows 11, exclusiv pe 64-bit (x86_64)</dd></div><div><dt>Procesor</dt><dd>Dual-core x86_64 (ex. Intel Core i3, AMD Ryzen 3 sau echivalent mai vechi)</dd></div><div><dt>Memorie RAM</dt><dd>2 GB minim. 4 GB recomandat pentru a rula fluid împreună cu sistemul și conținutul din WebView2</dd></div><div><dt>Spațiu pe disc</dt><dd>Aproximativ 150–250 MB liberi: installer, fișiere instalate, cache WebView2 și pachete temporare de actualizare</dd></div><div><dt>Componente</dt><dd>Microsoft Edge WebView2 Runtime (de regulă preinstalat pe Windows 10 și 11 actualizate)</dd></div></dl>
 <h2 id="noutTitle" hidden>Ce e nou</h2><p id="notes"></p>
@@ -96,7 +103,8 @@ fetch("https://raw.githubusercontent.com/victorrosca89/vicport/main/latest.json"
   const size = d.assets.windows_x64.size_bytes;
   info.textContent = "Versiunea " + d.version.replace(/\.0$/, "") + " (Release), Windows x64" + (size ? ", " + (size / 1048576).toFixed(1) + " MB" : "") + "." + soon;
   if (d.notes_ro && d.notes_ro !== "...") { document.getElementById("notes").textContent = d.notes_ro; document.getElementById("noutTitle").hidden = false; }
-}).catch(() => (info.textContent = "Versiunea 2.4 (Release), Windows x64." + soon));
+}).catch(() => (info.textContent = "Versiunea 3.2.0 (Release), Windows x64." + soon));
 </script>
+<nav class="site-links" aria-label="Paginile VicPort"><a href="index.html" aria-label="Feed VicPort" title="Feed VicPort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/></svg><span>Feed VicPort</span></a><a href="despre.html" aria-label="Despre VicPort" title="Despre VicPort"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01"/></svg><span>Despre VicPort</span></a><a href="download.html" aria-label="Instalare aplicație" title="Instalare aplicație"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg><span>Instalare aplicație</span></a><a href="termeni.html" aria-label="Termeni și condiții" title="Termeni și condiții"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg><span>Termeni și condiții</span></a></nav>
 </body>
 </html>

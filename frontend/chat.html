@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/style.css?v=65" />
+<link rel="stylesheet" href="assets/style.css?v=76" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -27,11 +27,12 @@ window.addEventListener("error", function (e) {
 <style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
 <noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
 <script src="assets/config.js?v=20261223d"></script>
-<script src="assets/gate.js?v=28"></script>
+<script src="assets/gate.js?v=75"></script>
 <script src="assets/rich.js?v=22"></script>
-<script src="assets/terms.js?v=v65"></script>
-<script src="assets/prefs.js?v=v65"></script>
+<script src="assets/terms.js?v=v76"></script>
+<script src="assets/prefs.js?v=71"></script>
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/archive.css?v=76">
 </head>
 <body>
 
@@ -99,8 +100,8 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { Api, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, tagLabel } from "./assets/api.js?v=v65";
-import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, getOwnerUid, avatarFor } from "./assets/app-common.js?v=v65";
+import { Api, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, tagLabel } from "./assets/api.js?v=v76";
+import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, getOwnerUid, avatarFor } from "./assets/app-common.js?v=72";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 watchAuth((user, profile) => renderAuthArea(document.getElementById("authArea"), user, profile));
@@ -168,9 +169,9 @@ startAutoRefresh(() => load(true), 5000);
   } catch {}
 })();
 </script>
-<script src="assets/winter.js?v=v65" defer></script>
-<script type="module" src="assets/contact.js?v=v65"></script>
+<script src="assets/winter.js?v=v76" defer></script>
+<script type="module" src="assets/contact.js?v=v76"></script>
 <script src="assets/emoji.js?v=v41" defer></script>
-<script type="module" src="assets/extras.js?v=v65"></script>
+<script type="module" src="assets/extras.js?v=v76"></script>
 </body>
 </html>
