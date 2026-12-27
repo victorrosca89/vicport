@@ -1,16 +1,10 @@
 <!doctype html>
-<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Acces restricționat — VicPort</title>
-<link rel="stylesheet" href="assets/vicport.css?v=88"><script src="assets/config.js?v=20261223d"></script>
-<style>.r403{box-sizing:border-box;width:min(520px,100% - 32px);margin:48px auto;padding:32px 24px;display:flex;flex-direction:column;align-items:stretch;gap:12px;text-align:center;border:1px solid #7d93b866;border-radius:16px}.r403>*{position:static;margin:0}.r403>svg{width:48px;height:48px;align-self:center;fill:none;stroke:currentColor;stroke-width:1.6}.r403 h1{font-size:clamp(22px,6vw,30px);line-height:1.25}.r403 .btn{min-height:48px;justify-content:center}.r403 [hidden]{display:none}#who{font-size:13px;overflow-wrap:anywhere}</style></head>
-<body><main class="vp-terms"><div class="r403">
-<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM8 11V8a4 4 0 018 0v3M12 15v2"/></svg><small>Eroare 403</small>
-<h1>Nu ai acces la această pagină</h1><p id="why">Se verifică contul…</p>
-<select id="fmt" hidden><option value="json">JSON</option></select>
-<button class="btn btn-dark" id="exp">Exportă datele mele</button><button class="btn btn-ghost" id="out">Deconectare</button>
-<p id="who"></p></div></main>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Acces restricționat — VicPort</title><link rel="stylesheet" href="assets/error.css?v=91"></head>
+<body><div class="sky" aria-hidden="true"></div>
+<main><div class="stage"><i class="ring"></i><i class="ring"></i><i class="ring"></i><svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v10H5zM8 11V7.5a4 4 0 018 0V11M12 15v2.5"/></svg></div><h1>Nu ai acces la această pagină</h1><p id="why" role="status">Se verifică contul…</p><select id="fmt" hidden><option value="json">JSON</option></select><div class="acts"><button type="button" id="exp">Exportă datele mele</button><button type="button" id="out">Deconectare</button></div><p class="small" id="who"></p><p class="small">Eroare 403. <a href="termeni.html">Termeni și condiții</a></p></main>
 <script type="module">
 import { initFirebase, getIdToken } from "./assets/firebase.js?v=v67";
-const $ = (id) => document.getElementById(id), API = window.VICPORT_API_BASE;
+const $ = (id) => document.getElementById(id), API = "https://victorrosca89-room89.hf.space";
 const auth = await initFirebase(); await auth?.authStateReady();
 if (auth?.currentUser) $("who").textContent = "Conectat ca: " + auth.currentUser.email;
 if (!auth?.currentUser) location.replace("index.html");
@@ -21,7 +15,5 @@ if (s) $("why").textContent = s.banned ? "Contul tău a fost blocat de administr
 $("out").onclick = () => auth.signOut().then(() => location.replace("index.html"));
 $("exp").onclick = async () => { const r = await get("/api/export?format=" + $("fmt").value); if (!r.ok) return alert("Exportul a eșuat (" + r.status + ").");
   const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "vicport-date.zip"; a.click(); };
-</script><script src="assets/shell.js?v=78"></script>
-<script src="assets/tilt.js?v=85" defer></script>
-<script src="assets/admin-access.js?v=88"></script>
+</script>
 </body></html>

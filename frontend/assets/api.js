@@ -21,7 +21,7 @@ function quotaReset() { // miezul nopții în California
 }
 let lastFail = 0;
 function reportDown(text, status) {
-  if (!(status >= 500 || !status) || !navigator.onLine || /reparații/.test(text) || sessionStorage.getItem("vp-bypass") || document.getElementById("callPage")?.querySelector(".cl-grid")) return;
+  if (!(status >= 500 || status === 429 || status === 408 || !status) || !navigator.onLine || /reparații/.test(text) || sessionStorage.getItem("vp-bypass") || document.getElementById("callPage")?.querySelector(".cl-grid")) return;
   const quota = /COTA/.test(text), now = Date.now(), repeated = now - lastFail < 60000 && now - lastFail > 1000; lastFail = now;
   if (!quota && !repeated) return; // o singură eroare izolată nu închide platforma
   localStorage.setItem("vp-down", JSON.stringify({ until: quota ? quotaReset() : now + 172800000, code: quota ? "VP-503-COTA" : status ? "VP-" + status : "VP-NET", id: text.match(/VP-500-([0-9A-F]+)/)?.[1] || "" }));
