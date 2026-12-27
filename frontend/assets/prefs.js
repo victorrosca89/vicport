@@ -21,10 +21,10 @@ document.documentElement.dataset.theme = localStorage.getItem("vp-theme") || "";
           const n = document.body.appendChild(document.createElement("div")); n.className = "cl-ring"; n.setAttribute("role", "alert"); n.textContent = c.caller + " te sună: " + c.name + " ";
           const a = n.appendChild(document.createElement("a")); a.className = "btn btn-dark"; a.href = "apel.html"; a.textContent = "Răspunde";
           const x = n.appendChild(document.createElement("button")); x.className = "btn btn-ghost"; x.textContent = "Ignoră"; x.onclick = () => n.remove(); setTimeout(() => n.remove(), 45000); } } catch {} }, 20000); }
-    import("./maintenance.js?v=v47"); const foot = document.body.appendChild(document.createElement("div")); foot.className = "vp-legal"; foot.style.cssText = "text-align:center;padding:18px 12px 90px;font:13px system-ui";
+    import("./maintenance.js?v=v47"); const foot = document.body.appendChild(document.createElement("div")); foot.className = "vp-legal";
     const terms = foot.appendChild(document.createElement("a")); terms.href = "termeni.html"; terms.textContent = "Termeni și condiții";
-    const who = foot.appendChild(document.createElement("a")); who.href = "raportare.html"; who.textContent = "Raportează o persoană"; who.style.marginLeft = "16px";
-    const rep = foot.appendChild(document.createElement("button")); rep.type = "button"; rep.textContent = "Raportează o problemă"; rep.style.cssText = "margin-left:16px;border:0;background:none;text-decoration:underline;cursor:pointer;font:inherit";
+    const who = foot.appendChild(document.createElement("a")); who.href = "raportare.html"; who.textContent = "Raportează o persoană";
+    const rep = foot.appendChild(document.createElement("button")); rep.type = "button"; rep.textContent = "Raportează o problemă";
     rep.onclick = async () => { const reason = prompt("Ce vrei să raportezi?"); if (!reason?.trim()) return;
       try { const { getIdToken } = await import("./firebase.js?v=v67"); const fd = new FormData(); fd.append("reason", reason); fd.append("url", location.href);
         const r = await fetch((window.VICPORT_API_BASE || "https://victorrosca89-room89.hf.space") + "/api/reports", { method: "POST", body: fd, headers: { Authorization: "Bearer " + (await getIdToken()) } });

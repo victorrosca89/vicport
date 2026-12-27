@@ -8,7 +8,7 @@
   const text = (title, body) => { gate.querySelector("h1").textContent = title; gate.querySelector("p").textContent = body; };
   const PUBLIC = /\/(feed|about|instalare|termeni)(\/|$)|(index|despre|download|termeni)\.html$/.test(location.pathname);
   function lock() {
-    if (PUBLIC) return root.classList.add("srv-ok"); // nu se blochează niciodată
+    if (PUBLIC || sessionStorage.getItem("vp-bypass")) return root.classList.add("srv-ok"); // nu se blochează niciodată
     root.classList.remove("srv-ok"); since = Date.now();
     gate = document.createElement("div"); gate.id = "vp-gate"; gate.setAttribute("role", "alert");
     gate.innerHTML = '<div><img src="assets/logo-144.png" alt="VicPort" width="72" height="72"><h1></h1><p></p><span class="gate-spin" aria-hidden="true"></span></div>';

@@ -33,7 +33,7 @@ if (save) {
 let ringing = null, tone;
 const stop = () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; ringing?.el.remove(); ringing = null; };
 const ringA = new Audio();
-const beep = () => { if (!ringA.paused) return; ringA.src = new URL(`sounds/ring${+localStorage.getItem("vp-ring") || 1}.mp3`, import.meta.url).href; ringA.play().catch(() => {}); };
+const beep = () => { if (!ringA.paused) return; ringA.src = new URL(`sounds/ring${+localStorage.getItem("vp-ring") || 1}.mp3`, import.meta.url).href; ringA.volume = (localStorage.getItem("vp-vol") ?? 80) / 100; ringA.play().catch(() => {}); };
 async function poll(auth) {
   try {
     if (auth.currentUser && !document.querySelector(".cl")) {
@@ -113,7 +113,7 @@ if (window === top) setInterval(async () => { try {
   const r = await fetch(API + "/api/calendar", { headers: { Authorization: "Bearer " + (await getIdToken()) } }); if (!r.ok) return;
   for (const x of (await r.json()).items) { const late = Date.now() - new Date(x.start), key = "vp-ev-" + x.id;
     if (late < 0 || late > 300000 || localStorage.getItem(key)) continue;
-    localStorage.setItem(key, "1"); new Audio(new URL("sounds/notify.mp3", import.meta.url).href).play().catch(() => {});
+    localStorage.setItem(key, "1"); Object.assign(new Audio(new URL("sounds/notify.mp3", import.meta.url).href), { volume: (localStorage.getItem("vp-vol") ?? 80) / 100 }).play().catch(() => {});
     if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: x.title, tag: key });
     const box = document.body.appendChild(document.createElement("div")); box.className = "vp-pop"; box.setAttribute("role", "alert"); box.textContent = "📅 " + x.title; box.onclick = () => box.remove(); setTimeout(() => box.remove(), 30000); }
 } catch {} }, 30000);

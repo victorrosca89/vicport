@@ -14,7 +14,10 @@ if (sessionStorage.getItem("vp-saved")) { sessionStorage.removeItem("vp-saved");
 
 const snd = card("Sunet de apel"), ring = field(snd, "Ton", el("select")), test = new Audio();
 [1, 2, 3, 4].forEach((i) => ring.add(new Option("Ton " + i, i))); ring.value = localStorage.getItem("vp-ring") || "1";
-ring.onchange = () => { localStorage.setItem("vp-ring", ring.value); test.src = `assets/sounds/ring${ring.value}.mp3`; test.play().catch(() => {}); setTimeout(() => test.pause(), 5000); say("Salvat"); };
+ring.onchange = () => { localStorage.setItem("vp-ring", ring.value); test.pause(); say("Salvat"); };
+const vol = input(snd, "Volum", "range"); vol.min = 0; vol.max = 100; vol.value = localStorage.getItem("vp-vol") ?? 80; vol.onchange = () => { localStorage.setItem("vp-vol", vol.value); say("Salvat"); };
+const listen = (text, file) => button(snd, text, async () => { test.pause(); test.src = `assets/sounds/${file()}.mp3`; test.volume = vol.value / 100; await test.play(); });
+listen("Redă tonul de apel", () => "ring" + ring.value); listen("Redă sunetul de notificare", () => "notify"); button(snd, "Oprește", async () => test.pause());
 const themeCard = card("Mod întunecat"), theme = field(themeCard, "Temă", el("select")); theme.add(new Option("Luminoasă", "")); theme.add(new Option("Întunecată", "dark")); theme.value = localStorage.getItem("vp-theme") || "";
 theme.onchange = () => { localStorage.setItem("vp-theme", theme.value); document.documentElement.dataset.theme = theme.value; };
 const rep = card("Raportează o problemă"), where = field(rep, "Pagina", el("select")); ["Feed", "Apel", "Chat", "Grupuri", "Calendar", "Studio", "Setări", "Alta"].forEach((v) => where.add(new Option(v)));
