@@ -1,11 +1,11 @@
 // Sonerie de apel, anunț, cookie-uri și permisiunea pentru notificări.
-import { initFirebase, getIdToken } from "./firebase.js?v=v58";
+import { initFirebase, getIdToken } from "./firebase.js?v=v64";
 const API = window.VICPORT_API_BASE, page = new URL("../apel.html", import.meta.url).href;
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const card = (cls, text, ...actions) => { const d = document.body.appendChild(document.createElement("div")); d.className = "vp-pop " + cls; d.appendChild(document.createElement("p")).textContent = text;
   for (const [name, fn] of actions) { const b = d.appendChild(document.createElement("button")); b.type = "button"; b.textContent = name; b.onclick = () => { d.remove(); fn?.(); }; } return d; };
-const ask = () => "Notification" in window && Notification.permission === "default" && card("ask", "Vrei notificări când te sună cineva?", ["Permite", () => Notification.requestPermission()], ["Mai târziu"]);
+const ask = () => !get("vp-ask-call") && "Notification" in window && Notification.permission === "default" && (set("vp-ask-call", "1"), 1) && card("ask", "Vrei notificări când te sună cineva?", ["Permite", () => Notification.requestPermission()], ["Mai târziu"]);
 if (!get("vp-cookies")) card("cookie", "🍪 VicPort păstrează în browser doar ce e necesar: autentificarea și preferințele tale. Fără reclame.", ["Am înțeles", () => { set("vp-cookies", "ok"); ask(); }]);
 else ask();
 fetch(API + "/api/announce").then((r) => r.json()).then((a) => {
@@ -54,15 +54,15 @@ initFirebase().then((auth) => auth && poll(auth));
 
 // Cont restricționat, termeni la primul acces, decor 2027.
 const nav = document.querySelector(".nav-links");
-if (nav) for (const [href, text] of [["grupuri", "Grupuri"], ["calendar", "Calendar"]]) { const a = nav.appendChild(document.createElement("a")); a.href = new URL(`../${href}.html`, import.meta.url).href; a.textContent = text; }
+if (nav) for (const [href, text] of [["grupuri", "Chat"], ["calendar", "Calendar"], ["noutati", "Noutăți"]]) { const a = nav.appendChild(document.createElement("a")); a.href = new URL(`../${href}.html`, import.meta.url).href; a.textContent = text; }
 if (!document.querySelector(".cl-bnav")) {
   const bar = document.body.appendChild(document.createElement("nav")); bar.className = "cl-bnav"; bar.setAttribute("aria-label", "Meniu principal");
   const sheet = document.body.appendChild(document.createElement("nav")); sheet.className = "cl-more"; sheet.hidden = true; sheet.setAttribute("aria-label", "Mai multe pagini");
   const I = { index: "M3 11l9-8 9 8v10h-6v-6H9v6H3z", grupuri: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a6 6 0 014 7", apel: "M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z", inbox: "M3 5h18v14H3zM3 6l9 7 9-7", more: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-    calendar: "M4 5h16v16H4zM4 10h16M8 2v5M16 2v5", despre: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01", saved: "M6 3h12v18l-6-4-6 4z", studio: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", profile: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" };
+    calendar: "M4 5h16v16H4zM4 10h16M8 2v5M16 2v5", despre: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01", saved: "M6 3h12v18l-6-4-6 4z", studio: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", noutati: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5", profile: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" };
   const here = (page) => location.pathname.endsWith(`/${page}.html`);
   const item = (parent, page, name, tag = "a") => { const a = parent.appendChild(document.createElement(tag)); if (tag === "a") { a.href = new URL(`../${page}.html`, import.meta.url).href; if (here(page)) a.setAttribute("aria-current", "page"); } a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[page]}"/></svg><span>${name}</span>`; return a; };
-  item(bar, "index", "Feed"); item(bar, "grupuri", "Grupuri"); item(bar, "apel", "Apel"); item(bar, "inbox", "Inbox");
+  item(bar, "index", "Feed"); item(bar, "grupuri", "Chat"); item(bar, "apel", "Apel"); item(bar, "inbox", "Inbox");
   const more = item(bar, "more", "Mai mult", "button"); more.type = "button"; more.setAttribute("aria-expanded", "false");
   const open = (on) => { sheet.hidden = !on; more.setAttribute("aria-expanded", String(on)); };
   more.onclick = () => {
@@ -70,7 +70,7 @@ if (!document.querySelector(".cl-bnav")) {
     sheet.textContent = "";
     // Studio apare doar dacă și meniul de sus îl arată contului curent.
     const studio = document.querySelector('.nav-links a[href*="studio"]');
-    for (const [page, name] of [["calendar", "Calendar"], ["saved", "Salvate"], ["studio", "Studio"], ["profile", "Profil"], ["settings", "Setări"], ["despre", "Despre"]])
+    for (const [page, name] of [["calendar", "Calendar"], ["saved", "Salvate"], ["studio", "Studio"], ["profile", "Profil"], ["settings", "Setări"], ["despre", "Despre"], ["noutati", "Noutăți"]])
       if (page !== "studio" || (studio && !studio.hidden && studio.style.display !== "none")) item(sheet, page, name);
     open(true);
   };
@@ -84,7 +84,7 @@ setInterval(async () => { try {
     if (late < 0 || late > 600000 || get(key)) continue; set(key, 1); card("event", "Acum: " + e.title, ["Închide"]);
     if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: e.title, tag: e.id }); }
 } catch {} }, 60000);
-initFirebase().then((auth) => auth && import("./firebase.js?v=v58").then((f) => f.onAuthChange(async (u) => {
+initFirebase().then((auth) => auth && import("./firebase.js?v=v64").then((f) => f.onAuthChange(async (u) => {
   document.querySelector(".vp-terms")?.remove();
   if (!u) return;
   const headers = { Authorization: "Bearer " + (await getIdToken()) };

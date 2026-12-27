@@ -1,5 +1,5 @@
-import { hands } from "./hands.js?v=v58";
-import { initFirebase, getIdToken } from "./firebase.js?v=v58";
+import { hands } from "./hands.js?v=v64";
+import { initFirebase, getIdToken } from "./firebase.js?v=v64";
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent.appendChild(e); return e; };
 const btn = (parent, text, fn, cls = "btn btn-ghost") => { const b = el("button", cls, parent, text); b.type = "button"; b.onclick = async () => { if (b.dataset.busy) return; b.dataset.busy = "1"; try { await fn(b); } catch (e) { alert(e.message); } finally { delete b.dataset.busy; } }; return b; };
@@ -129,7 +129,7 @@ async function start(id, ice, title) {
     camBtn = b; if (call.cam) { menu.hidden = !menu.hidden; return; }
     if (box.querySelector(".cl-pre")) return;
     const raw = await camera(), mine = call; let fx = null;
-    try { fx = await (await import("./effects.js?v=v58")).effects(raw); } catch {}
+    try { fx = await (await import("./effects.js?v=v64")).effects(raw); } catch {}
     if (call !== mine) { fx?.stop(); return raw.stop(); }
     const pre = el("div", "cl-pre", box), v = el("video", "", pre); v.muted = v.autoplay = v.playsInline = true; v.srcObject = new MediaStream([fx?.track || raw]);
     const row = el("div", "cl-row", pre), pick = el("input", "", pre); pick.type = "file"; pick.accept = "image/*"; pick.hidden = true;
@@ -159,7 +159,12 @@ async function start(id, ice, title) {
     const track = (await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { max: 24 } } })).getVideoTracks()[0];
     call.screen = track; track.onended = stop; b.classList.add("on"); push();
   });
-  control("mini", "Minimizează (Picture in Picture)", async () => { if (window.documentPictureInPicture) return float(box); const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
+  if (window.documentPictureInPicture) {
+    // Chrome/Edge deschid singure fereastra mică atunci când părăsești tabul.
+    try { navigator.mediaSession.setActionHandler("enterpictureinpicture", () => { if (!documentPictureInPicture.window && box.isConnected) float(box).catch(() => {}); }); } catch {}
+  } else {
+    control("mini", "Minimizează (Picture in Picture)", async () => { const pv = [...box.querySelectorAll("video")].find((x) => x.videoWidth && x.offsetParent); if (pv && document.pictureInPictureEnabled && !document.pictureInPictureElement) await pv.requestPictureInPicture().catch(() => {}); let f = document.querySelector(".cl-site"); if (!f) { f = el("iframe", "cl-site", document.body); f.src = "feed/"; f.title = "VicPort"; } box.classList.add("mini"); f.hidden = false; });
+  }
   control("hand", "Ridică mâna", (b) => b.classList.toggle("on", call.hands.raise()));
   call.chatBtn = control("chat", "Chat", (b) => { b.classList.remove("new"); b.classList.toggle("on", box.classList.toggle("chat")); });
   const quit = async (action) => { await api(`/api/calls/${id}/${action}`, {}); end(); };
@@ -185,7 +190,7 @@ async function media() {
   const audio = { echoCancellation: true, noiseSuppression: true };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio }); }
   catch (e) { throw new Error(e.name === "NotAllowedError" ? "Microfonul este blocat. Apasă pe lacătul din bara de adrese și permite microfonul." : e.name === "NotFoundError" ? "Nu am găsit niciun microfon pe acest dispozitiv." : "Microfonul nu a pornit: " + e.name); } }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v58"), { avatarFor } = await import("./app-common.js?v=v58");
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v64"), { avatarFor } = await import("./app-common.js?v=v64");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName(), photo: await myPhoto() }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
 async function lobby() {

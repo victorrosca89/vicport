@@ -51,21 +51,16 @@ const linkFor = async (key) => { const c = links.get(key); if (c && Date.now() -
   const { url } = await (await api()).signedUrl(key, false); links.set(key, { url, at: Date.now() }); return url; };
 function attach(p, m) {
   const name = m.text, ext = (name.split(".").pop() || "").toLowerCase();
-  const kind = /^(png|jpe?g|gif|webp|avif)$/.test(ext) ? "img" : /^(mp4|webm|mov)$/.test(ext) ? "video" : /^(mp3|wav|ogg|m4a)$/.test(ext) ? "audio" : "";
   p.querySelector(".chat-text").remove();
   const card = document.createElement("span"); card.className = "chat-card"; p.prepend(card); card.onclick = (e) => e.stopPropagation();
-  if ((kind || ext === "pdf") && window.vpPrefs?.preview !== false) {
-    const media = document.createElement(kind || "button"); media.className = "chat-media"; card.append(media);
-    if (!kind) { media.type = "button"; media.textContent = "Deschide PDF"; media.onclick = async () => { const w = window.open(); try { w.location = await linkFor(m.fileKey); } catch (err) { w.close(); alert(err.message); } }; }
-    else { if (kind !== "img") media.controls = true; else media.alt = name;
-      linkFor(m.fileKey).then((url) => (media.src = url)).catch(() => media.replaceWith("Previzualizare indisponibilă")); }
-  }
-  if (/^(docx|xlsx|xls|csv|pptx|txt)$/.test(ext)) { const see = make("button", "chat-media", "Previzualizează", card); see.type = "button"; see.onclick = async () => (await import("./app-common.js" + V)).openFilePreview({ name, key: m.fileKey }); }
-  const row = make("span", "chat-row", "", card);
+  const row = make("button", "chat-file", "", card); row.type = "button"; row.setAttribute("aria-expanded", "false");
   make("b", "", ext.slice(0, 4).toUpperCase() || "?", row); make("span", "", name, row);
-  const get = make("button", "chat-get", "", row); get.type = "button"; get.setAttribute("aria-label", "Descarcă " + name);
-  get.innerHTML = svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>');
-  get.onclick = async () => { try { location.href = (await (await api()).signedUrl(m.fileKey, true)).url; } catch (err) { alert(err.message); } };
+  const menu = make("span", "chat-menu", "", card); menu.hidden = true;
+  row.onclick = () => { menu.hidden = !menu.hidden; row.setAttribute("aria-expanded", String(!menu.hidden)); };
+  const option = (label, fn) => { const o = make("button", "", label, menu); o.type = "button"; o.onclick = async () => { try { await fn(); menu.hidden = true; } catch (err) { alert(err.message); } }; };
+  option("Deschide în tab nou", async () => { const w = window.open(); try { w.location = await linkFor(m.fileKey); } catch (err) { w.close(); throw err; } });
+  option("Descarcă", async () => { location.href = (await (await api()).signedUrl(m.fileKey, true)).url; });
+  if (/^(docx|xlsx|xls|csv|pptx|txt)$/.test(ext)) option("Previzualizează", async () => (await import("./app-common.js" + V)).openFilePreview({ name, key: m.fileKey }));
 }
 async function change(m, text) {
   if (!text) await popOut([m.id]);
@@ -105,7 +100,7 @@ function draw() {
 async function load() {
   if (box.hidden || list.querySelector(".chat-act")) return;
   try {
-    const fb = await import("./firebase.js?v=v58"), auth = await fb.initFirebase(); await auth?.authStateReady();
+    const fb = await import("./firebase.js?v=v64"), auth = await fb.initFirebase(); await auth?.authStateReady();
     if (!auth?.currentUser) { form.hidden = back.hidden = true; data = null; note("Chatul devine disponibil după autentificare, din butonul de sus."); return; }
     const asked = uid, next = await (await api()).chat(asked);
     if (asked !== uid || JSON.stringify(next) === JSON.stringify(data)) return;
@@ -152,7 +147,7 @@ async function unread() {
 open.addEventListener("click", () => { open.classList.remove("has-new"); if (latest) try { localStorage.setItem(seenKey, latest); } catch {} });
 setTimeout(unread, 3000); setInterval(() => !document.hidden && unread(), 60000);
 
-import("./firebase.js?v=v58").then((f) => f.onAuthChange(() => { data = null; load(); }));
+import("./firebase.js?v=v64").then((f) => f.onAuthChange(() => { data = null; load(); }));
 const page = document.getElementById("chatPage");
 if (page) { page.appendChild(box); open.hidden = true; close.hidden = true; show(true); }
 const ask = new URLSearchParams(location.search).get("ask");

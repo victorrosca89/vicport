@@ -1,6 +1,6 @@
-import { initFirebase, logout } from "./firebase.js?v=v58";
+import { initFirebase, logout } from "./firebase.js?v=v64";
 const root = document.getElementById("settingsPage"), P = window.vpPrefs, FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const api = async () => (await import("./api.js?v=v58")).Api;
+const api = async () => (await import("./api.js?v=v64")).Api;
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
 const card = (title, id) => { const c = el("section", "set-card", "", root); if (id) c.id = id; el("h2", "", title, c); return c; };
 const field = (c, label, node) => { const l = el("label", "set-row", "", c); el("span", "", label, l); l.append(node); return node; };
@@ -42,9 +42,10 @@ const acc = card("Cont și profil"), note = el("p", "", "Se încarcă contul…"
   button(sec, "Deconectează toate sesiunile", async () => { await A.revokeSessions(); await logout(); location.reload(); });
   const exp = card("Exportă datele mele"); el("p", "set-hint", "Un zip cu profilul, postările, comentariile, aprecierile, mesajele, activitatea și fișierele tale.", exp);
   const fmt = field(exp, "Format", el("select")); ["json", "txt"].forEach((v) => fmt.add(new Option(v.toUpperCase(), v)));
+  const withFiles = input(exp, "Include și fișierele (până la 150 MB)", "checkbox");
   button(exp, "Descarcă arhiva", async () => { say("Se pregătește arhiva…");
-    const r = await fetch(`${window.VICPORT_API_BASE}/api/export?format=${fmt.value}`, { headers: { Authorization: "Bearer " + (await user.getIdToken()) } });
-    if (!r.ok) throw new Error("Exportul a eșuat (" + r.status + ").");
+    const r = await fetch(`${window.VICPORT_API_BASE}/api/export?format=${fmt.value}&files=${withFiles.checked ? 1 : 0}`, { headers: { Authorization: "Bearer " + (await user.getIdToken()) } });
+    if (!r.ok) throw new Error("Exportul a eșuat (" + r.status + "): " + ((await r.json().catch(() => ({}))).detail || "serverul nu a dat detalii"));
     const a = el("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "vicport-date.zip"; a.click(); });
   if (!user.providerData.some((p) => p.providerId === "password")) {
     const np = field(sec, "Adaugă o parolă (contul folosește doar Google)", el("input")); np.type = "password"; np.autocomplete = "new-password";
@@ -74,7 +75,7 @@ const keys = card("Scurtături", "scurtaturi");
 [["G apoi F", "Feed"], ["G apoi C", "Chat"], ["G apoi S", "Setări"], ["G apoi D", "Despre"], ["G apoi V", "Salvate"], ["G apoi I", "Inbox"], ["/", "Căutare"], ["?", "Lista scurtăturilor"]].forEach(([k, t]) => { const r = el("div", "set-row", "", keys); el("span", "", t, r); const keysBox = el("span", "set-keys", "", r); k.split(" apoi ").forEach((x) => el("kbd", "", x, keysBox)); });
 
 const about = card("Despre VicPort");
-el("p", "", "Versiunea 28 · ultima actualizare: 25 decembrie 2026.", about);
+el("p", "", "Versiunea web v64 · aplicația 3.2.0 · ultima actualizare: 26 decembrie 2026.", about);
 [["Jurnalul modificărilor", "28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
  ["Termeni și condiții", "Folosește platforma legal și respectuos. Nu publica și nu trimite conținut care nu îți aparține sau care dăunează altora. Administratorul poate modera conținutul."],
  ["Politica de confidențialitate", "Păstrăm datele contului, postările, mesajele și fișierele (Firebase și Backblaze). Mesajele de chat sunt criptate în baza de date, dar administratorul le poate citi. Poți exporta datele de aici și poți cere ștergerea lor prin chat."],
@@ -95,7 +96,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const edit = button(d, "Editează termenii", async () => { area.value = text; mode(true); });
   const ok = button(d, "Salvează termenii", async () => {
     if (!area.value.trim()) throw new Error("Textul nu poate fi gol.");
-    const { getIdToken } = await import("./firebase.js?v=v58");
+    const { getIdToken } = await import("./firebase.js?v=v64");
     const fd = new FormData(); fd.append("text", area.value.trim());
     const r = await fetch(window.VICPORT_API_BASE + "/api/terms", { method: "POST", headers: { Authorization: "Bearer " + (await getIdToken()) }, body: fd });
     if (!r.ok) throw new Error(r.status === 404 ? "Serverul nu are încă editorul. Urcă backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ").");
@@ -109,7 +110,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
 // Moderare (doar admin): blocare după e-mail și raportări
 (() => {
   const c = card("Moderare"); c.classList.add("admin-only");
-  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=v58"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
+  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=v64"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
     const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || "Eroare " + r.status); return j; };
   const mail = input(c, "E-mailul utilizatorului", "email");
@@ -129,7 +130,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const onRow = el("label", "set-row", "", c); el("span", "", "Ascunde platforma", onRow); const on = el("input", "", "", onRow); on.type = "checkbox";
   const msg = input(c, "Mesajul afișat");
   let state = null;
-  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=v58");
+  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=v64");
     const r = await fetch(window.VICPORT_API_BASE + path, { ...options, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     if (!r.ok) throw new Error(r.status === 404 ? "Urcă întâi noul backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ")."); return r.json(); };
   const push = async (next) => { if (!state) throw new Error("Setările nu s-au încărcat. Reîncarcă pagina.");
