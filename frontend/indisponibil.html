@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=98"></head>
+<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=100"></head>
 <body><main class="vp-down">
 <div class="vp-3d" aria-hidden="true"><i></i><i></i><i></i></div>
 <p class="meta">[.VICPORT / <span id="code">VP-500</span>]</p>
@@ -35,6 +35,11 @@ function tick() {
   const c = $("clock");
   if (!c.children.length) c.innerHTML = ["ore", "minute", "secunde"].map((x) => `<b><span></span><small>${x}</small></b>`).join("");
   [left / 3600 | 0, (left / 60 | 0) % 60, left % 60].forEach((n, k) => vpRoll(c.children[k].firstChild, String(n).padStart(2, "0")));
+  const r = $("retry"), mode = cool > 0 ? "wait" : left ? "retry" : "open";
+  if (r.dataset.mode !== mode) { r.dataset.mode = mode;
+    r.innerHTML = mode === "wait" ? '<span>Reîncearcă în <b class="cd"></b> s</span>' : mode === "retry" ? "Reîncearcă" : "Deschide VicPort"; }
+  if (mode === "wait") vpRoll(r.querySelector(".cd"), String(cool).padStart(2, "0"));
+  $("retry").disabled = cool > 0;
   $("until").textContent = left ? `Platforma poate redeveni disponibilă oricând în acest interval, de cel mult 2 zile (până pe ${new Date(d.until).toLocaleString("ro-RO", { dateStyle: "long", timeStyle: "short" })}).` : "Timpul de așteptare s-a încheiat. Poți încerca din nou.";
 }
 $("retry").onclick = async () => {
