@@ -12,8 +12,24 @@ const BASE = window.VICPORT_API_BASE;
 // - mesaje clare, inclusiv pentru erorile de validare (422) care vin ca listă.
 const REQUEST_TIMEOUT_MS = 25000;
 
+const DOWN = new URL("../indisponibil.html", import.meta.url).href;
+const locked = () => { try { return JSON.parse(localStorage.getItem("vp-down"))?.until > Date.now() && !sessionStorage.getItem("vp-bypass"); } catch { return false; } };
+if (window === top && locked()) location.replace(DOWN);
+function quotaReset() { // miezul nopții în California
+  const [h, m, s] = new Date().toLocaleTimeString("en-GB", { timeZone: "America/Los_Angeles" }).split(":").map(Number);
+  return Date.now() + (86400 - (h * 3600 + m * 60 + s)) * 1000;
+}
+let lastFail = 0;
+function reportDown(text, status) {
+  if (!(status >= 500 || !status) || !navigator.onLine || /reparații/.test(text) || sessionStorage.getItem("vp-bypass") || document.getElementById("callPage")?.querySelector(".cl-grid")) return;
+  const quota = /COTA/.test(text), now = Date.now(), repeated = now - lastFail < 60000 && now - lastFail > 1000; lastFail = now;
+  if (!quota && !repeated) return; // o singură eroare izolată nu închide platforma
+  localStorage.setItem("vp-down", JSON.stringify({ until: quota ? quotaReset() : now + 172800000, code: quota ? "VP-503-COTA" : status ? "VP-" + status : "VP-NET", id: text.match(/VP-500-([0-9A-F]+)/)?.[1] || "" }));
+  location.replace(DOWN);
+}
 function errorMessage(data, status) {
   const text = errorText(data, status);
+  reportDown(text, status);
   return /VP-/.test(text) ? text : `${text} (cod VP-${status || "NET"})`;
 }
 function errorText(data, status) {

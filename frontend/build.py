@@ -6,7 +6,7 @@ LINK = re.compile(r"(?<![\w.-])(?:\./)?(%s)\.html" % "|".join(ROUTES))
 clean = lambda text: LINK.sub(lambda m: ROUTES[m[1]] + "/" if ROUTES[m[1]] else "./", text)
 shutil.rmtree(OUT, ignore_errors=True)
 shutil.copytree(ROOT, OUT, ignore=shutil.ignore_patterns("dist", ".git", ".github", "build.py"))
-for f in list(OUT.rglob("*.js")) + list(OUT.glob("*.json")):
+for f in list(OUT.rglob("*.js")) + list(OUT.glob("*.json")) + [OUT / "indisponibil.html"]:
     f.write_text(clean(f.read_text("utf-8")), "utf-8")
 for name, route in ROUTES.items():
     html = clean((ROOT / f"{name}.html").read_text("utf-8"))

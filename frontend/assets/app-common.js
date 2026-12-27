@@ -5,7 +5,7 @@
 //  editor de poză de profil și copertă, player video/audio, distribuire cu QR)
 // ======================================================================
 import { onAuthChange, logout } from "./firebase.js?v=v67";
-import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=v67";
+import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=85";
 import "./navsearch.js?v=v32";
 import { icon } from "./icons.js?v=20261223d";
 import { qrToCanvas } from "./qr.js?v=20261223d";
@@ -119,17 +119,17 @@ export function renderAuthArea(el, user, profile, opts = {}) {
   if (!el) return;
   if (!user) {
     el.innerHTML = `<button class="btn btn-ghost btn-sm nav-login" data-testid="login-trigger">${icon("user", 15)}Autentificare</button>`;
-    el.insertAdjacentHTML("afterbegin", `<a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări">${icon("settings", 17) || "⚙"}</a>`);
+    el.insertAdjacentHTML("afterbegin", `<a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M19.3 10.0L22.3 10.4L22.3 13.6L19.3 14.0L18.6 15.8L20.4 18.1L18.1 20.4L15.8 18.6L14.0 19.3L13.6 22.3L10.4 22.3L10.0 19.3L8.2 18.6L5.9 20.4L3.6 18.1L5.4 15.8L4.7 14.0L1.7 13.6L1.7 10.4L4.7 10.0L5.4 8.2L3.6 5.9L5.9 3.6L8.2 5.4L10.0 4.7L10.4 1.7L13.6 1.7L14.0 4.7L15.8 5.4L18.1 3.6L20.4 5.9L18.6 8.2ZM12 8.4a3.6 3.6 0 100 7.2 3.6 3.6 0 000-7.2z"/></svg></a>`);
     el.querySelector("button").onclick = () => (opts.onLogin ? opts.onLogin() : (window.location.href = "index.html?login=1"));
     return;
   }
   const name = user.displayName || user.email || "Utilizator";
   const onProfile = /profile(\.html|\/)$/.test(location.pathname);
   const admin = profile && (profile.role === "admin" || profile.role === "owner");
+  if (profile) localStorage.setItem("vp-admin", admin ? "1" : "");
   const wasOpen = el.querySelector("details")?.open;
   el.innerHTML = `
-    <a class="icon-btn" href="profile.html" title="Profilul meu" aria-label="Profilul meu">${icon("user", 17)}</a>
-    <a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări">${icon("settings", 17)}</a>
+    <a class="icon-btn" href="settings.html" title="Setări" aria-label="Setări"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M19.3 10.0L22.3 10.4L22.3 13.6L19.3 14.0L18.6 15.8L20.4 18.1L18.1 20.4L15.8 18.6L14.0 19.3L13.6 22.3L10.4 22.3L10.0 19.3L8.2 18.6L5.9 20.4L3.6 18.1L5.4 15.8L4.7 14.0L1.7 13.6L1.7 10.4L4.7 10.0L5.4 8.2L3.6 5.9L5.9 3.6L8.2 5.4L10.0 4.7L10.4 1.7L13.6 1.7L14.0 4.7L15.8 5.4L18.1 3.6L20.4 5.9L18.6 8.2ZM12 8.4a3.6 3.6 0 100 7.2 3.6 3.6 0 000-7.2z"/></svg></a>
     <details class="acc"${wasOpen ? " open" : ""}>
       <summary class="nav-avatar${onProfile ? " is-current" : ""}" aria-label="Contul meu" data-testid="nav-user-avatar"><img class="avatar" width="32" height="32" src="${avatarUrl(name)}" alt="" /></summary>
       <div class="acc-menu">

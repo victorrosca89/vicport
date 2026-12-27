@@ -1,5 +1,5 @@
 // Înclinare 3D după cursor (doar cu mouse și fără „reduced motion”).
-if (matchMedia("(pointer:fine) and (prefers-reduced-motion:no-preference)").matches) {
+if (matchMedia("(any-pointer:fine) and (prefers-reduced-motion:no-preference)").matches) {
   const S = ".poster,.post-card,.topic-filter .chip,.st-create>*"; let last;
   const reset = () => { if (last) last.style.transform = ""; last = null; };
   addEventListener("pointermove", (e) => {

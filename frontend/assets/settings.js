@@ -1,6 +1,6 @@
 import { initFirebase, logout } from "./firebase.js?v=v67";
 const root = document.getElementById("settingsPage"), P = window.vpPrefs, FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const api = async () => (await import("./api.js?v=v67")).Api;
+const api = async () => (await import("./api.js?v=85")).Api;
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
 const card = (title, id) => { const c = el("section", "set-card", "", root); if (id) c.id = id; el("h2", "", title, c); return c; };
 const field = (c, label, node) => { const l = el("label", "set-row", "", c); el("span", "", label, l); l.append(node); return node; };

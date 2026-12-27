@@ -230,7 +230,7 @@ async function media() {
   const audio = { echoCancellation: true, noiseSuppression: true };
   try { stream = await navigator.mediaDevices.getUserMedia({ audio }); }
   catch (e) { throw new Error(e.name === "NotAllowedError" ? "Microfonul este blocat. Apasă pe lacătul din bara de adrese și permite microfonul." : e.name === "NotFoundError" ? "Nu am găsit niciun microfon pe acest dispozitiv." : "Microfonul nu a pornit: " + e.name); } }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=v67"), { avatarFor } = await import("./app-common.js?v=v67");
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=85"), { avatarFor } = await import("./app-common.js?v=86");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 async function enter(c) { await media(); try { const d = await api(`/api/calls/${c.id}/join`, { name: myName(), photo: await myPhoto() }); await start(c.id, d.ice, c.name); } catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } }
 // Coloana cu etapele și testul de cameră, cu numărul real de cadre pe secundă.

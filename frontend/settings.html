@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/vicport.css?v=83" />
+<link rel="stylesheet" href="assets/vicport.css?v=86" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -30,7 +30,7 @@ window.addEventListener("error", function (e) {
 <script src="assets/gate.js?v=75"></script>
 <script src="assets/rich.js?v=22"></script>
 <script src="assets/terms.js?v=v67"></script>
-<script src="assets/prefs.js?v=71"></script>
+<script src="assets/prefs.js?v=84"></script>
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -99,8 +99,8 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { Api, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, tagLabel } from "./assets/api.js?v=v67";
-import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, getOwnerUid, avatarFor } from "./assets/app-common.js?v=72";
+import { Api, TOPIC_STYLES, TOPIC_LABELS, timeAgo, escapeHtml, tagLabel } from "./assets/api.js?v=85";
+import { watchAuth, renderAuthArea, applyMedia, avatarImg, startAutoRefresh, getOwnerUid, avatarFor } from "./assets/app-common.js?v=86";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 watchAuth((user, profile) => renderAuthArea(document.getElementById("authArea"), user, profile));
@@ -169,11 +169,11 @@ startAutoRefresh(() => load(true), 5000);
 })();
 </script>
 <script src="assets/winter.js?v=v67" defer></script>
-<script type="module" src="assets/contact.js?v=v67"></script>
+<script type="module" src="assets/contact.js?v=85"></script>
 <script src="assets/emoji.js?v=v41" defer></script>
 <script type="module" src="assets/extras.js?v=v67"></script>
 <script type="module" src="assets/settings.js?v=v48"></script>
 <script src="assets/shell.js?v=78"></script>
-<script src="assets/tilt.js?v=83" defer></script>
+<script src="assets/tilt.js?v=85" defer></script>
 </body>
 </html>

@@ -20,7 +20,7 @@ document.documentElement.dataset.theme = localStorage.getItem("vp-theme") || "";
         for (const c of (window.vpNotify ? [] : (await r.json()).items)) if (c.ring && !rung.has(c.id)) { rung.add(c.id); if (window.Notification?.permission === "granted") new Notification("Apel VicPort: " + c.name, { body: "Te sună " + c.caller });
           const n = document.body.appendChild(document.createElement("div")); n.className = "cl-ring"; n.setAttribute("role", "alert"); n.textContent = c.caller + " te sună: " + c.name + " ";
           const a = n.appendChild(document.createElement("a")); a.className = "btn btn-dark"; a.href = "apel.html"; a.textContent = "Răspunde";
-          const x = n.appendChild(document.createElement("button")); x.className = "btn btn-ghost"; x.textContent = "Ignoră"; x.onclick = () => n.remove(); setTimeout(() => n.remove(), 45000); } } catch {} }, 6000); }
+          const x = n.appendChild(document.createElement("button")); x.className = "btn btn-ghost"; x.textContent = "Ignoră"; x.onclick = () => n.remove(); setTimeout(() => n.remove(), 45000); } } catch {} }, 20000); }
     import("./maintenance.js?v=v47"); const foot = document.body.appendChild(document.createElement("div")); foot.className = "vp-legal"; foot.style.cssText = "text-align:center;padding:18px 12px 90px;font:13px system-ui";
     const terms = foot.appendChild(document.createElement("a")); terms.href = "termeni.html"; terms.textContent = "Termeni și condiții";
     const who = foot.appendChild(document.createElement("a")); who.href = "raportare.html"; who.textContent = "Raportează o persoană"; who.style.marginLeft = "16px";

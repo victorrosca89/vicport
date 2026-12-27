@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=86"></head>
+<body><main class="vp-down">
+<div class="vp-3d" aria-hidden="true"><i></i><i></i><i></i></div>
+<p class="meta">[.VICPORT / <span id="code">VP-500</span>]</p>
+<h1>Platforma nu este disponibilă momentan</h1>
+<p>Serverul este suprasolicitat sau nu răspunde. Accesul este oprit până la expirarea cronometrului. Te rugăm să revii mai târziu.</p>
+<p id="until" class="until"></p>
+<div id="clock" class="clock" role="timer"></div>
+<button id="retry" class="btn btn-dark" type="button" disabled>Reîncearcă</button>
+<button id="admin" class="btn btn-ghost" type="button" hidden>Intră ca administrator</button>
+<p class="safe">Datele salvate anterior rămân în siguranță. <span id="incident"></span></p>
+</main>
+<script src="assets/config.js?v=20261223d"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let d = null; try { d = JSON.parse(localStorage.getItem("vp-down")); } catch {}
+d = d || { until: 0, code: "VP-500", id: "" };
+$("code").textContent = d.code; if (d.id) $("incident").textContent = "ID incident: " + d.id;
+$("until").textContent = d.until ? "Până pe " + new Date(d.until).toLocaleString("ro-RO", { dateStyle: "long", timeStyle: "short" }) : "";
+let wait = Date.now() + 30000;
+const open = () => { localStorage.removeItem("vp-down"); location.href = "index.html"; };
+function tick() {
+  const left = Math.max(0, d.until - Date.now()) / 1000 | 0, cool = Math.ceil((wait - Date.now()) / 1000);
+  $("clock").innerHTML = [[left / 3600 | 0, "ore"], [(left / 60 | 0) % 60, "minute"], [left % 60, "secunde"]].map(([n, t]) => `<b>${String(n).padStart(2, "0")}<small>${t}</small></b>`).join("");
+  $("retry").disabled = left > 0 && cool > 0;
+  $("retry").textContent = !left ? "Deschide VicPort" : cool > 0 ? `Reîncearcă în ${cool}s` : "Reîncearcă";
+  if (!left) $("until").textContent = "Timpul de așteptare s-a încheiat. Poți încerca din nou.";
+}
+$("retry").onclick = async () => {
+  if (d.until <= Date.now()) return open();
+  wait = Date.now() + 30000; tick();
+  try { const api = window.VICPORT_API_BASE; if ((await fetch(api + "/api/posts?limit=1", { cache: "no-store" })).ok) open(); } catch {}
+};
+if (localStorage.getItem("vp-admin") === "1") { $("admin").hidden = false; $("admin").onclick = () => { sessionStorage.setItem("vp-bypass", "1"); location.href = "index.html"; }; }
+tick(); setInterval(tick, 1000);
+</script></body></html>
