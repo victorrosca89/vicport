@@ -5,10 +5,10 @@ if (window === top) {
   const main = document.querySelector("main"), title = main?.querySelector("h1:not(.sr)");
   const page = location.pathname.replace(/\/$/, "").split("/").pop().replace(".html", "");
   if (title && !document.querySelector(".word") && !["apel", "grupuri", "chat"].includes(page)) title.insertAdjacentHTML("beforebegin", `<p class="meta">[.vicport / ${title.textContent.trim().toLowerCase().replace(/[<>&]/g, "")}]</p>`);
-  if (main && !["apel", "grupuri", "chat", "studio", "restricted"].includes(page)) {
+  if (main && !["apel", "grupuri", "chat", "studio"].includes(page)) {
     const f = document.body.appendChild(document.createElement("footer")); f.className = "big";
     const home = new URL("../portofoliu.html", document.currentScript.src).href;
-    f.innerHTML = `<a class="pill" href="${home}">Despre platformă</a><p>by Roșca Victor<b>*</b></p><small>© 2026 VicPort</small>`;
+    f.innerHTML = `<a class="pill" href="${home}">Despre platformă</a><p>by Roșca Victor<b>*</b></p><div class="fc"><span>© 2026 VicPort. Toate drepturile rezervate.</span><span>Creat și administrat de Roșca Victor</span></div>`;
   }
 }
 for (const b of document.querySelectorAll(".poster[data-cat]")) b.addEventListener("click", () => {
