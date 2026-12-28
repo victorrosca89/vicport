@@ -2761,37 +2761,16 @@ main:has(.cl) { animation: none; }
 @keyframes v101-page { from { opacity: 0; transform: translateY(14px); } }
 html { scroll-behavior: smooth; }
 
-/* ---------- Portofoliu: un asterisc roșu mare în fiecare secțiune ---------- */
+/* ---------- Portofoliu: secțiuni curate, fără asteriscuri de fundal ---------- */
 body.land section { position: relative; isolation: isolate; }
-body.land section > :not(.sec-star) { position: relative; z-index: 1; }
-body.land .sec-star {
-  position: absolute; z-index: 0; right: clamp(8px, 3.5vw, 56px); top: clamp(-6px, 1.5vw, 24px);
-  font: 700 clamp(9rem, 24vw, 22rem)/.72 var(--head); color: #E85B3F; opacity: .9;
-  pointer-events: none; user-select: none; -webkit-user-select: none;
-  text-shadow: 0 24px 60px #E85B3F33; transform-origin: 70% 30%;
-  animation: starFloat 14s ease-in-out infinite alternate;
-}
-@keyframes starFloat { to { transform: rotate(16deg) translateY(10px); } }
-body.land .stage .sec-star { top: clamp(-18px, .5vw, 6px); }
-body.land .files .sec-star { top: -.14em; right: clamp(0px, 2vw, 24px); }
-body.land .rc, body.land .about { position: relative; isolation: isolate; }
-body.land .rc .sec-star, body.land .about .sec-star { right: clamp(2px, 4vw, 60px); top: -.55em; font-size: clamp(8rem, 20vw, 17rem); opacity: .16; animation: none; }
+body.land section > * { position: relative; z-index: 1; }
 body.land .about { padding-bottom: 96px; }
 body.land .rc { padding-top: 10px; }
 body.land .rc-grid { gap: 16px; }
 .belt-wrap { position: relative; isolation: isolate; overflow: hidden; margin: 56px calc(50% - 50vw) !important; background: #121316; }
 .belt-wrap .belt { position: relative; z-index: 0; margin: 0; padding: 16px 0; }
-.belt-wrap .belt-star {
-  position: absolute; z-index: 2; right: 4vw; top: 50%; translate: 0 -50%;
-  font: 700 clamp(4.5rem, 12vw, 10rem)/.7 var(--head); color: #E85B3F; opacity: .95;
-  pointer-events: none; user-select: none; text-shadow: 0 0 40px #E85B3F55;
-}
+.belt-wrap:hover .belt > div { animation-play-state: paused; }
 .belt-wrap::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #121316 0, #12131600 12%, #12131600 84%, #121316 100%); }
-@media (max-width: 700px) {
-  body.land .sec-star { font-size: clamp(6.5rem, 36vw, 11rem); opacity: .85; top: 2px; }
-  body.land .rc .sec-star, body.land .about .sec-star { font-size: clamp(6rem, 30vw, 10rem); }
-  .belt-wrap .belt-star { font-size: 4rem; right: 10px; }
-}
 
 /* ---------- Despre: cuvintele vii (Design, Tehnologie, Biologie...) ---------- */
 .about-section.vlab { margin-top: 56px; }
@@ -3577,7 +3556,6 @@ html body .settings-page .set-toast { z-index: 10020; }
   @view-transition { navigation: none; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   main { animation: none !important; }
-  body.land .sec-star { animation: none; }
   html { scroll-behavior: auto; }
   .vword, .vword::after, .vfx { transition: none; }
   .vfx * { animation: none !important; opacity: 1 !important; stroke-dashoffset: 0 !important; }
@@ -3601,4 +3579,128 @@ html body .settings-page .set-row input[type=checkbox]:checked { background-colo
 @media (max-width: 640px) {
   html body #settingsPage { width: calc(100% - 20px) !important; }
   html body #settingsPage .set-card, html body #settingsPage .admin-panel { padding: 18px !important; }
+}
+
+/* ================= v101.2 — rafinări: footer centrat, postări cu copertă, =================
+   indicator de server ușor, setări fără nav lipicios, Dark Mode peste tot, tranziții line */
+
+/* ---------- Footer: meniurile la mijloc ---------- */
+html body footer.big { text-align: center; }
+html body footer.big .fl { margin: 26px auto 30px; justify-content: center; text-align: center; }
+html body footer.big .fc { justify-content: center; text-align: center; }
+html body footer.big > p { text-align: center; }
+
+/* ---------- Postări recente: carduri cu previzualizare completă ---------- */
+html body .rc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 18px; }
+html body .rc-grid a.rc-card {
+  position: relative; display: flex; flex-direction: column; gap: 0; padding: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); text-decoration: none;
+  box-shadow: 0 14px 34px -26px #0009; transition: translate .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s, border-color .25s;
+}
+html body .rc-grid a.rc-card:hover, html body .rc-grid a.rc-card:focus-visible {
+  translate: 0 -5px; border-color: color-mix(in srgb, var(--rc, #E85B3F) 55%, var(--line));
+  box-shadow: 0 26px 50px -26px color-mix(in srgb, var(--rc, #E85B3F) 45%, #000a);
+}
+html body .rc-card .rc-cover { position: relative; display: block; aspect-ratio: 16/9; overflow: hidden; }
+html body .rc-card .rc-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .4s cubic-bezier(.2,.8,.2,1); }
+html body .rc-card:hover .rc-cover img { scale: 1.045; }
+html body .rc-card .rc-word { position: absolute; inset: 0; display: grid; place-items: center; font: 700 clamp(1.4rem, 3vw, 2rem)/1 var(--head); letter-spacing: -.02em; opacity: .92; }
+html body .rc-card .rc-topic {
+  position: absolute; top: 10px; left: 10px; z-index: 1; padding: 4px 11px; border-radius: 999px;
+  background: var(--rc, #E85B3F); color: var(--rcfg, #fff); font: 700 10.5px/1.5 var(--font-ui); letter-spacing: .07em; text-transform: uppercase;
+  box-shadow: 0 6px 14px -8px #000b;
+}
+html body .rc-card .rc-body { display: flex; flex-direction: column; gap: 8px; padding: 15px 17px 12px; }
+html body .rc-card .rc-body strong { font: 700 1.06rem/1.3 var(--head); letter-spacing: -.01em; color: var(--ink); }
+html body .rc-card .rc-ex {
+  color: var(--muted); font-size: 13.5px; line-height: 1.55; max-width: 62ch;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+html body .rc-card .rc-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+html body .rc-card .rc-meta span + span::before { content: "·"; margin-right: 12px; opacity: .6; }
+html body .rc-card .rc-go { padding: 0 17px 15px; font: 700 12.5px var(--font-ui); color: color-mix(in srgb, var(--rc, #E85B3F) 72%, var(--ink)); opacity: 0; translate: 0 4px; transition: opacity .2s, translate .2s; }
+html body .rc-card:hover .rc-go, html body .rc-card:focus-visible .rc-go { opacity: 1; translate: 0 0; }
+html body .rc-state {
+  grid-column: 1 / -1; display: grid; justify-items: center; gap: 8px; text-align: center; padding: 44px 24px;
+  border: 1px dashed var(--line-2, var(--line)); border-radius: 20px; background: var(--card); color: var(--ink);
+}
+html body .rc-state span { color: var(--muted); font-size: 13.5px; max-width: 46ch; }
+html body .rc-state .btn { margin-top: 8px; }
+html body .rc-skeleton { pointer-events: none; }
+html body .rc-skeleton .rc-cover { background: var(--subtle); }
+html body .rc-skeleton .rc-body i { display: block; height: 12px; border-radius: 6px; background: var(--subtle); }
+html body .rc-skeleton .rc-cover, html body .rc-skeleton .rc-body i { animation: rc-shimmer 1.3s ease-in-out infinite; }
+@keyframes rc-shimmer { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+/* ---------- Indicatorul de server: pastilă discretă + bară sus, fără blur pe tot ecranul ---------- */
+html body .vp-wait {
+  inset: auto; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; translate: -50% -8px; z-index: 10060;
+  display: inline-flex; align-items: center; gap: 9px; width: max-content; max-width: calc(100vw - 24px);
+  padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 93%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 16px 36px -20px #000b; text-align: left; pointer-events: none !important;
+  transition: opacity .22s ease, translate .22s cubic-bezier(.2,.8,.2,1);
+}
+html body .vp-wait.on { opacity: 1; translate: -50% 0; pointer-events: none !important; }
+html body .vp-wait.done { opacity: 0; translate: -50% -8px; }
+html body .vp-wait-ring { width: 17px; height: 17px; flex: none; border-width: 2px; }
+html body .vp-wait-ring::after { inset: 3px; border-width: 2px; }
+html body .vp-wait-txt { font: 600 12.5px/1.3 var(--font-ui); color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body .vp-wait-dots { gap: 4px; }
+html body .vp-wait-dots i { width: 5px; height: 5px; }
+html body .vp-srvbar { display: block; padding: 0; position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 10060; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+html body .vp-srvbar.on { opacity: 1; }
+html body .vp-srvbar.done { opacity: 0; }
+html body .vp-srvbar i { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; border-radius: 3px; background: linear-gradient(90deg, #E85B3F, #E5B630, #3978B9); animation: vp-bar-run 1.15s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes vp-bar-run { from { transform: translateX(-105%); } to { transform: translateX(280%); } }
+
+/* ---------- Setări: navigația stă sus, în pagina normală (nu urmărește derularea) ---------- */
+html body .settings-page .set-nav {
+  position: static; top: auto; z-index: auto; backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: none; background: var(--card); margin: 0 0 18px;
+}
+html body .settings-page .set-card { scroll-margin-top: 86px; }
+
+/* ---------- Dark Mode: pastilele de filtrare și chatul ---------- */
+html body .af-chip { color: var(--bg); }
+html[data-theme="dark"] body .chat-box .chat-msg.mine {
+  background: linear-gradient(135deg, #E85B3F, #C2452E) !important; color: #fff !important; border-color: transparent;
+  box-shadow: 0 12px 26px -16px #E85B3F99;
+}
+html[data-theme="dark"] body .chat-box .chat-msg.mine * { color: #fff !important; }
+html[data-theme="dark"] body .chat-box .chat-msg.mine time { opacity: .78; }
+html[data-theme="dark"] body .chat-box .chat-msg:not(.mine) { background: var(--card) !important; border-color: var(--line); }
+html[data-theme="dark"] body .chat-box .chat-list { background: color-mix(in srgb, var(--subtle) 46%, var(--card)); }
+html[data-theme="dark"] body .chat-box .chat-bar { background: linear-gradient(120deg, color-mix(in srgb, #E85B3F 15%, var(--card)), color-mix(in srgb, #3978B9 13%, var(--card))); }
+html[data-theme="dark"] body .chat-box .chat-form input { background: var(--subtle); color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] body .chat-box .chat-form input::placeholder { color: var(--muted); }
+html[data-theme="dark"] body .chat-box .chat-send { background: linear-gradient(135deg, #E85B3F, #B4432C); color: #fff; }
+html[data-theme="dark"] body .chat-box .chat-clip { background: var(--subtle) !important; color: var(--ink); border-color: var(--line); }
+html[data-theme="dark"] body .chat-box .chat-thread { background: var(--card); }
+
+/* ---------- Prejoin: cadrul camerei potrivesc 16:9 (fără decupaj) ---------- */
+html body .cl-pj-video { aspect-ratio: 16/9; }
+
+/* ---------- Tranziții de pagină mai line ---------- */
+main { animation-duration: .45s; }
+::view-transition-group(root) { animation-duration: .45s; }
+::view-transition-old(root) { animation: v101-out .26s cubic-bezier(.4, 0, .2, 1) both; }
+::view-transition-new(root) { animation: v101-in .45s cubic-bezier(.16, 1, .3, 1) both; }
+
+/* ---------- Portofoliu interactiv: dezvăluiri, lumină pe postere, progres ---------- */
+.land-progress { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 9990; pointer-events: none; background: linear-gradient(90deg, #E85B3F, #E5B630, #5C946A, #3978B9); transform-origin: 0 50%; transform: scaleX(0); }
+.land-rv { opacity: 0; translate: 0 18px; transition: opacity .5s cubic-bezier(.2,.8,.2,1) var(--d, 0ms), translate .5s cubic-bezier(.2,.8,.2,1) var(--d, 0ms); }
+.land-rv.in { opacity: 1; translate: 0 0; }
+body.land .poster::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .25s ease;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), #ffffff38, transparent 65%);
+}
+body.land .poster:hover::after { opacity: 1; }
+body.land .belt i { font-style: normal; }
+@media (prefers-reduced-motion: reduce) {
+  .land-rv { opacity: 1; translate: none; transition: none; }
+  .land-progress { display: none; }
+  html body .vp-srvbar i { animation-duration: 2.4s; }
+  html body .rc-card, html body .rc-card .rc-cover img { transition: none; }
+  body.land .poster::after { display: none; }
 }

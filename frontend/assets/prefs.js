@@ -15,18 +15,18 @@ document.documentElement.dataset.theme = localStorage.getItem("vp-theme") || "";
   addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
     const k = e.key.toLowerCase(); if (g && Date.now() - g < 1200 && go[k]) location.href = go[k]; else if (k === "?") location.href = "settings.html#scurtaturi"; g = k === "g" ? Date.now() : 0; });
   document.addEventListener("DOMContentLoaded", () => { if (window === top && !document.getElementById("callPage")) { const rung = new Set(); setInterval(async () => { if (document.hidden && Notification?.permission !== "granted") return;
-      try { const fb = await import("./firebase.js?v=101"); const auth = await fb.initFirebase(); if (!auth?.currentUser) return;
+      try { const fb = await import("./firebase.js?v=102"); const auth = await fb.initFirebase(); if (!auth?.currentUser) return;
         const r = await fetch(window.VICPORT_API_BASE + "/api/calls", { headers: { Authorization: "Bearer " + (await fb.getIdToken()) } }); if (!r.ok) return;
         for (const c of (window.vpNotify ? [] : (await r.json()).items)) if (c.ring && !rung.has(c.id)) { rung.add(c.id); if (window.Notification?.permission === "granted") new Notification("Apel VicPort: " + c.name, { body: "Te sună " + c.caller });
           const n = document.body.appendChild(document.createElement("div")); n.className = "cl-ring"; n.setAttribute("role", "alert"); n.textContent = c.caller + " te sună: " + c.name + " ";
           const a = n.appendChild(document.createElement("a")); a.className = "btn btn-dark"; a.href = "apel.html"; a.textContent = "Răspunde";
           const x = n.appendChild(document.createElement("button")); x.className = "btn btn-ghost"; x.textContent = "Ignoră"; x.onclick = () => n.remove(); setTimeout(() => n.remove(), 45000); } } catch {} }, 20000); }
-    import("./maintenance.js?v=v47"); const foot = document.body.appendChild(document.createElement("div")); foot.className = "vp-legal";
+    import("./maintenance.js?v=102"); const foot = document.body.appendChild(document.createElement("div")); foot.className = "vp-legal";
     const terms = foot.appendChild(document.createElement("a")); terms.href = "termeni.html"; terms.textContent = "Termeni și condiții";
     const who = foot.appendChild(document.createElement("a")); who.href = "raportare.html"; who.textContent = "Raportează o persoană";
     const rep = foot.appendChild(document.createElement("button")); document.querySelector("footer.big .fc")?.before(foot); rep.type = "button"; rep.textContent = "Raportează o problemă";
     rep.onclick = async () => { const reason = prompt("Ce vrei să raportezi?"); if (!reason?.trim()) return;
-      try { const { getIdToken } = await import("./firebase.js?v=101"); const fd = new FormData(); fd.append("reason", reason); fd.append("url", location.href);
+      try { const { getIdToken } = await import("./firebase.js?v=102"); const fd = new FormData(); fd.append("reason", reason); fd.append("url", location.href);
         const r = await fetch((window.VICPORT_API_BASE || "https://victorrosca89-room89.hf.space") + "/api/reports", { method: "POST", body: fd, headers: { Authorization: "Bearer " + (await getIdToken()) } });
         if (!r.ok) throw 0; alert("Raportarea a fost trimisă."); } catch { alert("Nu s-a trimis. Autentifică-te și încearcă din nou."); } };
     const studio = document.getElementById("studioPage"); if (studio) { const n = document.createElement("p"); n.style.cssText = "text-align:center;font:13px system-ui;margin:0 16px"; n.innerHTML = 'Documentele se salvează în dosarul tău VicPort; administratorul are acces la ele. Folosind Studio accepți <a href="termeni.html">Termenii și condițiile</a>.'; studio.after(n); }

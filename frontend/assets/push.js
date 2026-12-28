@@ -1,4 +1,4 @@
-import { getIdToken } from "./firebase.js?v=101";
+import { getIdToken } from "./firebase.js?v=102";
 
 const API = () => window.VICPORT_API_BASE;
 const urlB64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
@@ -14,7 +14,7 @@ export function isSubscribed() {
 }
 
 async function worker() {
-  const reg = await navigator.serviceWorker.register("sw.js?v=101");
+  const reg = await navigator.serviceWorker.register("sw.js?v=102");
   try { await reg.update(); } catch {}
   await navigator.serviceWorker.ready;
   return reg;

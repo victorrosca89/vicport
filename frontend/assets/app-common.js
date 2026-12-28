@@ -4,9 +4,10 @@
 //  viewer pentru TOATE tipurile de fișiere, miniaturi (imagine/GIF/video/PDF/audio),
 //  editor de poză de profil și copertă, player video/audio, distribuire cu QR)
 // ======================================================================
-import { onAuthChange, logout } from "./firebase.js?v=101";
-import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=85";
+import { onAuthChange, logout } from "./firebase.js?v=102";
+import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=102";
 import "./navsearch.js?v=v32";
+import "./theme-adapt.js?v=102";
 import { icon } from "./icons.js?v=20261223d";
 import { qrToCanvas } from "./qr.js?v=20261223d";
 import { initFx, initNavIndicator, initParticles, likeBurst, fxReset } from "./fx.js?v=v33";
@@ -91,16 +92,17 @@ export async function avatarFor(name, avatarKey) {
 // deci după logout butoanele de admin dispar din nou.
 // Indicatoarele „se trimite cererea / se așteaptă răspunsul serverului”, afișate cât se verifică sesiunea.
 export function serverWait(text = "Se trimite cererea către server…") {
-  let box = document.getElementById("vp-server-wait");
+  let box = document.getElementById("vp-server-wait"), bar = document.getElementById("vp-server-bar");
   if (!box) {
     box = document.createElement("div");
     box.id = "vp-server-wait"; box.className = "vp-wait"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
     box.innerHTML = '<span class="vp-wait-ring" aria-hidden="true"></span><span class="vp-wait-txt"></span><span class="vp-wait-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
-    const host = document.body || document.documentElement; host.appendChild(box);
+    bar = document.createElement("div"); bar.id = "vp-server-bar"; bar.className = "vp-srvbar"; bar.setAttribute("aria-hidden", "true"); bar.innerHTML = "<i></i>";
+    const host = document.body || document.documentElement; host.append(bar, box);
   }
   const txt = box.querySelector(".vp-wait-txt");
-  if (text === false) { box.classList.add("done"); setTimeout(() => box.remove(), 320); return box; }
-  txt.textContent = text; requestAnimationFrame(() => box.classList.add("on"));
+  if (text === false) { box.classList.add("done"); bar?.classList.add("done"); setTimeout(() => { box.remove(); bar?.remove(); }, 320); return box; }
+  txt.textContent = text; setTimeout(() => { box.classList.add("on"); bar?.classList.add("on"); }, 20);
   return box;
 }
 export function watchAuth(callback) {

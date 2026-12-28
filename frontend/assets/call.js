@@ -1,5 +1,5 @@
-import { hands } from "./hands.js?v=101";
-import { initFirebase, getIdToken } from "./firebase.js?v=101";
+import { hands } from "./hands.js?v=102";
+import { initFirebase, getIdToken } from "./firebase.js?v=102";
 
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
@@ -314,11 +314,11 @@ async function camera() {
 }
 async function makeFx(raw, state) {
   let fx = null;
-  try { fx = await (await import("./effects.js?v=101")).effects(raw); } catch {}
+  try { fx = await (await import("./effects.js?v=102")).effects(raw); } catch {}
   if (fx && state) { try { if (state.center) fx.state.center = true; if (state.bg) await fx.set({ bg: state.bg }); } catch {} }
   return fx;
 }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=101"), { avatarFor } = await import("./app-common.js?v=101");
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=102"), { avatarFor } = await import("./app-common.js?v=102");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 
 // Pregătește media locală pornind de la alegerile din previzualizare și intră în apel.
@@ -619,7 +619,7 @@ function lobby() {
   const head = el("header", "cl-lobby-head", box);
   el("h1", "", head, "Apeluri VicPort");
   el("p", "", head, "Creează un apel cu cod, trimite linkul și așteaptă aprobarea. Totul din browser, fără instalare.");
-  if (!user) { const p = el("p", "cl-note", box, "Autentifică-te ca să poți crea sau primi apeluri."); const a = el("a", "btn btn-dark", "Autentificare", box); a.href = "index.html?login=1"; return; }
+  if (!user) { const p = el("p", "cl-note", box, "Autentifică-te ca să poți crea sau primi apeluri."); const a = el("a", "btn btn-dark", box, "Autentificare"); a.href = "index.html?login=1"; return; }
   const grid = el("div", "cl-lobby-grid", box);
 
   // 1) Creează un apel nou
@@ -687,9 +687,9 @@ function lobby() {
   const notifState = el("small", "cl-hint", notifRow);
   (async () => {
     try {
-      const { enablePush, pushSupported } = await import("./push.js?v=101");
+      const { enablePush, pushSupported } = await import("./push.js?v=102");
       if (!pushSupported()) { notifBtn.hidden = true; notifState.textContent = "Notificările push nu sunt disponibile în acest browser."; return; }
-      if (Notification.permission === "granted" && (await import("./push.js?v=101")).isSubscribed()) { notifState.textContent = "Notificările push sunt active — te anunțăm și cu site-ul închis."; notifBtn.hidden = true; return; }
+      if (Notification.permission === "granted" && (await import("./push.js?v=102")).isSubscribed()) { notifState.textContent = "Notificările push sunt active — te anunțăm și cu site-ul închis."; notifBtn.hidden = true; return; }
       notifBtn.onclick = async () => { try { const ok = await enablePush(); notifState.textContent = ok ? "Notificările push sunt active — te anunțăm și cu site-ul închis." : "Permisiunea nu a fost acordată."; if (ok) notifBtn.hidden = true; } catch (e) { notifState.textContent = e.message; } };
     } catch {}
   })();
@@ -717,7 +717,7 @@ async function renderReview(rid) {
   root.textContent = "";
   loading(true, "Se încarcă raportul apelului…");
   let d;
-  try { d = await api("/api/calls/reviews/" + encodeURIComponent(rid)); } catch (e) { loading(false); const b = el("section", "cl-review err", root); el("h1", "", b, "Raportul nu poate fi afișat"); el("p", "", b, e.message); const a = el("a", "btn btn-dark", "Înapoi la apeluri", b); a.href = "apel.html"; return; }
+  try { d = await api("/api/calls/reviews/" + encodeURIComponent(rid)); } catch (e) { loading(false); const b = el("section", "cl-review err", root); el("h1", "", b, "Raportul nu poate fi afișat"); el("p", "", b, e.message); const a = el("a", "btn btn-dark", b, "Înapoi la apeluri"); a.href = "apel.html"; return; }
   loading(false);
   const box = el("section", "cl-review", root);
   const head = el("header", "rv-head", box);
@@ -725,7 +725,7 @@ async function renderReview(rid) {
   const ht = el("div", "", head); el("small", "", ht, "Raport de apel · trimis administratorului"); el("h1", "", ht, d.title || "Apel"); el("p", "", ht, `${d.code || ""} · ${fmtWhen(new Date((d.started || 0) * 1000).toISOString())}`);
   el("span", "rv-badge", head, "Încheiat");
   const stats = el("div", "rv-stats", box);
-  const stat = (v, l, tone = "") => { const c = el("div", "rv-stat " + tone); el("b", "", c, v); el("span", "", c, l); };
+  const stat = (v, l, tone = "") => { const c = el("div", "rv-stat " + tone, stats); el("b", "", c, v); el("span", "", c, l); };
   stat(fmtDur(d.duration), "Durată totală"); stat(String((d.participants || []).length), "Persoane conectate"); stat(String(d.chatCount || 0), "Mesaje în apel"); stat(String(d.handRaises || 0), "Ridicări de mână");
   stat(String(d.rating || 0) + " / 5", "Nota apelului", "rv-star-stat");
   const cols = el("div", "rv-grid", box);
@@ -774,7 +774,7 @@ async function renderReview(rid) {
   const loadComments = async () => { try { const fresh = await api(`/api/calls/reviews/${encodeURIComponent(rid)}`); drawComments(fresh.comments || []); } catch { drawComments(d.comments || []); } };
   drawComments(d.comments || []);
   const foot = el("div", "rv-foot", box);
-  const back = el("a", "btn btn-dark", "Înapoi la apeluri", foot); back.href = "apel.html";
+  const back = el("a", "btn btn-dark", foot, "Înapoi la apeluri"); back.href = "apel.html";
   const shareBtn = btn(foot, "Copiază codul apelului", () => copy(d.code || "", "Codul a fost copiat"), "btn btn-ghost"); if (!d.code) shareBtn.hidden = true;
 }
 
@@ -784,7 +784,7 @@ async function route() {
   if (rev) return renderReview(rev);
   const code = q.get("code") || q.get("c");
   if (code) {
-    if (!user) { lobby(); const p = el("p", "cl-note", root, "Autentifică-te ca să intri în apelul primit prin link."); const a = el("a", "btn btn-dark", "Autentificare", root); a.href = "index.html?login=1"; a.addEventListener("click", () => sessionStorage.setItem("vp-return", location.href)); return; }
+    if (!user) { lobby(); const p = el("p", "cl-note", root, "Autentifică-te ca să intri în apelul primit prin link."); const a = el("a", "btn btn-dark", root, "Autentificare"); a.href = "index.html?login=1"; a.addEventListener("click", () => sessionStorage.setItem("vp-return", location.href)); return; }
     try { return await openByCode(code); } catch (e) { lobby(); toast(e.message, "err"); }
   }
   const want = q.get("join");

@@ -1,5 +1,5 @@
 // Istoricul de activitate de pe profil. Serverul îl trimite doar administratorului.
-import { onAuthChange, getIdToken } from "./firebase.js?v=101";
+import { onAuthChange, getIdToken } from "./firebase.js?v=102";
 const uid = new URLSearchParams(location.search).get("uid"), host = document.querySelector("main");
 onAuthChange(async (user) => {
   document.getElementById("activity")?.remove();

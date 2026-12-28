@@ -1,6 +1,6 @@
-import { initFirebase, logout } from "./firebase.js?v=101";
+import { initFirebase, logout } from "./firebase.js?v=102";
 const root = document.getElementById("settingsPage"), P = window.vpPrefs, FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const api = async () => (await import("./api.js?v=85")).Api;
+const api = async () => (await import("./api.js?v=102")).Api;
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
 const card = (title, id) => { const c = el("section", "set-card", "", root); if (id) c.id = id; el("h2", "", title, c); return c; };
 const field = (c, label, node) => { const l = el("label", "set-row", "", c); el("span", "", label, l); l.append(node); return node; };
@@ -31,11 +31,18 @@ const pushRow = el("div", "set-actions", "", pushCard);
 const pushState = el("p", "set-hint", "Se verifică…", pushCard);
 (async () => {
   try {
-    const P = await import("./push.js?v=101");
+    const P = await import("./push.js?v=102");
     if (!P.pushSupported()) { pushState.textContent = "Browserul nu suportă notificări push. Notificările din site și clopoțelul funcționează în continuare."; return; }
     const draw = () => { const on = P.isSubscribed(); pushState.textContent = on ? "Notificările push sunt active pe acest dispozitiv — primești mesaje și apeluri și când site-ul este închis." : "Notificările push sunt oprite. Activează-le ca să primești mesaje și apeluri și cu site-ul închis."; };
     button(pushRow, "Activează notificările", async () => { const ok = await P.enablePush(); say(ok ? "Notificările push au fost activate." : "Permisiunea nu a fost acordată."); draw(); });
     button(pushRow, "Oprește notificările", async () => { await P.disablePush(); say("Notificările push au fost oprite."); draw(); });
+    button(pushRow, "Trimite o notificare de probă", async () => {
+      const { getIdToken } = await import("./firebase.js?v=102");
+      const r = await fetch(window.VICPORT_API_BASE + "/api/push/test", { method: "POST", headers: { Authorization: "Bearer " + (await getIdToken()) } });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || "Proba nu a putut fi trimisă.");
+      say("Notificarea de probă a plecat către " + d.devices + (d.devices === 1 ? " dispozitiv." : " dispozitive.") + " Verifică notificările sistemului.");
+    });
     draw();
   } catch (e) { pushState.textContent = "Notificările push nu sunt disponibile: " + e.message; }
 })();
@@ -120,7 +127,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const edit = button(d, "Editează termenii", async () => { area.value = text; mode(true); });
   const ok = button(d, "Salvează termenii", async () => {
     if (!area.value.trim()) throw new Error("Textul nu poate fi gol.");
-    const { getIdToken } = await import("./firebase.js?v=101");
+    const { getIdToken } = await import("./firebase.js?v=102");
     const fd = new FormData(); fd.append("text", area.value.trim());
     const r = await fetch(window.VICPORT_API_BASE + "/api/terms", { method: "POST", headers: { Authorization: "Bearer " + (await getIdToken()) }, body: fd });
     if (!r.ok) throw new Error(r.status === 404 ? "Serverul nu are încă editorul. Urcă backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ").");
@@ -134,7 +141,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
 // Moderare (doar admin): blocare după e-mail și raportări
 (() => {
   const c = card("Moderare"); c.remove(); // mutat doar în Studio Admin
-  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=101"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
+  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=102"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
     const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || "Eroare " + r.status); return j; };
   const mail = input(c, "E-mailul utilizatorului", "email");
@@ -154,7 +161,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const onRow = el("label", "set-row", "", c); el("span", "", "Ascunde platforma", onRow); const on = el("input", "", "", onRow); on.type = "checkbox";
   const msg = input(c, "Mesajul afișat");
   let state = null;
-  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=101");
+  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=102");
     const r = await fetch(window.VICPORT_API_BASE + path, { ...options, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     if (!r.ok) throw new Error(r.status === 404 ? "Urcă întâi noul backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ")."); return r.json(); };
   const push = async (next) => { if (!state) throw new Error("Setările nu s-au încărcat. Reîncarcă pagina.");

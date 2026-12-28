@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/vicport.css?v=101" />
+<link rel="stylesheet" href="assets/vicport.css?v=102" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -30,7 +30,7 @@ window.addEventListener("error", function (e) {
 <script src="assets/gate.js?v=75"></script>
 <script src="assets/rich.js?v=22"></script>
 <script src="assets/terms.js?v=v67"></script>
-<script src="assets/prefs.js?v=84"></script>
+<script src="assets/prefs.js?v=102"></script>
 <meta name="robots" content="noindex">
 </head>
 <body>
@@ -94,10 +94,10 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { loginWithGoogle } from "./assets/firebase.js?v=101";
-import { Api, toast, fmtSize, escapeHtml } from "./assets/api.js?v=85";
+import { loginWithGoogle } from "./assets/firebase.js?v=102";
+import { Api, toast, fmtSize, escapeHtml } from "./assets/api.js?v=102";
 import { icon, fileKind } from "./assets/icons.js?v=20261223d";
-import { watchAuth, renderAuthArea, applyMedia, openViewer, downloadFile, startAutoRefresh } from "./assets/app-common.js?v=101";
+import { watchAuth, renderAuthArea, applyMedia, openViewer, downloadFile, startAutoRefresh } from "./assets/app-common.js?v=102";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 document.getElementById("searchIcon").innerHTML = icon("search", 16);
@@ -267,10 +267,10 @@ dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); upload([..
 startAutoRefresh(() => { if (!uploading) return load(true); });
 </script>
 <script src="assets/winter.js?v=v67" defer></script>
-<script type="module" src="assets/contact.js?v=101"></script>
-<script src="assets/emoji.js?v=v41" defer></script>
-<script type="module" src="assets/extras.js?v=101"></script>
-<script src="assets/shell.js?v=101"></script>
+<script type="module" src="assets/contact.js?v=102"></script>
+<script src="assets/emoji.js?v=102" defer></script>
+<script type="module" src="assets/extras.js?v=102"></script>
+<script src="assets/shell.js?v=102"></script>
 <script src="assets/tilt.js?v=101" defer></script>
 </body>
 </html>
