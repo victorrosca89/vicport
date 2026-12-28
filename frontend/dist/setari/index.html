@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<base href="../">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Setări — VicPort</title>
+<link rel="icon" sizes="96x96" href="assets/logo-96.png" />
+<link rel="apple-touch-icon" href="assets/logo-180.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/vicport.css?v=103" />
+<link rel="manifest" href="manifest.json" />
+<noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/gate.js?v=75"></script>
+<script src="assets/rich.js?v=22"></script>
+<script src="assets/terms.js?v=v67"></script>
+<script src="assets/prefs.js?v=102"></script>
+<meta name="robots" content="noindex">
+</head>
+<body>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="feed/" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
+    <nav class="nav-links">
+      <a href="feed/" data-testid="nav-link-feed">Feed</a>
+      <a href="about/">Despre</a>
+      <a href="saved/" data-testid="nav-link-saved">Salvate</a>
+      <a href="inbox/" data-testid="nav-link-inbox">Inbox</a>
+      <a href="studio/" data-testid="nav-link-studio">Studio</a>
+    </nav>
+    <div class="nav-actions"><div id="authArea" class="auth-area"></div></div>
+  </div>
+</header>
+
+<main id="settingsPage" class="settings-page" aria-label="Setări"></main>
+
+<footer hidden class="footer">
+  <div>© <span id="year"></span> VicPort — creat și administrat de Roșca Victor.</div>
+</footer>
+
+<script type="module">
+import "./assets/config.js?v=20261223d";
+import { watchAuth, renderAuthArea } from "./assets/app-common.js?v=102";
+watchAuth((user, profile) => renderAuthArea(document.getElementById("authArea"), user, profile));
+</script>
+<script src="assets/winter.js?v=v67" defer></script>
+<script type="module" src="assets/contact.js?v=102"></script>
+<script src="assets/emoji.js?v=102" defer></script>
+<script type="module" src="assets/extras.js?v=102"></script>
+<script type="module" src="assets/settings.js?v=102"></script>
+<script src="assets/shell.js?v=102"></script>
+<script src="assets/tilt.js?v=101" defer></script>
+</body>
+</html>

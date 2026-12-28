@@ -1,7 +1,8 @@
 // Sonerie de apel, cereri de aprobare, anunț, cookie-uri și permisiunea pentru notificări.
 import { initFirebase, getIdToken, onAuthChange } from "./firebase.js?v=102";
 import { syncPush, enablePush, pushSupported } from "./push.js?v=102";
-const API = window.VICPORT_API_BASE, page = new URL("../apel.html", import.meta.url).href;
+import { callUrl } from "./call-links.js?v=103";
+const API = window.VICPORT_API_BASE, page = callUrl();
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const card = (cls, text, ...actions) => { const d = document.body.appendChild(document.createElement("div")); d.className = "vp-pop " + cls; d.appendChild(document.createElement("p")).textContent = text;
@@ -52,15 +53,22 @@ async function poll(auth) {
       }
       // Cereri de intrare în apelurile mele: popup cu Aprobă / Respinge + clopoțelul cristalin.
       for (const x of items) for (const r of x.requests || []) {
-        const k = x.id + ":" + r.uid; if (said.has(k)) continue; said.add(k);
+        const k = x.id + ":" + r.uid + ":" + r.at; if (said.has(k)) continue; said.add(k);
         notifyAudio().play().catch(() => {});
-        const link = new URL(`../apel.html?code=${encodeURIComponent(x.code || "")}`, import.meta.url).href;
+        const link = callUrl({ code: x.code || "" });
         const d = document.body.appendChild(document.createElement("div")); d.className = "vp-pop ask cl-req-pop"; d.setAttribute("role", "alert");
         const p = d.appendChild(document.createElement("p")); p.textContent = `🔔 ${r.name} cere să intre în apelul „${x.name}” (${x.code || ""}).`;
         const ok = d.appendChild(document.createElement("button")); ok.type = "button"; ok.textContent = "Aprobă";
         const no = d.appendChild(document.createElement("button")); no.type = "button"; no.textContent = "Respinge";
         const go = d.appendChild(document.createElement("a")); go.href = link; go.textContent = "Deschide apelul";
-        const decide = async (yes) => { ok.disabled = no.disabled = true; try { await fetch(`${API}/api/calls/${x.id}/approve`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ uid: r.uid, ok: yes }) }); d.remove(); } catch { ok.disabled = no.disabled = false; } };
+        const decide = async (yes) => {
+          ok.disabled = no.disabled = true;
+          try {
+            const response = await fetch(`${API}/api/calls/${x.id}/approve`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ uid: r.uid, ok: yes }) });
+            if (!response.ok) { const error = await response.json(); throw new Error(error.detail || "Decizia nu a putut fi trimisă."); }
+            d.remove();
+          } catch (error) { p.textContent = error.message; ok.disabled = no.disabled = false; }
+        };
         ok.onclick = () => decide(true); no.onclick = () => decide(false);
         setTimeout(() => d.remove(), 60000);
         if (document.hidden && window.Notification?.permission === "granted") new Notification("Cerere de intrare în apel", { body: `${r.name} · ${x.name}`, tag: k });

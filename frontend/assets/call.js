@@ -1,5 +1,6 @@
 import { hands } from "./hands.js?v=102";
-import { initFirebase, getIdToken } from "./firebase.js?v=102";
+import { initFirebase, getIdToken, onAuthChange } from "./firebase.js?v=102";
+import { callUrl, inviteCode } from "./call-links.js?v=103";
 
 const root = document.getElementById("callPage");
 const el = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
@@ -12,7 +13,11 @@ let call = null, stream, user, outbox = [], pendingText = "", seen = 0;
 const peers = new Map();
 const myName = () => (user?.displayName || user?.email || "Utilizator").split("@")[0];
 const I = { apps: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", hand: "M7 12V6a1.5 1.5 0 013 0v5V4a1.5 1.5 0 013 0v7V5a1.5 1.5 0 013 0v7V8a1.5 1.5 0 013 0v7a6 6 0 01-6 6h-2a6 6 0 01-4-2l-4-5c1-2 3-1 4 1", chat: "M4 5h16v11H9l-5 4z", pip: "M3 5h18v14H3zM12 12h7v5h-7z", bg: "M4 4h16v16H4zM4 16l5-5 4 4 3-3 4 4", center: "M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M12 9a3 3 0 100 6 3 3 0 000-6z", mic: "M12 3a3 3 0 013 3v6a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3", cam: "M3 7h12v10H3zM15 10l6-3v10l-6-3", screen: "M3 4h18v12H3zM8 20h8M12 13V7M9 10l3-3 3 3", mini: "M4 14h6v6M20 10h-6V4M14 10l6-6M4 20l6-6", end: "M3 15c5-6 13-6 18 0l-3 3-3-2v-3q-3-1-6 0v3l-3 2z" };
-const icon = (b, k, title, off) => { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/>${off ? '<path d="M4 3l16 18"/>' : ""}</svg>`; b.title = title; b.setAttribute("aria-label", title); };
+const icon = (b, k, title, off) => {
+  b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/>${off ? '<path d="M4 3l16 18"/>' : ""}</svg>`;
+  b.title = title; b.setAttribute("aria-label", title);
+  if (b.closest(".cl-bar")) el("span", "cl-control-label", b, { mic: "Microfon", cam: "Cameră", screen: "Ecran", hand: "Mână", chat: "Chat", apps: "VicPort", mini: "PiP", end: "Încheie" }[k]);
+};
 const pad = (n) => String(n).padStart(2, "0");
 const fmtClock = (s) => { s = Math.max(0, s | 0); const h = s / 3600 | 0, m = (s / 60 | 0) % 60, x = s % 60; return (h ? pad(h) + ":" : "") + pad(m) + ":" + pad(x); };
 const fmtDur = (s) => { s = Math.max(0, Math.round(s || 0)); const m = s / 60 | 0, x = s % 60; return m ? `${m} min ${pad(x)} s` : `${x} s`; };
@@ -21,7 +26,14 @@ const notifySound = () => (localStorage.getItem("vp-notify-sound") || "bell") ==
 const bell = () => { try { const a = new Audio("assets/sounds/" + notifySound()); a.volume = Number(localStorage.getItem("vp-vol") ?? 80) / 100; a.play().catch(() => {}); } catch {} };
 const toast = (msg, kind = "") => { const t = el("div", "cl-toast " + kind, document.querySelector(".cl") || document.body, msg); t.setAttribute("role", "status"); setTimeout(() => t.classList.add("out"), 3200); setTimeout(() => t.remove(), 3700); };
 const copy = async (text, okMsg) => { try { await navigator.clipboard.writeText(text); toast(okMsg); } catch { toast("Nu s-a putut copia. Selectează manual.", "err"); } };
-const callLink = (code) => new URL(`apel.html?code=${encodeURIComponent(code)}`, location.href).href;
+const callLink = (code) => callUrl({ code });
+let leavePreview = () => {};
+const loginLink = () => {
+  const url = new URL("../index.html", import.meta.url);
+  url.searchParams.set("login", "1");
+  url.searchParams.set("return", callUrl(Object.fromEntries(new URLSearchParams(location.search))));
+  return url.href;
+};
 
 function tile(uid, m) {
   const t = el("figure", "cl-tile off", call.grid), bg = el("div", "cl-bg", t), c = el("div", "cl-circle", t);
@@ -230,6 +242,8 @@ async function sync() {
     }
     if (me) { label(current.self, me, " (tu)" + (me.hand ? " · ✋" : "")); current.self.classList.toggle("hand-up", !!me.hand); }
     current.grid.dataset.n = d.members.length;
+    current.participantCount.textContent = `${d.members.length} ${d.members.length === 1 ? "participant" : "participanți"}`;
+    current.roomHint.textContent = d.members.length === 1 ? "Ești primul în cameră. Invită pe cineva din antet." : "Dublu-clic pe o cameră pentru ecran complet.";
     // Chat (din server, ca să fie identic pentru toți)
     if (d.chat.length !== seen || d.chat.at(-1)?.at !== current.last) {
       const log = current.log, low = log.scrollHeight - log.scrollTop - log.clientHeight < 60; log.textContent = "";
@@ -291,17 +305,22 @@ async function callEnded(current, reason) {
   try {
     const { items } = await api("/api/calls/reviews");
     const hit = (items || []).find((x) => x.code === code && Date.now() / 1000 - (x.ended || 0) < 180);
-    if (hit) return location.replace("apel.html?review=" + encodeURIComponent(hit.id));
+    if (hit) return location.replace(callUrl({ review: hit.id }));
   } catch {}
   lobby(); if (reason) toast(reason || "Apelul s-a încheiat.", "err");
 }
 
 function media(audioOn = true) {
+  if (!audioOn || !navigator.mediaDevices?.getUserMedia) { stream = new MediaStream(); return Promise.resolve(); }
   return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then((s) => {
     stream = s;
     s.getAudioTracks().forEach((t) => (t.enabled = audioOn));
   }).catch((e) => {
-    if (e.name === "NotFoundError" || e.name === "DevicesNotFoundError") { stream = new MediaStream(); return; }
+    if (["NotFoundError", "DevicesNotFoundError", "NotAllowedError", "NotReadableError"].includes(e.name)) {
+      stream = new MediaStream();
+      toast("Intri fără microfon. Îl poți activa din bara apelului după ce permiți accesul.");
+      return;
+    }
     throw new Error(e.name === "NotAllowedError" ? "Microfonul este blocat. Apasă pe lacătul din bara de adrese și permite microfonul." : "Microfonul nu a pornit: " + e.name);
   });
 }
@@ -346,11 +365,17 @@ async function start(id, ice, title, init = {}) {
   document.documentElement.classList.add("cl-active");
   const box = el("section", "cl", root), head = el("header", "cl-head", box);
   const logo = el("img", "", head); logo.src = "assets/logo-144.png"; logo.alt = "VicPort";
-  el("b", "", head, title);
-  const codeChip = document.createElement("button"); codeChip.type = "button"; codeChip.className = "cl-code"; codeChip.title = "Copiază linkul apelului"; codeChip.textContent = init.code || ""; head.appendChild(codeChip);
+  const heading = el("div", "cl-heading", head);
+  el("small", "", heading, "VICPORT / ÎN DIRECT");
+  el("b", "", heading, title);
+  const codeChip = document.createElement("button"); codeChip.type = "button"; codeChip.className = "cl-code"; codeChip.title = "Invită participanți"; codeChip.textContent = init.code || ""; head.appendChild(codeChip);
   const clock = el("time", "", head, "00:00"); clock.className = "cl-clock";
   const ping = el("span", "cl-ping", head, "Ping –"), status = el("span", "cl-status", head, "Se conectează…");
-  const body = el("div", "cl-body", box), main = el("div", "cl-main", body), grid = el("div", "cl-grid", main), stage = el("div", "cl-stage", main);
+  const body = el("div", "cl-body", box), main = el("div", "cl-main", body);
+  const rail = el("div", "cl-room-rail", main);
+  const participantCount = el("span", "cl-participants", rail, "1 participant");
+  const roomHint = el("span", "cl-room-hint", rail, "Invită pe cineva folosind codul din antet.");
+  const grid = el("div", "cl-grid", main), stage = el("div", "cl-stage", main);
   const chat = el("aside", "cl-chat", body);
   const chatHead = el("div", "cl-chat-head", chat); el("b", "", chatHead, "Mesaje din apel");
   const log = el("div", "cl-log", chat);
@@ -371,6 +396,8 @@ async function start(id, ice, title, init = {}) {
   call = { id, ice, stage, grid, chat, log, status, mic: init.mic !== false, cam: !!init.cam, screen: null, hand: false, fx: init.fx || null, rawCam: null,
            code: init.code || "", offset: (init.elapsed || 0) * 1000, syncAt: performance.now(), reqSeen: new Set(), handSeen: new Set(), last: null };
   if (init.fx) call.rawCam = stream?.getVideoTracks()[0] || null;
+  call.participantCount = participantCount; call.roomHint = roomHint;
+  call.mic = call.mic && structTrack();
   if (structTrack()) stream.getAudioTracks().forEach((t) => (t.enabled = call.mic));
   call.self = tile("me", { name: myName(), photo: await myPhoto() });
   call.mine = share(myName());
@@ -378,7 +405,16 @@ async function start(id, ice, title, init = {}) {
   call.hands = hands(call.self, null);
 
   const control = (k, title, fn, cls = "cl-ic") => { const b = btn(bar, "", fn, cls); icon(b, k, title, k === "cam" && !call.cam); b.setAttribute("aria-pressed", String(k === "mic" ? call.mic : k === "cam" ? call.cam : false)); if ((k === "mic" && !call.mic)) b.classList.add("muted"); if (k === "cam" && call.cam) b.classList.add("on"); return b; };
-  const micBtn = control("mic", "Microfon", (b) => { call.mic = !call.mic; stream?.getAudioTracks().forEach((t) => (t.enabled = call.mic)); icon(b, "mic", "Microfon", !call.mic); b.classList.toggle("muted", !call.mic); b.setAttribute("aria-pressed", String(call.mic)); });
+  const micBtn = control("mic", "Microfon", async (b) => {
+    if (!structTrack()) {
+      const current = call;
+      const audio = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      if (call !== current) { audio.getTracks().forEach((t) => t.stop()); return; }
+      audio.getAudioTracks().forEach((t) => stream.addTrack(t));
+    }
+    call.mic = !call.mic; stream.getAudioTracks().forEach((t) => (t.enabled = call.mic));
+    icon(b, "mic", "Microfon", !call.mic); b.classList.toggle("muted", !call.mic); b.setAttribute("aria-pressed", String(call.mic)); push();
+  });
   let camBtn;
   const stopCount = () => { if (call?.counting) { call.counting = false; call.hands.count().catch(() => {}); } fingerBtn?.classList.remove("on"); };
   const camOff = (b) => { menu.hidden = true; stopCount(); call.fx?.stop(); call.fx = null; try { call.rawCam?.stop(); stream?.removeTrack(call.rawCam); } catch {} call.rawCam = null; stream?.getVideoTracks().forEach((t) => { t.stop(); stream.removeTrack(t); }); call.cam = false; middle?.classList.remove("on"); icon(b, "cam", "Cameră", true); b.classList.remove("on"); b.setAttribute("aria-pressed", "false"); push(); };
@@ -416,7 +452,7 @@ async function start(id, ice, title, init = {}) {
   opt("M5 5l14 14M12 3a9 9 0 100 18 9 9 0 000-18z", "Fără fundal", () => apply({ bg: null }));
   opt("M12 4a4 4 0 110 8 4 4 0 010-8zM5 20a7 7 0 0114 0M3 5h2M19 5h2M3 11h2M19 11h2", "Blur", () => apply({ bg: "blur" }));
   opt(I.bg, "Poză", () => file.click());
-  if (navigator.mediaDevices.getDisplayMedia) control("screen", "Partajează ecranul", async (b) => {
+  if (navigator.mediaDevices?.getDisplayMedia) control("screen", "Partajează ecranul", async (b) => {
     const stop = () => { call?.screen?.stop(); if (call) { call.screen = null; b.classList.remove("on"); push(); } };
     if (call.screen) return stop();
     const track = (await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: { max: 24 } } })).getVideoTracks()[0];
@@ -457,7 +493,7 @@ async function start(id, ice, title, init = {}) {
     try {
       const d = await api(`/api/calls/${id}/${action}`, {});
       await teardown();
-      if (d.review) return location.href = "apel.html?review=" + encodeURIComponent(d.review);
+      if (d.review) return location.assign(callUrl({ review: d.review }));
       lobby();
     } catch (e) { await teardown(); if (e.status === 404) return; lobby(); throw e; }
   };
@@ -469,8 +505,25 @@ async function start(id, ice, title, init = {}) {
   }, "cl-ic cl-end");
   hang.firstChild?.setAttribute("viewBox", "1 2 22 20");
   const reqPanel = el("div", "cl-req", box); reqPanel.hidden = true; call.req = reqPanel;
-  codeChip.onclick = () => copy(callLink(call.code), "Linkul apelului a fost copiat");
-  if (call.code) codeChip.textContent = call.code;
+  codeChip.textContent = init.code ? `Invită · ${init.code}` : "Invită";
+  codeChip.setAttribute("aria-label", "Invită participanți: cod și link");
+  codeChip.onclick = () => {
+    if (box.querySelector(".cl-invite")) return;
+    const dialog = el("dialog", "cl-invite", box);
+    el("small", "cl-eyebrow", dialog, "ADU CONVERSAȚIA ÎMPREUNĂ");
+    el("h2", "", dialog, "Invită în apel");
+    el("p", "", dialog, "Trimite linkul sau codul. Participanții își pregătesc camera și cer aprobarea înainte să intre.");
+    el("b", "cl-invite-code", dialog, call.code);
+    const input = el("input", "cl-invite-link", dialog); input.readOnly = true; input.value = callLink(call.code); input.setAttribute("aria-label", "Linkul invitației");
+    const actions = el("div", "cl-invite-actions", dialog);
+    btn(actions, "Copiază linkul", () => copy(input.value, "Linkul apelului a fost copiat"), "btn btn-dark");
+    btn(actions, "Copiază codul", () => copy(call.code, "Codul apelului a fost copiat"));
+    if (navigator.share) btn(actions, "Trimite invitația", () => navigator.share({ title: "Apel VicPort", url: input.value }));
+    btn(actions, "Închide", () => dialog.close());
+    dialog.addEventListener("close", () => dialog.remove(), { once: true });
+    dialog.showModal();
+  };
+  if (call.code) codeChip.textContent = `Invită · ${call.code}`;
 
   // Ceasul apelului: numără de la momentul de start al serverului, deci coincide la toți participanții.
   const tickClock = () => {
@@ -498,6 +551,8 @@ const structTrack = () => !!stream && stream.getAudioTracks().length > 0;
 function formatCodeInput(v) { const a = String(v || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 9); return a.replace(/(.{3})(?=.)/g, "$1-"); }
 
 async function renderJoin(brief) {
+  leavePreview();
+  history.replaceState(null, "", callLink(brief.code));
   root.textContent = "";
   const pre = { mic: true, cam: false, center: false, bg: null, raw: null, fx: null };
   const box = el("section", "cl-prejoin", root);
@@ -546,7 +601,9 @@ async function renderJoin(brief) {
     if (pre.cam) return;
     try {
       if (pre.loading) return; pre.loading = true; ph.querySelector("span").textContent = "Se pornește camera…";
-      const raw = await camera(); pre.raw = raw;
+      const raw = await camera();
+      if (!box.isConnected) { raw.stop(); return; }
+      pre.raw = raw;
       let fx = null; try { fx = await makeFx(raw); } catch {}
       pre.fx = fx; pre.cam = true;
       pv.srcObject = new MediaStream([fx?.track || raw]); pv.hidden = false; ph.hidden = true; pv.play().catch(() => {});
@@ -564,15 +621,30 @@ async function renderJoin(brief) {
   const waitBox = el("div", "cl-pj-wait", side); waitBox.hidden = true;
   const actions = el("div", "cl-pj-actions", side);
   const cta = el("button", "btn btn-dark cl-pj-go", actions); cta.type = "button";
-  const back = btn(actions, "Înapoi la apeluri", () => { stopPreview(); history.replaceState(null, "", location.pathname); lobby(); }, "btn btn-ghost");
-  let poll = 0;
-  const doJoin = async () => { stopPreview(); await enter(brief, { mic: pre.mic, cam: pre.cam, center: pre.center, bgType: pre.bgType, bg: pre.bg }); };
+  btn(actions, "Înapoi la apeluri", () => { leavePreview(); history.replaceState(null, "", callUrl()); lobby(); }, "btn btn-ghost");
+  let poll = 0, closed = false, entering = false;
+  const cleanup = () => { closed = true; clearTimeout(poll); poll = 0; stopPreview(); removeEventListener("pagehide", cleanup); };
+  leavePreview = cleanup;
+  addEventListener("pagehide", cleanup, { once: true });
+  const doJoin = async () => {
+    if (entering || closed) return;
+    entering = true; cta.disabled = true;
+    const choices = { mic: pre.mic, cam: pre.cam, center: pre.center, bg: pre.bgType === "blur" ? "blur" : pre.bg };
+    cleanup();
+    await enter(brief, choices);
+  };
   const drawCta = () => {
     const s = brief.state;
     waitBox.hidden = s !== "requested";
     cta.disabled = s === "full" || s === "requested";
     cta.textContent = s === "owner" ? "Deschide apelul" : s === "member" ? "Revino în apel" : s === "approved" ? "Intră în apel" : s === "requested" ? "Se așteaptă aprobarea…" : s === "full" ? "Apelul este plin" : s === "denied" ? "Cere din nou aprobarea" : "Cere aprobare și intră";
-    if (s === "requested") { waitBox.hidden = false; waitBox.innerHTML = `<i class="cl-spin" aria-hidden="true"></i><div><b>Se așteaptă aprobarea Inițiatorului</b><small>Cererea ta a fost trimisă lui ${brief.caller}. Se localizează apelul…</small></div>`; }
+    if (s === "requested") {
+      waitBox.hidden = false; waitBox.replaceChildren();
+      el("i", "cl-spin", waitBox).setAttribute("aria-hidden", "true");
+      const detail = el("div", "", waitBox);
+      el("b", "", detail, "Se așteaptă aprobarea inițiatorului");
+      el("small", "", detail, `Cererea a ajuns la ${brief.caller}. Vei intra automat după aprobare.`);
+    }
   };
   drawCta();
   cta.onclick = async () => {
@@ -582,31 +654,40 @@ async function renderJoin(brief) {
     cta.disabled = true;
     try {
       const r = await api(`/api/calls/${brief.id}/request`, { name: myName(), photo: await myPhoto() });
-      brief.state = r.state || "requested"; stateTag && labelState(); drawCta();
+      if (closed) return;
+      brief.state = r.state || "requested"; labelState(); drawCta();
       if (brief.state === "approved") { toast("Cererea a fost aprobată!"); return doJoin(); }
       toast("Cererea de aprobare a fost trimisă inițiatorului.");
       startPoll();
     } catch (e) { cta.disabled = false; toast(e.message, "err"); }
   };
   const startPoll = () => {
-    if (poll) return;
-    poll = setInterval(async () => {
+    if (poll || closed) return;
+    poll = setTimeout(async () => {
+      poll = 0;
       try {
         const st = await api(`/api/calls/${brief.id}/status`);
-        if (st.state === "approved" || st.state === "owner" || st.state === "member") { clearInterval(poll); poll = 0; brief.state = st.state; toast("Aprobat! Intri în apel…"); await doJoin(); }
-        else if (st.state === "denied") { clearInterval(poll); poll = 0; brief.state = "denied"; labelState(); drawCta(); toast("Inițiatorul nu a aprobat cererea.", "err"); }
-      } catch (e) { clearInterval(poll); poll = 0; brief.state = "ended"; waitBox.hidden = true; cta.disabled = true; cta.textContent = "Apelul s-a încheiat"; stateTag.textContent = "Apelul s-a încheiat."; }
-    }, 2000);
+        if (closed) return;
+        brief.count = st.count;
+        if (["approved", "owner", "member"].includes(st.state)) { brief.state = st.state; toast("Aprobat! Intri în apel…"); return doJoin(); }
+        if (st.state === "denied") { brief.state = "denied"; labelState(); drawCta(); toast("Inițiatorul nu a aprobat cererea.", "err"); return; }
+        stateTag.textContent = "Cererea este în așteptare. Verificăm aprobarea…";
+      } catch (e) {
+        if (closed) return;
+        if ([404, 410].includes(e.status)) {
+          waitBox.hidden = true; cta.disabled = true; cta.textContent = "Apelul s-a încheiat"; stateTag.textContent = e.message; return;
+        }
+        stateTag.textContent = e.status === 401 ? "Sesiunea a expirat. Autentifică-te din nou." : "Conexiunea este întreruptă. Reîncercăm verificarea aprobării…";
+        if (e.status === 401) { cta.disabled = false; cta.textContent = "Autentificare"; cta.onclick = () => location.assign(loginLink()); return; }
+      }
+      startPoll();
+    }, 1500);
   };
   if (brief.state === "requested") { cta.disabled = true; startPoll(); }
-  // curățenie la părăsirea paginii
-  const cleanup = () => { clearInterval(poll); stopPreview(); };
-  addEventListener("pagehide", cleanup, { once: true });
 }
 
 async function openByCode(rawCode) {
-  const code = formatCodeInput(rawCode);
-  if (code.replace(/-/g, "").length !== 9) throw new Error("Codul trebuie să aibă formatul XXX-XXX-XXX.");
+  const code = inviteCode(rawCode);
   loading(true, "Se localizează apelul…");
   try { const brief = await api("/api/calls/lookup", { code }); loading(false); await renderJoin(brief); }
   catch (e) { loading(false); throw e; }
@@ -614,12 +695,13 @@ async function openByCode(rawCode) {
 
 function lobby() {
   if (call) return;
+  leavePreview(); loading(false);
   root.textContent = ""; document.documentElement.classList.remove("cl-active");
   const box = el("section", "cl-lobby", root);
   const head = el("header", "cl-lobby-head", box);
   el("h1", "", head, "Apeluri VicPort");
   el("p", "", head, "Creează un apel cu cod, trimite linkul și așteaptă aprobarea. Totul din browser, fără instalare.");
-  if (!user) { const p = el("p", "cl-note", box, "Autentifică-te ca să poți crea sau primi apeluri."); const a = el("a", "btn btn-dark", box, "Autentificare"); a.href = "index.html?login=1"; return; }
+  if (!user) { const p = el("p", "cl-note", box, "Autentifică-te ca să poți crea sau primi apeluri."); const a = el("a", "btn btn-dark", box, "Autentificare"); a.href = loginLink(); return; }
   const grid = el("div", "cl-lobby-grid", box);
 
   // 1) Creează un apel nou
@@ -648,7 +730,14 @@ function lobby() {
   el("small", "cl-hint", join, "Ai primit un cod sau un link? Scrie codul aici sau deschide direct linkul primit.");
   const codeRow = el("div", "cl-coderow", join);
   const codeIn = el("input", "cl-codein", codeRow); codeIn.placeholder = "XXX-XXX-XXX"; codeIn.maxLength = 11; codeIn.autocomplete = "off"; codeIn.spellcheck = false; codeIn.style.textTransform = "uppercase";
-  codeIn.addEventListener("input", () => { const pos = codeIn.selectionStart; codeIn.value = formatCodeInput(codeIn.value); });
+  codeIn.setAttribute("aria-label", "Codul sau linkul apelului");
+  codeIn.addEventListener("input", () => { codeIn.value = formatCodeInput(codeIn.value); });
+  codeIn.addEventListener("paste", (e) => {
+    const value = e.clipboardData?.getData("text") || "";
+    if (!/^https?:\/\//i.test(value.trim())) return;
+    e.preventDefault();
+    try { codeIn.value = inviteCode(value); } catch (err) { toast(err.message, "err"); }
+  });
   codeIn.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); joinBtn.click(); } });
   const joinBtn = btn(codeRow, "Continuă", () => openByCode(codeIn.value), "btn btn-dark");
   const codeState = el("small", "cl-hint", join);
@@ -784,7 +873,7 @@ async function route() {
   if (rev) return renderReview(rev);
   const code = q.get("code") || q.get("c");
   if (code) {
-    if (!user) { lobby(); const p = el("p", "cl-note", root, "Autentifică-te ca să intri în apelul primit prin link."); const a = el("a", "btn btn-dark", root, "Autentificare"); a.href = "index.html?login=1"; a.addEventListener("click", () => sessionStorage.setItem("vp-return", location.href)); return; }
+    if (!user) { lobby(); const p = el("p", "cl-note", root, "Autentifică-te ca să intri în apelul primit prin link."); const a = el("a", "btn btn-dark", root, "Autentificare"); a.href = loginLink(); a.addEventListener("click", () => sessionStorage.setItem("vp-return", location.href)); return; }
     try { return await openByCode(code); } catch (e) { lobby(); toast(e.message, "err"); }
   }
   const want = q.get("join");
@@ -810,7 +899,12 @@ window.vpJoin = async (id) => {
   } catch (e) { toast(e.message, "err"); } finally { joining = false; }
 };
 if (/[?&](code|c|join|review)=/.test(location.search)) loading(true, "Se localizează apelul…");
-(async () => {
-  const auth = await initFirebase(); await auth?.authStateReady(); user = auth?.currentUser;
-  await route();
-})().catch((e) => { loading(false); root.textContent = ""; el("p", "", root, e.message); });
+let authUid;
+onAuthChange(async (next) => {
+  if (authUid === (next?.uid || null)) return;
+  authUid = next?.uid || null; user = next;
+  if (call) await teardown();
+  leavePreview();
+  try { await route(); }
+  catch (e) { loading(false); root.textContent = ""; el("p", "", root, e.message); }
+});

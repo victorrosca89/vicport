@@ -1,4 +1,4 @@
-import "./notify.js?v=102";
+import "./notify.js?v=103";
 import { openImageEditor } from "./app-common.js?v=102";
 // Coperta postării trece prin același editor ca la profil.
 document.addEventListener("change", (e) => {

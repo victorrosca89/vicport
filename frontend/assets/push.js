@@ -14,7 +14,7 @@ export function isSubscribed() {
 }
 
 async function worker() {
-  const reg = await navigator.serviceWorker.register("sw.js?v=102");
+  const reg = await navigator.serviceWorker.register("sw.js?v=103");
   try { await reg.update(); } catch {}
   await navigator.serviceWorker.ready;
   return reg;

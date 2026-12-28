@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ro"><head>
+<base href="../"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=103"></head>
+<body><main class="vp-down">
+<div class="vp-3d" aria-hidden="true"><i></i><i></i><i></i></div>
+<p class="meta">[.VICPORT / <span id="code">VP-500</span>]</p>
+<h1 id="title">Platforma nu este disponibilă momentan</h1>
+<p id="why"></p>
+<p id="until" class="until"></p>
+<div id="clock" class="clock" role="timer"></div>
+<button id="retry" class="btn btn-dark" type="button" disabled>Reîncearcă</button>
+<p class="safe">Datele salvate anterior rămân în siguranță. <span id="incident"></span></p>
+</main>
+<script src="assets/config.js?v=20261223d"></script>
+<script src="assets/roll.js?v=93"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+let d = null; try { d = JSON.parse(localStorage.getItem("vp-down")); } catch {}
+d = d || { until: 0, code: "VP-500", id: "" };
+$("code").textContent = d.code; if (d.id) $("incident").textContent = "ID incident: " + d.id;
+$("until").textContent = d.until ? "Până pe " + new Date(d.until).toLocaleString("ro-RO", { dateStyle: "long", timeStyle: "short" }) : "";
+if (d.until) { d.until = Math.min(d.until, Date.now() + 172800000); localStorage.setItem("vp-down", JSON.stringify(d)); }
+const KINDS = { COTA: ["Limita zilnică a fost atinsă", "Serviciul a consumat resursele disponibile pentru astăzi."], NET: ["Serverul nu poate fi contactat", "Conexiunea cu serverul VicPort nu reușește."], 429: ["Prea multe cereri", "Serverul limitează temporar accesul."], 408: ["Răspunsul întârzie", "Serverul nu a răspuns la timp."], 502: ["Server inaccesibil", "Legătura dintre servicii este întreruptă."], 503: ["Serviciu în pauză", "Serverul este în mentenanță sau suprasolicitat."], 504: ["Răspunsul întârzie", "Serverul nu a răspuns la timp."], 500: ["Eroare de server", "Serverul a întâmpinat o problemă internă."] };
+const off = () => !navigator.onLine;
+function describe() {
+  const key = Object.keys(KINDS).find((k) => d.code.includes(k));
+  const [t, w] = off() ? ["Nu există internet", "Verifică Wi-Fi sau datele mobile."] : KINDS[key] || ["Platforma nu este disponibilă momentan", "O eroare împiedică accesul la platformă."];
+  $("title").textContent = t; $("why").textContent = w; $("code").textContent = off() ? "OFFLINE" : d.code;
+}
+addEventListener("online", describe); addEventListener("offline", describe); describe();
+let wait = Date.now() + 30000;
+const open = () => { localStorage.removeItem("vp-down"); location.href = "feed/"; };
+function tick() {
+  const left = Math.max(0, d.until - Date.now()) / 1000 | 0, cool = Math.ceil((wait - Date.now()) / 1000);
+  const c = $("clock");
+  if (!c.children.length) c.innerHTML = ["ore", "minute", "secunde"].map((x) => `<b><span></span><small>${x}</small></b>`).join("");
+  [left / 3600 | 0, (left / 60 | 0) % 60, left % 60].forEach((n, k) => vpRoll(c.children[k].firstChild, String(n).padStart(2, "0")));
+  const r = $("retry"), mode = cool > 0 ? "wait" : left ? "retry" : "open";
+  if (r.dataset.mode !== mode) { r.dataset.mode = mode;
+    r.innerHTML = mode === "wait" ? '<span>Reîncearcă în <b class="cd"></b> s</span>' : mode === "retry" ? "Reîncearcă" : "Deschide VicPort"; }
+  if (mode === "wait") vpRoll(r.querySelector(".cd"), String(cool).padStart(2, "0"));
+  $("retry").disabled = cool > 0;
+  $("until").textContent = left ? `Platforma poate redeveni disponibilă oricând în acest interval, de cel mult 2 zile (până pe ${new Date(d.until).toLocaleString("ro-RO", { dateStyle: "long", timeStyle: "short" })}).` : "Timpul de așteptare s-a încheiat. Poți încerca din nou.";
+}
+$("retry").onclick = async () => {
+  if (d.until <= Date.now()) return open();
+  wait = Date.now() + 30000; tick();
+  try { const api = window.VICPORT_API_BASE; if ((await fetch(api + "/api/posts?limit=1", { cache: "no-store" })).ok) open(); } catch {}
+};
+tick(); setInterval(tick, 1000);
+</script><script src="assets/shell.js?v=102"></script>
+</body></html>
