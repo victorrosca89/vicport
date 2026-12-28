@@ -40,7 +40,7 @@
   head.addEventListener("pointerup", () => (drag = null));
   document.addEventListener("focusin", (e) => { const t = e.target;
     if (t.matches("textarea, input[type=text], input:not([type]), [contenteditable=true]")) field = isTitle(t) ? null : t;
-    btn.hidden = !field || t.isContentEditable || !!t.closest(".chat-form"); // chatul și editorul au butonul lor
+    btn.hidden = !field || t.isContentEditable || !!t.closest(".chat-form, .cl-compose"); // chatul și editorul au butonul lor
     requestAnimationFrame(place); });
   document.addEventListener("focusout", () => setTimeout(() => { if (document.activeElement !== field) btn.hidden = true; }, 150));
   let editing = false; // după trimiterea postării, fereastra dispare odată cu editorul

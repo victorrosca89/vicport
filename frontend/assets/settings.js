@@ -1,4 +1,4 @@
-import { initFirebase, logout } from "./firebase.js?v=v67";
+import { initFirebase, logout } from "./firebase.js?v=101";
 const root = document.getElementById("settingsPage"), P = window.vpPrefs, FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 const api = async () => (await import("./api.js?v=85")).Api;
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
@@ -9,15 +9,36 @@ const button = (c, text, fn) => { const b = el("button", "btn btn-ghost", text, 
 const toast = el("div", "set-toast", "", document.body); toast.setAttribute("role", "status"); let timer;
 const say = (t) => { toast.textContent = t; toast.classList.add("on"); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove("on"), 4000); };
 const save = (k, v) => { P[k] = v; localStorage.setItem("vp-prefs", JSON.stringify(P)); sessionStorage.setItem("vp-saved", "1"); location.reload(); };
-const top = el("header", "st-head", "", root); el("h1", "", "Setări", top); el("p", "", "Preferințele de aspect se păstrează în acest browser. Contul și documentele sunt în cloud.", top);
+const top = el("header", "st-head", "", root); const ht = el("div", "st-head-txt", "", top); el("small", "", "VicPort · preferințele tale", ht); el("h1", "", "Setări", ht); el("p", "", "Preferințele de aspect se păstrează în acest browser. Contul și documentele sunt în cloud.", ht); el("span", "st-ver", "v101", top);
 if (sessionStorage.getItem("vp-saved")) { sessionStorage.removeItem("vp-saved"); setTimeout(() => say("Salvat automat"), 100); }
 
 const snd = card("Sunet de apel"), ring = field(snd, "Ton", el("select")), test = new Audio();
 [1, 2, 3, 4].forEach((i) => ring.add(new Option("Ton " + i, i))); ring.value = localStorage.getItem("vp-ring") || "1";
 ring.onchange = () => { localStorage.setItem("vp-ring", ring.value); test.pause(); say("Salvat"); };
 const vol = input(snd, "Volum", "range"); vol.min = 0; vol.max = 100; vol.value = localStorage.getItem("vp-vol") ?? 80; vol.onchange = () => { localStorage.setItem("vp-vol", vol.value); say("Salvat"); };
-const listen = (text, file) => button(snd, text, async () => { test.pause(); test.src = `assets/sounds/${file()}.mp3`; test.volume = vol.value / 100; await test.play(); });
-listen("Redă tonul de apel", () => "ring" + ring.value); listen("Redă sunetul de notificare", () => "notify"); button(snd, "Oprește", async () => test.pause());
+const notifSel = field(snd, "Sunet de notificare", el("select"));
+notifSel.add(new Option("Clopoțel cristalin (recomandat)", "bell")); notifSel.add(new Option("Clasic", "classic"));
+notifSel.value = localStorage.getItem("vp-notify-sound") || "bell";
+notifSel.onchange = () => { localStorage.setItem("vp-notify-sound", notifSel.value); say("Salvat"); };
+const listen = (text, file) => button(snd, text, async () => { test.pause(); test.src = `assets/sounds/${file()}`; test.volume = vol.value / 100; await test.play(); });
+listen("Redă tonul de apel", () => "ring" + ring.value + ".mp3");
+listen("Redă sunetul de notificare", () => (localStorage.getItem("vp-notify-sound") === "classic" ? "notify.mp3" : "bell.wav"));
+button(snd, "Oprește", async () => test.pause());
+el("p", "set-hint", "Clopoțelul cristalin se aude la mesaje noi, cereri de intrare în apel și notificări. Tonul de apel rămâne separat, pentru când te sună cineva.", snd);
+// Notificări push: ajung și cu site-ul închis (mesaje, cereri și apeluri).
+const pushCard = card("Notificări și push"); el("p", "set-hint", "", pushCard);
+const pushRow = el("div", "set-actions", "", pushCard);
+const pushState = el("p", "set-hint", "Se verifică…", pushCard);
+(async () => {
+  try {
+    const P = await import("./push.js?v=101");
+    if (!P.pushSupported()) { pushState.textContent = "Browserul nu suportă notificări push. Notificările din site și clopoțelul funcționează în continuare."; return; }
+    const draw = () => { const on = P.isSubscribed(); pushState.textContent = on ? "Notificările push sunt active pe acest dispozitiv — primești mesaje și apeluri și când site-ul este închis." : "Notificările push sunt oprite. Activează-le ca să primești mesaje și apeluri și cu site-ul închis."; };
+    button(pushRow, "Activează notificările", async () => { const ok = await P.enablePush(); say(ok ? "Notificările push au fost activate." : "Permisiunea nu a fost acordată."); draw(); });
+    button(pushRow, "Oprește notificările", async () => { await P.disablePush(); say("Notificările push au fost oprite."); draw(); });
+    draw();
+  } catch (e) { pushState.textContent = "Notificările push nu sunt disponibile: " + e.message; }
+})();
 const themeCard = card("Mod întunecat"), theme = field(themeCard, "Temă", el("select")); theme.add(new Option("Luminoasă", "")); theme.add(new Option("Întunecată", "dark")); theme.value = localStorage.getItem("vp-theme") || "";
 theme.onchange = () => { localStorage.setItem("vp-theme", theme.value); document.documentElement.dataset.theme = theme.value; };
 const rep = card("Raportează o problemă"), where = field(rep, "Pagina", el("select")); ["Feed", "Apel", "Chat", "Grupuri", "Calendar", "Studio", "Setări", "Alta"].forEach((v) => where.add(new Option(v)));
@@ -78,8 +99,8 @@ const keys = card("Scurtături", "scurtaturi");
 [["G apoi F", "Feed"], ["G apoi C", "Chat"], ["G apoi S", "Setări"], ["G apoi D", "Despre"], ["G apoi V", "Salvate"], ["G apoi I", "Inbox"], ["/", "Căutare"], ["?", "Lista scurtăturilor"]].forEach(([k, t]) => { const r = el("div", "set-row", "", keys); el("span", "", t, r); const keysBox = el("span", "set-keys", "", r); k.split(" apoi ").forEach((x) => el("kbd", "", x, keysBox)); });
 
 const about = card("Despre VicPort");
-el("p", "", "Versiunea web v78 · aplicația 3.2.0 · ultima actualizare: 26 decembrie 2026.", about);
-[["Jurnalul modificărilor", "28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
+el("p", "", "Versiunea web v101 · aplicația 3.2.0 · ultima actualizare: 28 decembrie 2026.", about);
+[["Jurnalul modificărilor", "v101: apeluri cu cod și link, aprobare și programare în calendar, raport după apel, „Ridică mâna”, 123P reparat, zoom în fullscreen, Picture-in-Picture, sunet nou de clopoțel cristalin, notificări push, chat și setări redesenate, tranziții de pagină. 28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
  ["Termeni și condiții", "Folosește platforma legal și respectuos. Nu publica și nu trimite conținut care nu îți aparține sau care dăunează altora. Administratorul poate modera conținutul."],
  ["Politica de confidențialitate", "Păstrăm datele contului, postările, mesajele și fișierele (Firebase și Backblaze). Mesajele de chat sunt criptate în baza de date, dar administratorul le poate citi. Poți exporta datele de aici și poți cere ștergerea lor prin chat."],
  ["Contact și suport", "victorrosca89@gmail.com · +373 (69) 048176 · sau prin chat."],
@@ -99,7 +120,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const edit = button(d, "Editează termenii", async () => { area.value = text; mode(true); });
   const ok = button(d, "Salvează termenii", async () => {
     if (!area.value.trim()) throw new Error("Textul nu poate fi gol.");
-    const { getIdToken } = await import("./firebase.js?v=v67");
+    const { getIdToken } = await import("./firebase.js?v=101");
     const fd = new FormData(); fd.append("text", area.value.trim());
     const r = await fetch(window.VICPORT_API_BASE + "/api/terms", { method: "POST", headers: { Authorization: "Bearer " + (await getIdToken()) }, body: fd });
     if (!r.ok) throw new Error(r.status === 404 ? "Serverul nu are încă editorul. Urcă backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ").");
@@ -113,7 +134,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
 // Moderare (doar admin): blocare după e-mail și raportări
 (() => {
   const c = card("Moderare"); c.remove(); // mutat doar în Studio Admin
-  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=v67"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
+  const call = async (path, data) => { const { getIdToken } = await import("./firebase.js?v=101"); let body; if (data) { body = new FormData(); Object.entries(data).forEach(([k, v]) => body.append(k, v)); }
     const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.detail || "Eroare " + r.status); return j; };
   const mail = input(c, "E-mailul utilizatorului", "email");
@@ -133,7 +154,7 @@ if (location.hash === "#scurtaturi") keys.scrollIntoView();
   const onRow = el("label", "set-row", "", c); el("span", "", "Ascunde platforma", onRow); const on = el("input", "", "", onRow); on.type = "checkbox";
   const msg = input(c, "Mesajul afișat");
   let state = null;
-  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=v67");
+  const call = async (path, options = {}) => { const { getIdToken } = await import("./firebase.js?v=101");
     const r = await fetch(window.VICPORT_API_BASE + path, { ...options, headers: { Authorization: "Bearer " + (await getIdToken()) } });
     if (!r.ok) throw new Error(r.status === 404 ? "Urcă întâi noul backend/app.py pe Hugging Face." : "Nu s-a salvat (eroare " + r.status + ")."); return r.json(); };
   const push = async (next) => { if (!state) throw new Error("Setările nu s-au încărcat. Reîncarcă pagina.");

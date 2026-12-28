@@ -85,8 +85,11 @@ export async function getIdToken() {
 }
 
 export function onAuthChange(callback) {
-  initFirebase().then(() => {
+  initFirebase().then(async () => {
     if (!auth) return callback(null);
+    // Așteptăm restaurarea sesiunii din browser ÎNAINTE de primul apel, ca paginile
+    // să nu creadă că utilizatorul e deconectat în timp ce Firebase încă se încarcă.
+    try { await auth.authStateReady(); } catch {}
     onAuthStateChanged(auth, callback);
   }).catch(() => callback(null));
 }

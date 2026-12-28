@@ -33,7 +33,7 @@ file.onchange = async () => { const f = file.files[0], to = uid; if (!f || !data
   pending = pending.filter((m) => m !== msg); clip.disabled = false; file.value = ""; if (data) draw(); load(); };
 let uid = null, timer = 0, data = null, pending = [], seen = null, audio = null;
 const note = (t) => { list.textContent = ""; data = null; make("p", "", t, list); };
-const pop = () => { new Audio("assets/sounds/notify.mp3").play().catch(() => {}); };
+const pop = () => { try { const a = new Audio("assets/sounds/" + (localStorage.getItem("vp-notify-sound") === "classic" ? "notify.mp3" : "bell.wav")); a.volume = Number(localStorage.getItem("vp-vol") ?? 80) / 100; a.play().catch(() => {}); } catch {} };
 const profile = async () => { try { const id = data?.admin ? uid : await (await import("./app-common.js" + V)).getOwnerUid(); if (id) location.href = "profile.html?uid=" + encodeURIComponent(id); } catch {} };
 const groupsLink = Object.assign(document.createElement("a"), { className: "btn btn-ghost chat-groups", textContent: "Grupuri", href: new URL("../grupuri.html", import.meta.url).href }); queueMicrotask(() => title.after(groupsLink));
 title.className = "chat-name"; title.tabIndex = 0; title.onclick = profile; title.onkeydown = (e) => e.key === "Enter" && profile();
@@ -76,6 +76,7 @@ async function change(m, text) {
 }
 function draw() {
   list.querySelectorAll(":scope > :not(.chat-msg)").forEach((e) => e.remove());
+  box.classList.toggle("admin", !!data.admin); box.classList.toggle("thread", !!(data.admin && uid)); box.classList.toggle("threads", !!data.threads);
   back.hidden = !(data.admin && uid); form.hidden = Boolean(data.threads);
   if (data.threads) { title.textContent = "Mesaje primite"; list.textContent = "";
     data.threads.forEach((t) => { const b = make("button", "chat-thread", "", list); make("b", "", t.name, b); make("span", "", t.last, b);
@@ -105,7 +106,7 @@ function draw() {
 async function load() {
   if (box.hidden || list.querySelector(".chat-act")) return;
   try {
-    const fb = await import("./firebase.js?v=v67"), auth = await fb.initFirebase(); await auth?.authStateReady();
+    const fb = await import("./firebase.js?v=101"), auth = await fb.initFirebase(); await auth?.authStateReady();
     if (!auth?.currentUser) { form.hidden = back.hidden = true; data = null; note("Chatul devine disponibil după autentificare, din butonul de sus."); return; }
     const asked = uid, next = await (await api()).chat(asked);
     if (asked !== uid || JSON.stringify(next) === JSON.stringify(data)) return;
@@ -152,8 +153,8 @@ async function unread() {
 open.addEventListener("click", () => { open.classList.remove("has-new"); if (latest) try { localStorage.setItem(seenKey, latest); } catch {} });
 setTimeout(unread, 3000); setInterval(() => !document.hidden && unread(), 60000);
 
-import("./firebase.js?v=v67").then((f) => f.onAuthChange(() => { data = null; load(); }));
+import("./firebase.js?v=101").then((f) => f.onAuthChange(() => { data = null; load(); }));
 const page = document.getElementById("chatPage");
-if (page) { page.appendChild(box); open.hidden = true; close.hidden = true; show(true); }
+if (page) { page.appendChild(box); box.hidden = false; box.classList.add("in-page"); open.hidden = true; close.hidden = true; seen = null; note("Se încarcă…"); load(); }
 const ask = new URLSearchParams(location.search).get("ask");
 if (page && ask) input.value = ask.slice(0, 500);

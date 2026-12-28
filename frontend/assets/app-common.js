@@ -4,7 +4,7 @@
 //  viewer pentru TOATE tipurile de fișiere, miniaturi (imagine/GIF/video/PDF/audio),
 //  editor de poză de profil și copertă, player video/audio, distribuire cu QR)
 // ======================================================================
-import { onAuthChange, logout } from "./firebase.js?v=v67";
+import { onAuthChange, logout } from "./firebase.js?v=101";
 import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=85";
 import "./navsearch.js?v=v32";
 import { icon } from "./icons.js?v=20261223d";
@@ -89,16 +89,34 @@ export async function avatarFor(name, avatarKey) {
 // Elementele cu clasa .admin-only sunt vizibile doar când <body> are clasa .is-admin
 // (vezi style.css). Clasa se pune și se scoate la fiecare schimbare de autentificare,
 // deci după logout butoanele de admin dispar din nou.
+// Indicatoarele „se trimite cererea / se așteaptă răspunsul serverului”, afișate cât se verifică sesiunea.
+export function serverWait(text = "Se trimite cererea către server…") {
+  let box = document.getElementById("vp-server-wait");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "vp-server-wait"; box.className = "vp-wait"; box.setAttribute("role", "status"); box.setAttribute("aria-live", "polite");
+    box.innerHTML = '<span class="vp-wait-ring" aria-hidden="true"></span><span class="vp-wait-txt"></span><span class="vp-wait-dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+    const host = document.body || document.documentElement; host.appendChild(box);
+  }
+  const txt = box.querySelector(".vp-wait-txt");
+  if (text === false) { box.classList.add("done"); setTimeout(() => box.remove(), 320); return box; }
+  txt.textContent = text; requestAnimationFrame(() => box.classList.add("on"));
+  return box;
+}
 export function watchAuth(callback) {
+  const wait = serverWait("Se trimite cererea către server…");
+  const slow = setTimeout(() => { if (wait.isConnected) wait.querySelector(".vp-wait-txt").textContent = "Se așteaptă răspunsul serverului…"; }, 900);
   onAuthChange(async (user) => {
     let profile = null;
     if (user) {
+      if (wait.isConnected) wait.querySelector(".vp-wait-txt").textContent = "Se așteaptă răspunsul serverului…";
       try { profile = await Api.authSync(); }
       catch { try { profile = await Api.getUser(user.uid); } catch {} }
     }
     const isAdmin = !!(user && profile && (profile.role === "admin" || profile.role === "owner"));
     document.body.classList.toggle("is-admin", isAdmin);
-    callback(user, profile, isAdmin);
+    try { await callback(user, profile, isAdmin); }
+    finally { clearTimeout(slow); serverWait(false); }
   });
 }
 

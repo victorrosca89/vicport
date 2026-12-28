@@ -1,5 +1,5 @@
 // Calendarul mic de pe pagina principală: evenimentele reale ale contului.
-import { onAuthChange, getIdToken } from "./firebase.js?v=v67";
+import { onAuthChange, getIdToken } from "./firebase.js?v=101";
 const root = document.getElementById("minical"), today = new Date();
 let month = new Date(today.getFullYear(), today.getMonth(), 1), items = [], note = "Se încarcă…";
 const add = (parent, tag, text = "", cls = "") => { const e = parent.appendChild(document.createElement(tag)); e.textContent = text; e.className = cls; return e; };

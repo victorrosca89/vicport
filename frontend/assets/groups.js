@@ -1,4 +1,4 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=v67";
+import { initFirebase, getIdToken } from "./firebase.js?v=101";
 import { unlock, encrypt, decrypt } from "./e2e.js?v=v67";
 let user, me;
 const call = async (path, data) => { const body = data && new FormData(); for (const k in data) body.append(k, data[k]); const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } }); const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Eroare"); return j; };
@@ -19,13 +19,16 @@ async function list() {
   const side = el("aside", root, "", "mc-side"), main = el("section", root, "", "mc-main");
   el("h2", side, "Chat");
   const support = el("button", side, "", "mc-item"); support.type = "button"; el("i", support, "A"); el("span", support, admin ? "Mesaje private" : "Administrator");
-  support.onclick = () => { clearTimeout(timer); current = null; side.querySelectorAll(".mc-item").forEach((x) => x.removeAttribute("aria-current")); support.setAttribute("aria-current", "true"); root.classList.add("opened"); main.textContent = "";
-    const back = el("button", main, "‹ Conversații", "mc-back"); back.type = "button"; back.onclick = () => root.classList.remove("opened");
-    const frame = el("iframe", main, "", "mc-frame"); frame.title = "Conversație privată"; frame.src = "chat.html"; };
+  support.onclick = () => { clearTimeout(timer); current = null; side.querySelectorAll(".mc-item").forEach((x) => x.removeAttribute("aria-current")); support.setAttribute("aria-current", "true"); root.classList.add("opened", "private"); main.textContent = "";
+    const wrap = el("div", main, "", "mc-private");
+    const top = el("header", wrap, "", "mc-private-head");
+    const back = el("button", top, "‹ Conversații", "mc-back"); back.type = "button"; back.onclick = () => { root.classList.remove("opened", "private"); main.textContent = ""; el("p", main, "Alege o conversație din stânga.", "mc-empty"); };
+    el("h3", top, admin ? "Mesaje private" : "Administrator");
+    const frame = el("iframe", wrap, "", "mc-frame"); frame.title = "Conversație privată"; frame.src = "chat.html"; };
   el("small", side, "Grupuri");
   if (!d.items.length) el("p", side, "Nu faci parte încă din niciun grup.");
   for (const g of d.items) { const b = el("button", side, "", "mc-item"); b.type = "button"; el("i", b, g.name.slice(0, 1).toUpperCase()); el("span", b, g.name);
-    b.onclick = () => { side.querySelectorAll(".mc-item").forEach((x) => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); root.classList.add("opened"); open(g, main); }; }
+    b.onclick = () => { side.querySelectorAll(".mc-item").forEach((x) => x.removeAttribute("aria-current")); b.setAttribute("aria-current", "true"); root.classList.remove("private"); root.classList.add("opened"); open(g, main); }; }
   if (admin) { const more = el("details", side); el("summary", more, "+ Grup nou", "btn btn-dark"); form(more, [["text", "Numele grupului nou"]], "Creează grupul", async (name) => { await api("", { name }); await list(); }); }
   el("p", main, "Alege o conversație din stânga.", "mc-empty");
 }
@@ -35,7 +38,7 @@ function open(g, view) {
   clearTimeout(timer); current = g.id; view.textContent = "";
   const top = el("header", view), back = el("button", top, "‹", "mc-back"); back.type = "button"; back.setAttribute("aria-label", "Înapoi la conversații"); back.onclick = () => root.classList.remove("opened");
   el("h3", top, g.name);
-  const callBtn = el("button", top, "Apelează", "btn btn-ghost"); callBtn.onclick = () => { sessionStorage.setItem("vp-call", JSON.stringify({ title: g.name, emails: g.members.join("\n") })); location.href = "apel.html"; };
+  const callBtn = el("button", top, "Apelează", "btn btn-ghost"); callBtn.title = "Creează un apel cu cod și trimite linkul grupului"; callBtn.onclick = () => { sessionStorage.setItem("vp-call", JSON.stringify({ title: g.name })); location.href = "apel.html"; };
   const info = el("button", top, "Detalii", "btn btn-ghost"), details = el("div", view, "", "mc-details"); details.hidden = true; info.onclick = () => (details.hidden = !details.hidden);
   el("h4", details, `Membri (${g.members.length})`);
   for (const email of g.members) { const row = el("div", details, "", "gr-member"); el("i", row, email.slice(0, 1).toUpperCase()); el("span", row, email);

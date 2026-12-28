@@ -1,11 +1,12 @@
-// Sonerie de apel, anunț, cookie-uri și permisiunea pentru notificări.
-import { initFirebase, getIdToken } from "./firebase.js?v=v67";
+// Sonerie de apel, cereri de aprobare, anunț, cookie-uri și permisiunea pentru notificări.
+import { initFirebase, getIdToken, onAuthChange } from "./firebase.js?v=101";
+import { syncPush, enablePush, pushSupported } from "./push.js?v=101";
 const API = window.VICPORT_API_BASE, page = new URL("../apel.html", import.meta.url).href;
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const card = (cls, text, ...actions) => { const d = document.body.appendChild(document.createElement("div")); d.className = "vp-pop " + cls; d.appendChild(document.createElement("p")).textContent = text;
   for (const [name, fn] of actions) { const b = d.appendChild(document.createElement("button")); b.type = "button"; b.textContent = name; b.onclick = () => { d.remove(); fn?.(); }; } return d; };
-const ask = () => !get("vp-ask-call") && "Notification" in window && Notification.permission === "default" && (set("vp-ask-call", "1"), 1) && card("ask", "Vrei notificări când te sună cineva?", ["Permite", () => Notification.requestPermission()], ["Mai târziu"]);
+const ask = () => !get("vp-ask-call") && "Notification" in window && Notification.permission === "default" && (set("vp-ask-call", "1"), 1) && card("ask", "Vrei notificări când te sună cineva sau primești un mesaj (și cu site-ul închis)?", ["Permite", () => Notification.requestPermission().then(() => enablePush().catch(() => {}))], ["Mai târziu"]);
 if (!get("vp-cookies")) card("cookie", "🍪 VicPort păstrează în browser doar ce e necesar: autentificarea și preferințele tale. Fără reclame.", ["Am înțeles", () => { set("vp-cookies", "ok"); ask(); }]);
 else ask();
 fetch(API + "/api/announce").then((r) => r.json()).then((a) => {
@@ -34,23 +35,42 @@ let ringing = null, tone;
 const stop = () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; ringing?.el.remove(); ringing = null; };
 const ringA = new Audio();
 const beep = () => { if (!ringA.paused) return; ringA.src = new URL(`sounds/ring${+localStorage.getItem("vp-ring") || 1}.mp3`, import.meta.url).href; ringA.volume = (localStorage.getItem("vp-vol") ?? 80) / 100; ringA.play().catch(() => {}); };
+const notifyAudio = () => { const a = new Audio(new URL("sounds/" + (get("vp-notify-sound") === "classic" ? "notify.mp3" : "bell.wav"), import.meta.url).href); a.volume = Number(get("vp-vol") ?? 80) / 100; return a; };
+const said = new Set();
 async function poll(auth) {
   try {
     if (auth.currentUser && !document.querySelector(".cl")) {
       const headers = { Authorization: "Bearer " + (await getIdToken()) };
-      const c = (await (await fetch(API + "/api/calls", { headers })).json()).items?.find((x) => x.ring);
+      const items = (await (await fetch(API + "/api/calls", { headers })).json()).items || [];
+      const c = items.find((x) => x.ring);
       if (ringing && ringing.id !== c?.id) stop();
       if (c && !ringing) {
         ringing = { id: c.id, el: card("ring", `${c.caller} te sună · ${c.name}`, ["Acceptă", () => { stop(); if (window.vpJoin) window.vpJoin(c.id); else location.href = page + "?join=" + c.id; }],
-          ["Refuză", () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; fetch(`${API}/api/calls/${c.id}/decline`, { method: "POST", headers }); }]) };
+          ["Refuză", () => { clearInterval(tone); ringA.pause(); ringA.currentTime = 0; stop(); fetch(`${API}/api/calls/${c.id}/decline`, { method: "POST", headers }); }]) };
         beep(); tone = setInterval(beep, 1500);
-        if (document.hidden && window.Notification?.permission === "granted") { const n = new Notification("Apel VicPort", { body: `${c.caller} · ${c.name}`, tag: c.id }); n.onclick = () => { window.focus(); location.href = page + "?join=" + c.id; }; }
+        if (document.hidden && window.Notification?.permission === "granted") { const n = new Notification("Apel VicPort", { body: `${c.caller} · ${c.name}`, tag: c.id, icon: new URL("logo-180.png", import.meta.url).href }); n.onclick = () => { window.focus(); location.href = page + "?join=" + c.id; }; }
+      }
+      // Cereri de intrare în apelurile mele: popup cu Aprobă / Respinge + clopoțelul cristalin.
+      for (const x of items) for (const r of x.requests || []) {
+        const k = x.id + ":" + r.uid; if (said.has(k)) continue; said.add(k);
+        notifyAudio().play().catch(() => {});
+        const link = new URL(`../apel.html?code=${encodeURIComponent(x.code || "")}`, import.meta.url).href;
+        const d = document.body.appendChild(document.createElement("div")); d.className = "vp-pop ask cl-req-pop"; d.setAttribute("role", "alert");
+        const p = d.appendChild(document.createElement("p")); p.textContent = `🔔 ${r.name} cere să intre în apelul „${x.name}” (${x.code || ""}).`;
+        const ok = d.appendChild(document.createElement("button")); ok.type = "button"; ok.textContent = "Aprobă";
+        const no = d.appendChild(document.createElement("button")); no.type = "button"; no.textContent = "Respinge";
+        const go = d.appendChild(document.createElement("a")); go.href = link; go.textContent = "Deschide apelul";
+        const decide = async (yes) => { ok.disabled = no.disabled = true; try { await fetch(`${API}/api/calls/${x.id}/approve`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body: JSON.stringify({ uid: r.uid, ok: yes }) }); d.remove(); } catch { ok.disabled = no.disabled = false; } };
+        ok.onclick = () => decide(true); no.onclick = () => decide(false);
+        setTimeout(() => d.remove(), 60000);
+        if (document.hidden && window.Notification?.permission === "granted") new Notification("Cerere de intrare în apel", { body: `${r.name} · ${x.name}`, tag: k });
       }
     }
   } catch {}
-  setTimeout(() => poll(auth), 10000);
+  setTimeout(() => poll(auth), 5000);
 }
 initFirebase().then((auth) => auth && poll(auth));
+onAuthChange((u) => { if (u) setTimeout(() => syncPush(), 1500); });
 
 // Cont restricționat, termeni la primul acces, decor 2027.
 const nav = document.querySelector(".nav-links");
@@ -87,7 +107,7 @@ setInterval(async () => { try {
     if (late < 0 || late > 600000 || get(key)) continue; set(key, 1); card("event", "Acum: " + e.title, ["Închide"]);
     if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: e.title, tag: e.id }); }
 } catch {} }, 60000);
-initFirebase().then((auth) => auth && import("./firebase.js?v=v67").then((f) => f.onAuthChange(async (u) => {
+initFirebase().then((auth) => auth && onAuthChange(async (u) => {
   document.querySelector(".vp-terms")?.remove();
   if (!u) return;
   const headers = { Authorization: "Bearer " + (await getIdToken()) };
@@ -103,7 +123,7 @@ initFirebase().then((auth) => auth && import("./firebase.js?v=v67").then((f) => 
   yes.textContent = "Accept"; yes.className = "btn btn-dark"; no.textContent = "Deconectare"; no.className = "btn btn-ghost";
   yes.onclick = async () => { if ((await fetch(API + "/api/account/accept-terms", { method: "POST", headers })).ok) wrap.remove(); };
   no.onclick = () => auth.signOut().then(() => wrap.remove());
-})));
+}));
 
 window.vpNotify = true;
 
@@ -113,8 +133,8 @@ if (window === top) setInterval(async () => { try {
   const r = await fetch(API + "/api/calendar", { headers: { Authorization: "Bearer " + (await getIdToken()) } }); if (!r.ok) return;
   for (const x of (await r.json()).items) { const late = Date.now() - new Date(x.start), key = "vp-ev-" + x.id;
     if (late < 0 || late > 300000 || localStorage.getItem(key)) continue;
-    localStorage.setItem(key, "1"); Object.assign(new Audio(new URL("sounds/notify.mp3", import.meta.url).href), { volume: (localStorage.getItem("vp-vol") ?? 80) / 100 }).play().catch(() => {});
-    if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: x.title, tag: key });
+    localStorage.setItem(key, "1"); notifyAudio().play().catch(() => {});
+    if (window.Notification?.permission === "granted") new Notification("Calendar VicPort", { body: x.title, tag: key, icon: new URL("logo-180.png", import.meta.url).href });
     const box = document.body.appendChild(document.createElement("div")); box.className = "vp-pop"; box.setAttribute("role", "alert"); box.textContent = "📅 " + x.title; box.onclick = () => box.remove(); setTimeout(() => box.remove(), 30000); }
 } catch {} }, 30000);
 

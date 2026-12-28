@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="assets/vicport.css?v=100" />
+<link rel="stylesheet" href="assets/vicport.css?v=101" />
 <script>
 /* Diagnostic: dacă un fișier din assets/ lipsește sau e vechi, spune clar ce trebuie făcut. */
 window.addEventListener("error", function (e) {
@@ -70,24 +70,40 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { loginWithGoogle } from "./assets/firebase.js?v=v67";
+import { loginWithGoogle } from "./assets/firebase.js?v=101";
 import { Api, toast, escapeHtml, avatarUrl, timeAgo } from "./assets/api.js?v=85";
 import { icon } from "./assets/icons.js?v=20261223d";
-import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=86";
+import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=101";
 
 document.getElementById("year").textContent = new Date().getFullYear();
 let currentUser = null, myProfile = null;
 const authArea = document.getElementById("authArea");
 
-function labelForType(t) {
-  return {
-    comment: { i: "comment", txt: "Cineva a comentat la postarea ta" },
-    share: { i: "share", txt: "Cineva ți-a trimis o postare" },
-    like: { i: "heart", txt: "Un like nou la postarea ta" },
-  }[t] || { i: "bell", txt: "Notificare" };
+function metaFor(n) {
+  const id = encodeURIComponent(n.reviewId || ""), code = encodeURIComponent(n.callCode || "");
+  const appLink = (href) => String(href || "").replace(/^\/+/, "") || "apel.html";
+  switch (n.type) {
+    case "comment": return { i: "comment", txt: "Cineva a comentat la postarea ta", href: n.postId ? `post.html?id=${n.postId}` : "", link: "vezi postarea" };
+    case "share": return { i: "share", txt: "Cineva ți-a trimis o postare", href: n.postId ? `post.html?id=${n.postId}` : "", link: "vezi postarea" };
+    case "like": return { i: "heart", txt: "Un like nou la postarea ta", href: n.postId ? `post.html?id=${n.postId}` : "", link: "vezi postarea" };
+    case "call_review": return { i: "bell", txt: `Raportul apelului „${n.title || "Apel"}”`, body: n.text || `Cod ${n.callCode || ""}`, href: n.reviewId ? `apel.html?review=${id}` : "apel.html", link: "vezi desfășurarea apelului" };
+    case "call_review_admin": return { i: "bell", txt: `Review apel: „${n.title || "Apel"}”`, body: n.text || "", href: n.reviewId ? `apel.html?review=${id}` : "apel.html", link: "deschide raportul" };
+    case "call_review_comment": return { i: "comment", txt: `Comentariu la apelul „${n.title || "Apel"}”`, body: n.text || "", href: n.reviewId ? `apel.html?review=${id}` : "apel.html", link: "vezi comentariul" };
+    case "call_request": return { i: "bell", txt: n.title ? `Cerere de intrare în „${n.title}”` : "Cerere de intrare în apel", body: n.text || "", href: appLink(n.link) || (code ? `apel.html?code=${code}` : "apel.html"), link: "deschide apelul" };
+    case "call_approved": return { i: "bell", txt: `Aprobat în apelul „${n.title || ""}”`, body: n.text || "", href: appLink(n.link) || (code ? `apel.html?code=${code}` : "apel.html"), link: "intră în apel" };
+    case "call_denied": return { i: "bell", txt: `Cerere respinsă: „${n.title || "Apel"}”`, body: n.text || "", href: "apel.html", link: "înapoi la apeluri" };
+    case "chat": return { i: "mail", txt: `Mesaj nou de la ${n.fromName || "Administrator"}`, body: n.text || "", href: appLink(n.link) || "chat.html", link: "deschide chatul" };
+    default: return { i: "bell", txt: n.title || "Notificare", body: n.text || "", href: n.postId ? `post.html?id=${n.postId}` : "", link: n.postId ? "vezi postarea" : "" };
+  }
+}
+// Mesajele de chat se văd în chat, restul rămân în inbox.
+function visibleInbox(n) {
+  if (n.type !== "chat") return true;
+  try { const t = Number(n.createdAt?._seconds || n.createdAt?.seconds || Date.parse(n.createdAt) / 1000 || 0); return Date.now() / 1000 - t < 60 * 60 * 24 * 7; } catch { return true; }
 }
 
-let lastSig = null;
+let lastSig = null, firstLoad = true;
+const ringBell = () => { try { const a = new Audio("assets/sounds/" + (localStorage.getItem("vp-notify-sound") === "classic" ? "notify.mp3" : "bell.wav")); a.volume = Number(localStorage.getItem("vp-vol") ?? 80) / 100; a.play().catch(() => {}); } catch {} };
 
 async function loadInbox(silent = false) {
   if (!currentUser) return;
@@ -99,15 +115,18 @@ async function loadInbox(silent = false) {
     lastSig = sig;
 
     const notifEl = document.getElementById("notifList");
-    notifEl.innerHTML = notifs.items.length ? notifs.items.map((n) => {
-      const L = labelForType(n.type);
+    const list = notifs.items.filter(visibleInbox);
+    notifEl.innerHTML = list.length ? list.map((n) => {
+      const L = metaFor(n);
       return `
-      <div class="card notif-row ${n.read ? "" : "unread"}" data-testid="notification-row">
+      <div class="card notif-row ${n.read ? "" : "unread"} nf-${escapeHtml(n.type || "bell")}" data-testid="notification-row">
         <div class="notif-icon">${icon(L.i, 17)}</div>
-        <div class="n-body"><b>${L.txt}</b> — <a href="post.html?id=${n.postId}" data-testid="notification-post-link">vezi postarea</a><time>${n.createdAt ? timeAgo(n.createdAt) : ""}</time></div>
+        <div class="n-body"><b>${escapeHtml(L.txt)}</b>${L.body ? ` <span class="nf-text">${escapeHtml(L.body)}</span>` : ""}${L.href ? ` — <a href="${L.href}" data-testid="notification-post-link">${escapeHtml(L.link)}</a>` : ""}<time>${n.createdAt ? timeAgo(n.createdAt) : ""}</time></div>
       </div>`;
     }).join("") : `<div class="card empty"><span class="empty-title">Totul e liniștit.</span>Nicio notificare nouă momentan.</div>`;
 
+    if (!firstLoad && list.some((n) => !n.read)) ringBell();
+    firstLoad = false;
     if (notifs.items.some((n) => !n.read)) {
       await Api.markNotificationsRead(notifs.items.filter((n) => !n.read).map((n) => n.id)).catch(() => {});
     }
@@ -138,10 +157,10 @@ watchAuth((user, profile) => {
 startAutoRefresh(() => loadInbox(true));
 </script>
 <script src="assets/winter.js?v=v67" defer></script>
-<script type="module" src="assets/contact.js?v=85"></script>
+<script type="module" src="assets/contact.js?v=101"></script>
 <script src="assets/emoji.js?v=v41" defer></script>
-<script type="module" src="assets/extras.js?v=v67"></script>
-<script src="assets/shell.js?v=97"></script>
-<script src="assets/tilt.js?v=85" defer></script>
+<script type="module" src="assets/extras.js?v=101"></script>
+<script src="assets/shell.js?v=101"></script>
+<script src="assets/tilt.js?v=101" defer></script>
 </body>
 </html>

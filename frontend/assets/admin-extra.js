@@ -1,4 +1,4 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=v67";
+import { initFirebase, getIdToken } from "./firebase.js?v=101";
 const el = (tag, parent, text, cls) => { const e = parent.appendChild(document.createElement(tag)); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const api = async (path, data) => { let body; if (data) { body = new FormData(); for (const k in data) body.append(k, data[k]); }
   const r = await fetch(window.VICPORT_API_BASE + "/api/" + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } });
@@ -22,7 +22,7 @@ async function show() {
   const msg = el("textarea", mc); msg.value = m.message || ""; msg.placeholder = "Mesaj pentru vizitatori"; live(msg);
   const mails = el("textarea", mc); mails.value = (m.emails || []).join("\n"); mails.placeholder = "E-mailuri care au acces";
   act(mc, "Salvează", async () => { await api("maintenance", { on: on.checked, message: msg.value, emails: mails.value }); alert("Salvat."); });
-  const tc = card(root, "Termeni"), t = el("textarea", tc); t.rows = 8; t.value = terms.text || ""; live(t);
+  const tc = card(root, "Termeni"), t = el("textarea", tc); t.rows = 8; t.value = terms.text || "";
   act(tc, "Publică termenii", async () => { await api("terms", { text: t.value }); alert("Salvat."); });
   const bc = card(root, "Ban utilizatori");
   for (const u of users) { const row = el("div", bc, "", "gr-member"); el("span", row, u.email || u.displayName || u.id);

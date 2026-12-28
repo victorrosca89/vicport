@@ -1,5 +1,5 @@
 // Previzualizare pentru linkurile VicPort (postări și calendare partajate).
-import { initFirebase, getIdToken } from "./firebase.js?v=v67";
+import { initFirebase, getIdToken } from "./firebase.js?v=101";
 const base = new URL("../", import.meta.url), seen = new WeakSet();
 const cache = new Map();
 async function data(path) {
