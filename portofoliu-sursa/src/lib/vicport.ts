@@ -46,7 +46,6 @@ export const SITE = "https://victorrosca89.github.io/vicport";
 
 export const PLATFORM_LINKS = [
   { key: "feed", label: "Feed clasic", href: `${SITE}/feed/` },
-  { key: "about", label: "Despre", href: `${SITE}/about/` },
   { key: "saved", label: "Salvate", href: `${SITE}/saved/` },
   { key: "inbox", label: "Inbox", href: `${SITE}/inbox/` },
   { key: "studio", label: "Studio", href: `${SITE}/studio/` },

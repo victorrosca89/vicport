@@ -28,11 +28,12 @@ window.addEventListener("error", function (e) {
 <style>html:not(.srv-ok) body > :not(#vp-gate) { visibility: hidden !important; } html:not(.srv-ok) { overflow: hidden; }</style>
 <noscript><style>body::after { content: "VicPort are nevoie de JavaScript."; visibility: visible; position: fixed; inset: 40% 0 auto; text-align: center; }</style></noscript>
 <script src="assets/config.js?v=20261223d"></script>
-<script src="assets/gate.js?v=75"></script>
+<script src="assets/gate.js?v=76"></script>
 <script src="assets/rich.js?v=22"></script>
 <script src="assets/terms.js?v=v67"></script>
 <script src="assets/prefs.js?v=102"></script>
 <meta name="robots" content="noindex">
+<link rel="stylesheet" href="assets/design.css?v=104">
 </head>
 <body>
 
@@ -41,7 +42,7 @@ window.addEventListener("error", function (e) {
     <a class="brand" href="feed/" data-testid="nav-brand"><img src="assets/logo-96.png" srcset="assets/logo-48.png 48w, assets/logo-96.png 96w, assets/logo-144.png 144w, assets/logo-256.png 256w" sizes="40px" width="40" height="40" alt="VicPort" /> VicPort</a>
     <nav class="nav-links">
       <a href="feed/" data-testid="nav-link-feed">Feed</a>
-      <a href="about/">Despre</a>
+      <a href="portofoliu/">Portofoliu</a>
       <a href="saved/" data-testid="nav-link-saved">Salvate</a>
       <a href="inbox/" data-testid="nav-link-inbox">Inbox</a>
       <a href="studio/" class="active" data-testid="nav-link-studio">Studio</a>
@@ -176,5 +177,6 @@ startAutoRefresh(() => load(true), 5000);
 <script type="module" src="assets/studio.js?v=102"></script>
 <script src="assets/shell.js?v=102"></script>
 <script src="assets/tilt.js?v=101" defer></script>
+<script src="assets/design.js?v=104"></script>
 </body>
 </html>

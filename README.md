@@ -164,7 +164,6 @@ VicPort/
 ├── studio/
 ├── files/
 ├── saved/
-├── about/
 ├── instalare/
 ├── termeni/
 ├── manifest.json

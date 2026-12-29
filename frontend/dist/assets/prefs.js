@@ -10,7 +10,7 @@ document.documentElement.dataset.theme = localStorage.getItem("vp-theme") || "";
     (p.reduce ? "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } .color-bg { display: none; }" : "") + (p.season ? "" : ".snow-sky, .snow-yard { display: none !important; }");
   document.head.appendChild(document.createElement("style")).textContent = css;
   if (p.newtab) addEventListener("click", (e) => { const a = e.target.closest?.('a[href^="http"]'); if (a && a.host !== location.host) { a.target = "_blank"; a.rel = "noopener"; } }, true);
-  const go = { f: "feed/", c: "chat/", s: "setari/", d: "about/", v: "saved/", i: "inbox/" };
+  const go = { f: "feed/", c: "chat/", s: "setari/", d: "portofoliu/", v: "saved/", i: "inbox/" };
   let g = 0;
   addEventListener("keydown", (e) => { if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input, textarea, select, [contenteditable]")) return;
     const k = e.key.toLowerCase(); if (g && Date.now() - g < 1200 && go[k]) location.href = go[k]; else if (k === "?") location.href = "setari/#scurtaturi"; g = k === "g" ? Date.now() : 0; });

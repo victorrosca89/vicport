@@ -33,6 +33,17 @@ for (const value of ["bad", "ABCDEFGHIJK", "https://example.test/no-code"]) {
         script += '\nif (callUrl({code: "ABC-DEF-234"}) !== "http://127.0.0.1:8123/apel.html?code=ABC-DEF-234") throw Error("Local route");'
         subprocess.run(["node", "--input-type=module", "-e", script], check=True)
 
+    def test_about_page_is_removed(self):
+        self.assertFalse((ROOT / "despre.html").exists())
+        self.assertFalse((ROOT / "dist" / "about").exists())
+        self.assertFalse((ROOT / "dist" / "despre.html").exists())
+        for page in (ROOT / "dist").rglob("*.html"):
+            html = page.read_text("utf-8")
+            self.assertNotIn("despre.html", html)
+            self.assertNotIn("/vicport/about/", html)
+        bundle = (ROOT / "dist/assets/portofoliu/index-Bc4bMYXp.js").read_text("utf-8")
+        self.assertNotIn("/about/", bundle)
+
     def test_clean_route_and_old_redirect_keep_query(self):
         page = (ROOT / "dist/apel/index.html").read_text("utf-8")
         self.assertIn('<base href="../">', page)

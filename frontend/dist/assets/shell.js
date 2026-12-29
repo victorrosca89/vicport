@@ -7,7 +7,7 @@ if (window === top) {
   if (title && !document.querySelector(".word") && !["apel", "grupuri", "chat"].includes(page)) title.insertAdjacentHTML("beforebegin", `<p class="meta">[.vicport / ${title.textContent.trim().toLowerCase().replace(/[<>&]/g, "")}]</p>`);
   if (main && !["apel", "grupuri", "chat", "studio"].includes(page)) {
     const f = document.body.appendChild(document.createElement("footer")); f.className = "big"; queueMicrotask(() => { const l = document.querySelector(".vp-legal"); if (l) f.querySelector(".fc").before(l); });
-    const links = [["Portofoliu","portofoliu/"],["Feed","feed/"],["Despre","about/"],["Calendar","calendar/"],["Chat","chat/"],["Apel","apel/"],["Grupuri","grupuri/"],["Studio","studio/"],["Salvate","saved/"],["Fișiere","files/"],["Inbox","inbox/"],["Profil","profile/"],["Setări","setari/"],["Instalare","instalare/"],["Termeni","termeni/"],["Raportare","raportare/"],].map(([n, u]) => `<a href="${new URL("../" + u, document.currentScript.src).href}">${n}</a>`).join("");
+    const links = [["Portofoliu","portofoliu/"],["Feed","feed/"],["Despre","portofoliu/"],["Calendar","calendar/"],["Chat","chat/"],["Apel","apel/"],["Grupuri","grupuri/"],["Studio","studio/"],["Salvate","saved/"],["Fișiere","files/"],["Inbox","inbox/"],["Profil","profile/"],["Setări","setari/"],["Instalare","instalare/"],["Termeni","termeni/"],["Raportare","raportare/"],].map(([n, u]) => `<a href="${new URL("../" + u, document.currentScript.src).href}">${n}</a>`).join("");
     f.innerHTML = `<nav class="fl" aria-label="Toate paginile">${links}</nav><p>by Roșca Victor<b>*</b></p><div class="fc"><span>© 2026 VicPort. Toate drepturile rezervate.</span><span>Creat și administrat de Roșca Victor</span></div>`;
   }
 }

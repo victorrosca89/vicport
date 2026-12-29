@@ -87,7 +87,7 @@ if (!document.querySelector(".cl-bnav")) {
   const bar = document.body.appendChild(document.createElement("nav")); bar.className = "cl-bnav"; bar.setAttribute("aria-label", "Meniu principal");
   const sheet = document.body.appendChild(document.createElement("nav")); sheet.className = "cl-more"; sheet.hidden = true; sheet.setAttribute("aria-label", "Mai multe pagini");
   const I = { files: "M3 6h7l2 2h9v11H3z", chat: "M4 5h16v11H9l-5 4z", admin: "M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4", portofoliu: "M3 8h18v12H3zM8 8V5h8v3", download: "M12 4v11M7 11l5 5 5-5M5 20h14", termeni: "M6 3h9l4 4v14H6zM9 12h6M9 16h6", raportare: "M5 21V4h13l-2 4 2 4H5", index: "M3 11l9-8 9 8v10h-6v-6H9v6H3z", grupuri: "M9 11a4 4 0 100-8 4 4 0 000 8zM2 21a7 7 0 0114 0M16 4a4 4 0 010 7M18 14a6 6 0 014 7", apel: "M5 3h4l2 5-3 2a12 12 0 006 6l2-3 5 2v4a2 2 0 01-2 2A16 16 0 013 5a2 2 0 012-2z", inbox: "M3 5h18v14H3zM3 6l9 7 9-7", more: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z",
-    calendar: "M4 5h16v16H4zM4 10h16M8 2v5M16 2v5", despre: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 11v6M12 7h.01", saved: "M6 3h12v18l-6-4-6 4z", studio: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", noutati: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5", profile: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" };
+    calendar: "M4 5h16v16H4zM4 10h16M8 2v5M16 2v5", saved: "M6 3h12v18l-6-4-6 4z", studio: "M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3", settings: "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4", noutati: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5", profile: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0" };
   const here = (page) => location.pathname.endsWith(`/${page}.html`);
   const item = (parent, page, name, tag = "a") => { const a = parent.appendChild(document.createElement(tag)); if (tag === "a") { a.href = new URL(page === "index" ? "../feed/" : `../${page}.html`, import.meta.url).href; if (here(page)) a.setAttribute("aria-current", "page"); } a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[page]}"/></svg><span>${name}</span>`; return a; };
   item(bar, "index", "Feed"); item(bar, "grupuri", "Chat"); item(bar, "apel", "Apel"); item(bar, "inbox", "Inbox");
@@ -101,7 +101,7 @@ if (!document.querySelector(".cl-bnav")) {
     for (const [title, list] of [
       ["Conținut", [["saved", "Salvate"], ["files", "Fișiere"], ["noutati", "Noutăți"]]],
       ["Instrumente", [["studio", "Studio"], ["calendar", "Calendar"], ["chat", "Mesaje"], ...(admin ? [["admin", "Admin Studio"]] : [])]],
-      ["Cont și platformă", [["profile", "Profil"], ["portofoliu", "Portofoliu"], ["despre", "Despre"], ["download", "Instalare"], ["termeni", "Termeni"], ["raportare", "Raportare"]]],
+      ["Cont și platformă", [["profile", "Profil"], ["portofoliu", "Portofoliu"], ["download", "Instalare"], ["termeni", "Termeni"], ["raportare", "Raportare"]]],
     ]) { sheet.appendChild(document.createElement("h2")).textContent = title; for (const [page, name] of list) item(sheet, page, name); }
     open(true);
   };
@@ -158,7 +158,7 @@ document.addEventListener("click", (e) => {
   go.addEventListener("click", () => d.close()); no.onclick = () => d.close(); d.onclose = () => d.remove(); d.showModal();
 }, true);
 // Artă ASCII, câte una pe pagină.
-const ART = { index: "  [ </> ] Tehnologie    ( @ ) Biologie    { * } Diverse\n  -----o-----o-----o-----o-----o-----o-----o-----", grupuri: " .------.      .------.\n | salut |  <>  | hey! |\n '--v----'      '----v-'", calendar: " _||___||_\n |  L M M |\n |  # . . |\n '-------'", inbox: " .-------.\n | \\   / |\n |  '-'  |\n '-------'", saved: "  ______\n /     //\n/_____//\n(____(/", despre: "  __      ___      ___          _\n  \\ \\    / (_)__  | _ \\___ _ _| |_\n   \\ \\/\\/ /| / _| |  _/ _ \\ '_|  _|\n    \\_/\\_/ |_\\__| |_| \\___/_|  \\__|", noutati: "   *  .  NOU  .  *\n  ---==[ VicPort ]==---", studio: "  .---.\n  | A |  ==>  [doc]\n  '---'", settings: "  [ o----- ]\n  [ ----o- ]\n  [ --o--- ]" };
+const ART = { index: "  [ </> ] Tehnologie    ( @ ) Biologie    { * } Diverse\n  -----o-----o-----o-----o-----o-----o-----o-----", grupuri: " .------.      .------.\n | salut |  <>  | hey! |\n '--v----'      '----v-'", calendar: " _||___||_\n |  L M M |\n |  # . . |\n '-------'", inbox: " .-------.\n | \\   / |\n |  '-'  |\n '-------'", saved: "  ______\n /     //\n/_____//\n(____(/", noutati: "   *  .  NOU  .  *\n  ---==[ VicPort ]==---", studio: "  .---.\n  | A |  ==>  [doc]\n  '---'", settings: "  [ o----- ]\n  [ ----o- ]\n  [ --o--- ]" };
 const artPage = location.pathname.replace(/\/$/, "").split("/").pop().replace(".html", "");
 const art = ART[artPage] ?? (document.querySelector("#tabs, [data-testid=feed]") ? ART.index : ""), host = document.querySelector("main");
 if (art && host && window === top && artPage !== "grupuri") { const pre = document.createElement("pre"); pre.className = "ascii"; pre.setAttribute("aria-hidden", "true"); pre.textContent = art; host.prepend(pre); }
