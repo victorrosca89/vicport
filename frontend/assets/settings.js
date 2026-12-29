@@ -103,7 +103,7 @@ view.onchange = async () => { localStorage.setItem("vp-view", view.value); try {
 button(look, "Resetează preferințele", async () => { localStorage.removeItem("vp-prefs"); localStorage.removeItem("vp-view"); location.reload(); });
 
 const keys = card("Scurtături", "scurtaturi");
-[["G apoi F", "Feed"], ["G apoi C", "Chat"], ["G apoi S", "Setări"], ["G apoi D", "Despre"], ["G apoi V", "Salvate"], ["G apoi I", "Inbox"], ["/", "Căutare"], ["?", "Lista scurtăturilor"]].forEach(([k, t]) => { const r = el("div", "set-row", "", keys); el("span", "", t, r); const keysBox = el("span", "set-keys", "", r); k.split(" apoi ").forEach((x) => el("kbd", "", x, keysBox)); });
+[["G apoi F", "Feed"], ["G apoi C", "Chat"], ["G apoi S", "Setări"], ["G apoi V", "Salvate"], ["G apoi I", "Inbox"], ["/", "Căutare"], ["?", "Lista scurtăturilor"]].forEach(([k, t]) => { const r = el("div", "set-row", "", keys); el("span", "", t, r); const keysBox = el("span", "set-keys", "", r); k.split(" apoi ").forEach((x) => el("kbd", "", x, keysBox)); });
 
 const about = card("Despre VicPort");
 el("p", "", "Versiunea web v101 · aplicația 3.2.0 · ultima actualizare: 28 decembrie 2026.", about);

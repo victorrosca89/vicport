@@ -40,3 +40,6 @@ html body .files .folder:is(:hover,:focus-within,:focus)>div>:nth-child(n+3){tra
 
 .about .vpw{color:var(--w)!important;font-weight:800;padding:0 2px;background:linear-gradient(var(--w),var(--w)) left bottom/35% 3px no-repeat;transition:background-size .9s cubic-bezier(.22,1,.36,1),text-shadow .5s}
 .about .vpw:hover{background-size:100% 3px;text-shadow:0 0 18px var(--w)}.about .vpw i{font-size:1.25em;text-shadow:none}
+
+.rc-card,.about-card,.about-step{transition:transform .5s cubic-bezier(.16,1,.3,1),box-shadow .5s}.rc-card:hover,.about-card:hover,.about-step:hover{box-shadow:0 30px 60px #0003}
+.vp-progress{position:fixed;left:0;top:0;width:100%;height:4px;z-index:9999;transform-origin:left;scale:0 1;background:linear-gradient(90deg,#E85B3F,#E5B630,#3E8E5B,#3978B9)}

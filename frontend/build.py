@@ -19,3 +19,7 @@ for name, route in ROUTES.items():
 (OUT / ".nojekyll").touch()
 # rădăcina site-ului deschide noul portofoliu (feedul clasic rămâne la feed/)
 (OUT / "index.html").write_text('<!doctype html><html lang="ro"><meta charset="utf-8"><title>VicPort</title><link rel="canonical" href="https://victorrosca89.github.io/vicport/portofoliu/"><script>location.replace("portofoliu/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=portofoliu/"></noscript><a href="portofoliu/">Deschide VicPort</a></html>', "utf-8")
+# pagina Despre a fost unită cu Portofoliu: adresele vechi trimit acolo
+(OUT / "about").mkdir(exist_ok=True)
+for old, target in (("despre.html", "portofoliu/"), ("about/index.html", "../portofoliu/")):
+    (OUT / old).write_text(f'<!doctype html><meta charset="utf-8"><title>VicPort</title><meta http-equiv="refresh" content="0;url={target}">', "utf-8")
