@@ -1,7 +1,7 @@
 """Generează dist/ cu adrese fără .html pentru GitHub Pages."""
 import re, shutil, pathlib
 ROOT = pathlib.Path(__file__).parent; OUT = ROOT / "dist"
-ROUTES = {"portofoliu": "portofoliu", "index": "feed", "despre": "about", "admin": "admin", "studio": "studio", "chat": "chat", "grupuri": "grupuri", "calendar": "calendar", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel", "raportare": "raportare", "indisponibil": "indisponibil"}
+ROUTES = {"portofoliu": "portofoliu", "index": "feed", "admin": "admin", "studio": "studio", "chat": "chat", "grupuri": "grupuri", "calendar": "calendar", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel", "raportare": "raportare", "indisponibil": "indisponibil"}
 LINK = re.compile(r"(?<![\w.-])(?:\./)?(%s)\.html" % "|".join(ROUTES))
 clean = lambda text: LINK.sub(lambda m: ROUTES[m[1]] + "/" if ROUTES[m[1]] else "./", text)
 shutil.rmtree(OUT, ignore_errors=True)
@@ -19,3 +19,7 @@ for name, route in ROUTES.items():
 (OUT / ".nojekyll").touch()
 # rădăcina site-ului deschide noul portofoliu (feedul clasic rămâne la feed/)
 (OUT / "index.html").write_text('<!doctype html><html lang="ro"><meta charset="utf-8"><title>VicPort</title><link rel="canonical" href="https://victorrosca89.github.io/vicport/portofoliu/"><script>location.replace("portofoliu/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=portofoliu/"></noscript><a href="portofoliu/">Deschide VicPort</a></html>', "utf-8")
+# pagina Despre a fost unită cu Portofoliu: adresele vechi trimit acolo
+(OUT / "about").mkdir(exist_ok=True)
+for old, target in (("despre.html", "portofoliu/"), ("about/index.html", "../portofoliu/")):
+    (OUT / old).write_text(f'<!doctype html><meta charset="utf-8"><title>VicPort</title><meta http-equiv="refresh" content="0;url={target}">', "utf-8")
