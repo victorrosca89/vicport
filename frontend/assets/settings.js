@@ -111,7 +111,7 @@ el("p", "", "Versiunea web v101 · aplicația 3.2.0 · ultima actualizare: 28 de
  ["Termeni și condiții", "Folosește platforma legal și respectuos. Nu publica și nu trimite conținut care nu îți aparține sau care dăunează altora. Administratorul poate modera conținutul."],
  ["Politica de confidențialitate", "Păstrăm datele contului, postările, mesajele și fișierele (Firebase și Backblaze). Mesajele de chat sunt criptate în baza de date, dar administratorul le poate citi. Poți exporta datele de aici și poți cere ștergerea lor prin chat."],
  ["Contact și suport", "victorrosca89@gmail.com · +373 (69) 048176 · sau prin chat."],
- ["Credite și copyright", "© 2026 VicPort, Roșca Victor."]].forEach(([t, body]) => { const d = el("details", "", "", about); el("summary", "", t, d); el("p", "", body, d); });
+ ["Credite și copyright", "© 2027 VicPort, Roșca Victor."]].forEach(([t, body]) => { const d = el("details", "", "", about); el("summary", "", t, d); el("p", "", body, d); });
 if (location.hash === "#scurtaturi") keys.scrollIntoView();
 
 // Termeni și condiții: toți îi citesc, doar adminul îi editează

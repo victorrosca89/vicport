@@ -44,3 +44,11 @@ html.dark dialog,[data-theme=dark] dialog,html.dark [role=dialog],[data-theme=da
 .about .vpw:hover{background-size:100% 3px;text-shadow:0 0 18px var(--w)}
 .about .vpw i{font-size:1.25em;text-shadow:none}
 .about-wrap{display:flow-root}.about-wrap>.about-section{margin-block:0 56px!important;clear:both}.about-wrap>.rc-stats{margin-bottom:56px}
+
+.folder>.tab{translate:none!important;margin-bottom:-1px}
+footer nav,footer .fl,footer .site-links,.vp-star{display:none!important}
+.vp-glass{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(22px) saturate(1.6)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6)!important}
+.vp-glass :is(a,button,span,svg){color:#111318!important}
+.vp-glass.vp-dark{background:rgba(18,20,24,.55)!important}.vp-glass.vp-dark :is(a,button,span,svg){color:#fff!important}
+[class*="share"],[class*="share"] *,button[aria-label*="Distribu"],button[aria-label*="Distribu"] *{animation:none!important;transition:none!important}
+.vp-guard{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#F5F4F0;color:#14161a}.vp-guard button{padding:14px 28px;border:0;border-radius:99px;background:#14161a;color:#fff;font:700 16px system-ui;cursor:pointer}.vp-guard a{color:#14161a}.vp-locked body>:not(.vp-guard){visibility:hidden}

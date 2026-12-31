@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=103"><link rel="stylesheet" href="assets/design.css?v=106">
+<title>VicPort · Indisponibil momentan</title><link rel="icon" href="assets/logo-96.png"><link rel="stylesheet" href="assets/vicport.css?v=103"><link rel="stylesheet" href="assets/design.css?v=107">
 </head>
 <body><main class="vp-down">
 <div class="vp-3d" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -49,6 +49,6 @@ $("retry").onclick = async () => {
   try { const api = window.VICPORT_API_BASE; if ((await fetch(api + "/api/posts?limit=1", { cache: "no-store" })).ok) open(); } catch {}
 };
 tick(); setInterval(tick, 1000);
-</script><script src="assets/shell.js?v=102"></script>
-<script src="assets/design.js?v=106"></script>
+</script><script src="assets/shell.js?v=107"></script>
+<script src="assets/design.js?v=108"></script>
 </body></html>

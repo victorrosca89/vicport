@@ -5,10 +5,10 @@ if (window === top) {
   const main = document.querySelector("main"), title = main?.querySelector("h1:not(.sr)");
   const page = location.pathname.replace(/\/$/, "").split("/").pop().replace(".html", "");
   if (title && !document.querySelector(".word") && !["apel", "grupuri", "chat"].includes(page)) title.insertAdjacentHTML("beforebegin", `<p class="meta">[.vicport / ${title.textContent.trim().toLowerCase().replace(/[<>&]/g, "")}]</p>`);
-  if (main && !["apel", "grupuri", "chat", "studio"].includes(page)) {
+  if (main && !document.querySelector("footer") && !["apel", "grupuri", "chat", "studio"].includes(page)) {
     const f = document.body.appendChild(document.createElement("footer")); f.className = "big"; queueMicrotask(() => { const l = document.querySelector(".vp-legal"); if (l) f.querySelector(".fc").before(l); });
     const links = [["Portofoliu","portofoliu.html"],["Feed","index.html"],["Calendar","calendar.html"],["Chat","chat.html"],["Apel","apel.html"],["Grupuri","grupuri.html"],["Studio","studio.html"],["Salvate","saved.html"],["Fișiere","files.html"],["Inbox","inbox.html"],["Profil","profile.html"],["Setări","settings.html"],["Instalare","download.html"],["Termeni","termeni.html"],["Raportare","raportare.html"],].map(([n, u]) => `<a href="${new URL("../" + u, document.currentScript.src).href}">${n}</a>`).join("");
-    f.innerHTML = `<nav class="fl" aria-label="Toate paginile">${links}</nav><p>by Roșca Victor<b>*</b></p><div class="fc"><span>© 2026 VicPort. Toate drepturile rezervate.</span><span>Creat și administrat de Roșca Victor</span></div>`;
+    f.innerHTML = `<nav class="fl" aria-label="Toate paginile">${links}</nav><p>by Roșca Victor<b>*</b></p><div class="fc"><span>© 2027 VicPort. Toate drepturile rezervate.</span><span>Creat și administrat de Roșca Victor</span></div>`;
   }
 }
 for (const b of document.querySelectorAll(".poster[data-cat]")) b.addEventListener("click", () => {
