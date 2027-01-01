@@ -14,37 +14,41 @@ export function isSubscribed() {
 }
 
 async function worker() {
-  const reg = await navigator.serviceWorker.register("sw.js?v=103");
+  const reg = await navigator.serviceWorker.register("sw.js");
   try { await reg.update(); } catch {}
   await navigator.serviceWorker.ready;
   return reg;
 }
 
-async function currentSub(reg) {
-  const want = key(); if (!want) return null;
-  const sub = await reg.pushManager.getSubscription();
-  return sub && sub.endpoint === want ? sub : null;
+async function config() {
+  let r;
+  try { r = await fetch(API() + "/api/push/config", { headers: { Authorization: "Bearer " + (await getIdToken()) } }); }
+  catch { throw new Error("Serverul nu răspunde. Încearcă din nou."); }
+  if (r.status === 401) throw new Error("Intră în cont ca să activezi notificările.");
+  if (!r.ok) throw new Error("Serverul a răspuns cu eroarea " + r.status + ". Încearcă din nou.");
+  const cfg = await r.json();
+  if (!cfg.enabled || !cfg.publicKey) throw new Error("Notificările push nu sunt configurate pe server.");
+  return cfg;
+}
+
+// Creează (sau reface, dacă serverul are altă cheie) abonarea și o trimite la server.
+async function subscribe(cfg) {
+  const reg = await worker(), want = urlB64(cfg.publicKey);
+  let sub = await reg.pushManager.getSubscription();
+  const have = sub?.options?.applicationServerKey;
+  if (have && String(new Uint8Array(have)) !== String(want)) { await sub.unsubscribe(); sub = null; }
+  sub ||= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+  const r = await fetch(API() + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await getIdToken()) }, body: JSON.stringify({ subscription: sub.toJSON(), base: new URL(reg.scope).pathname }) });
+  if (!r.ok) throw new Error("Abonarea push a fost refuzată de server (" + r.status + ").");
+  try { localStorage.setItem("vp-push-sub", sub.endpoint); } catch {}
 }
 
 // Abonează dispozitivul la notificările push: mesajele și apelurile sosesc și cu site-ul închis.
 export async function enablePush() {
   if (!pushSupported()) throw new Error("Acest browser nu suportă notificări push.");
-  const cfg = await (await fetch(API() + "/api/push/config")).json();
-  if (!cfg.enabled || !cfg.publicKey) throw new Error("Notificările push nu sunt configurate pe server.");
-  const perm = await Notification.requestPermission();
-  if (perm !== "granted") return false;
-  const reg = await worker();
-  let sub = await reg.pushManager.getSubscription();
-  if (!sub || sub.options?.applicationServerKey == null) {
-    try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(cfg.publicKey) }); }
-    catch (e) {
-      if (e.name === "InvalidStateError") { sub = await reg.pushManager.getSubscription(); }
-      else throw new Error("Notificările nu s-au putut activa: " + e.message);
-    }
-  }
-  const r = await fetch(API() + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await getIdToken()) }, body: JSON.stringify({ subscription: sub.toJSON(), base: new URL(reg.scope).pathname }) });
-  if (!r.ok) throw new Error("Abonarea push a fost refuzată de server.");
-  try { localStorage.setItem("vp-push-sub", sub.endpoint); } catch {}
+  if ((await Notification.requestPermission()) !== "granted") return false;
+  try { localStorage.removeItem("vp-push-off"); } catch {}
+  await subscribe(await config());
   return true;
 }
 
@@ -58,26 +62,14 @@ export async function disablePush() {
       await sub.unsubscribe().catch(() => {});
     }
   } catch {}
-  try { localStorage.removeItem("vp-push-sub"); } catch {}
+  try { localStorage.removeItem("vp-push-sub"); localStorage.setItem("vp-push-off", "1"); } catch {}
 }
 
-// Reînnoiește abonarea la pornirea aplicației (dacă permisiunea există deja) și păstrează service worker-ul activ.
+// Reînnoiește abonarea la pornire, dacă permisiunea există și utilizatorul nu a oprit notificările.
 export async function syncPush() {
   if (!pushSupported() || Notification.permission !== "granted") return;
   try {
-    const cfg = await (await fetch(API() + "/api/push/config")).json();
-    if (!cfg.enabled || !cfg.publicKey) return;
-    const reg = await worker();
-    let sub = await currentSub(reg);
-    if (!sub) {
-      sub = await reg.pushManager.getSubscription().catch(() => null);
-      if (!sub) {
-        sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(cfg.publicKey) }).catch(() => null);
-        if (!sub) return;
-      }
-      const r = await fetch(API() + "/api/push/subscribe", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (await getIdToken()) }, body: JSON.stringify({ subscription: sub.toJSON(), base: new URL(reg.scope).pathname }) });
-      if (!r.ok) return;
-      try { localStorage.setItem("vp-push-sub", sub.endpoint); } catch {}
-    }
-  } catch {}
+    if (localStorage.getItem("vp-push-off")) return;
+    await subscribe(await config());
+  } catch (e) { console.warn("push:", e.message); }
 }

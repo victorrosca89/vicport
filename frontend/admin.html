@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ro">
+<html data-page="admin" lang="ro">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -32,7 +32,7 @@ window.addEventListener("error", function (e) {
 <script src="assets/terms.js?v=v67"></script>
 <script src="assets/prefs.js?v=102"></script>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="assets/design.css?v=107">
+<link rel="stylesheet" href="assets/design.css?v=110">
 </head>
 <body>
 
@@ -69,6 +69,7 @@ window.addEventListener("error", function (e) {
       <button class="tab-btn" data-tab="users" data-testid="admin-tab-users"></button>
       <button class="tab-btn" data-tab="comments" data-testid="admin-tab-comments"></button>
       <button class="tab-btn" data-tab="audit" data-testid="admin-tab-audit"></button>
+      <button class="tab-btn" data-tab="pages" data-testid="admin-tab-pages">Mentenanță pagini</button>
     </div>
     <section class="tab-content" id="tabContent"></section>
   </div>
@@ -92,7 +93,7 @@ window.addEventListener("error", function (e) {
 
 <script type="module">
 import "./assets/config.js?v=20261223d";
-import { loginWithGoogle } from "./assets/firebase.js?v=102";
+import { loginWithGoogle, getIdToken } from "./assets/firebase.js?v=102";
 import { Api, toast, escapeHtml } from "./assets/api.js?v=102";
 import { icon } from "./assets/icons.js?v=20261223d";
 import { watchAuth, renderAuthArea, startAutoRefresh } from "./assets/app-common.js?v=102";
@@ -145,6 +146,7 @@ async function renderTab(tab) {
   if (tab === "users") return renderUsers();
   if (tab === "comments") return renderComments();
   if (tab === "audit") return renderAudit();
+  if (tab === "pages") return renderPageLock();
 }
 
 async function renderDashboard(silent = false) {
@@ -224,6 +226,32 @@ async function renderComments() {
   <p style="color:var(--muted);max-width:60ch;margin:0 auto;text-align:center;">Vizitează fiecare postare pentru a modera comentariile individual — endpointurile de ascundere/afișare sunt active prin API (<span class="mono">/api/admin/comments/&#123;id&#125;/hide</span>).</p>`;
 }
 
+const LOCKABLE = { index: "Feed", portofoliu: "Portofoliu", post: "Postări", chat: "Chat", grupuri: "Grupuri", apel: "Apel", calendar: "Calendar", studio: "Studio", files: "Fișiere", inbox: "Inbox", saved: "Salvate", profile: "Profil", settings: "Setări", noutati: "Noutăți", raportare: "Raportare", download: "Instalare" };
+
+async function renderPageLock() {
+  const call = async (body) => {
+    const r = await fetch(window.VICPORT_API_BASE + "/api/pages-lock", { method: body ? "POST" : "GET", cache: "no-store", body: body && JSON.stringify(body),
+      headers: { Authorization: "Bearer " + (await getIdToken()), ...(body && { "Content-Type": "application/json" }) } });
+    if (!r.ok) throw new Error(r.status === 404 ? "Serverul nu are încă funcția. Urcă noul app.py pe Hugging Face." : "Serverul a răspuns cu eroarea " + r.status + ".");
+    return r.json();
+  };
+  try {
+    const { pages } = await call();
+    if (document.querySelector(".admin-tabs .active")?.dataset.tab !== "pages") return;
+    tabContent.innerHTML = `<h3>Mentenanță pagini</h3>
+      <p>Bifează paginile pe care le blochezi. Intră doar administratorii și e-mailurile autorizate din cardul „Mod reparații”. Restul paginilor funcționează.</p>
+      <div class="vp-lockgrid">${Object.entries(LOCKABLE).map(([k, v]) => `<label><input type="checkbox" value="${k}" ${pages.includes(k) ? "checked" : ""}>${v}</label>`).join("")}</div>
+      <button type="button" class="btn btn-dark">Salvează blocarea</button>`;
+    const save = tabContent.querySelector("button");
+    save.onclick = async () => {
+      save.disabled = true;
+      try { await call({ pages: [...tabContent.querySelectorAll("input:checked")].map((x) => x.value) }); toast("Salvat. Paginile deschise se actualizează în circa un minut."); }
+      catch (e) { toast(e.message, "err"); }
+      save.disabled = false;
+    };
+  } catch (e) { tabContent.innerHTML = `<div class="empty">${escapeHtml(e.message)}</div>`; }
+}
+
 async function renderAudit() {
   try {
     const data = await Api.adminAuditLogs();
@@ -254,7 +282,7 @@ startAutoRefresh(() => {
 <script type="module" src="assets/admin-extra.js?v=102"></script>
 <script src="assets/shell.js?v=107"></script>
 <script src="assets/tilt.js?v=101" defer></script>
-<script src="assets/design.js?v=108"></script>
+<script src="assets/design.js?v=110"></script>
 <script type="module" src="assets/guard.js"></script>
 </body>
 </html>

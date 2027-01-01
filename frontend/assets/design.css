@@ -9,19 +9,12 @@ footer .fl,.site-links{display:flex;flex-wrap:wrap;gap:10px;justify-content:cent
 footer .fl a,.site-links a{padding:9px 18px;border:1px solid #8885;border-radius:99px}
 @media(max-width:600px){.vp-less>a:nth-of-type(n+7){display:none}}
 @media(min-width:601px){.vp-more{display:none}}
-.vp-wait{font-size:0!important}
 html.dark dialog,[data-theme=dark] dialog,html.dark [role=dialog],[data-theme=dark] [role=dialog]{background:#1b1e25!important;color:#f3f4f6!important;border:1px solid #fff2}
 [data-theme=dark] dialog :is(h1,h2,h3,p,label,span),html.dark dialog :is(h1,h2,h3,p,label,span){color:inherit}
 .vp-toast,.vp-wl{position:fixed;left:50%;transform:translateX(-50%);z-index:9999;background:#171a22;color:#fff;border:1px solid #fff2;border-radius:18px;padding:12px 20px;box-shadow:0 18px 50px #0006}
 .vp-toast{top:76px}
 .vp-wl{bottom:100px}
 .vp-wl button,.vp-toast button{margin-left:8px;border-radius:99px;padding:6px 14px;border:0}
-@property --n{syntax:'<integer>';inherits:false;initial-value:0}
-.vp-wait::after,.cl-load::after,.vp-busy::after{counter-reset:n var(--n);content:counter(n) " s";display:block;text-align:center;font:700 16px/2 system-ui;font-variant-numeric:tabular-nums;animation:vc 60s steps(60) forwards}
-@keyframes vt{to{transform:rotate(360deg)}}
-@keyframes vc{to{--n:60}}
-.vp-busy{position:fixed;right:16px;top:76px;z-index:9999;pointer-events:none;color:#E85B3F}
-.vp-busy::before{width:36px;height:36px}
 .navbar .nav-links{transition:translate .35s,opacity .35s}
 @media(max-width:900px){.navbar .nav-links{background:color-mix(in srgb,var(--bg,#fff) 60%,transparent)!important;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}.vp-hide .navbar .nav-links{translate:0 100%;opacity:0}}
 .rc{width:min(1040px,100% - 24px)!important}
@@ -47,8 +40,21 @@ html.dark dialog,[data-theme=dark] dialog,html.dark [role=dialog],[data-theme=da
 
 .folder>.tab{translate:none!important;margin-bottom:-1px}
 footer nav,footer .fl,footer .site-links,.vp-star{display:none!important}
-.vp-glass{background:rgba(255,255,255,.55)!important;backdrop-filter:blur(22px) saturate(1.6)!important;-webkit-backdrop-filter:blur(22px) saturate(1.6)!important}
-.vp-glass :is(a,button,span,svg){color:#111318!important}
-.vp-glass.vp-dark{background:rgba(18,20,24,.55)!important}.vp-glass.vp-dark :is(a,button,span,svg){color:#fff!important}
 [class*="share"],[class*="share"] *,button[aria-label*="Distribu"],button[aria-label*="Distribu"] *{animation:none!important;transition:none!important}
 .vp-guard{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:#F5F4F0;color:#14161a}.vp-guard button{padding:14px 28px;border:0;border-radius:99px;background:#14161a;color:#fff;font:700 16px system-ui;cursor:pointer}.vp-guard a{color:#14161a}.vp-locked body>:not(.vp-guard){visibility:hidden}
+/* pagini care așteaptă autentificarea (fără contor) */
+.vp-hold{visibility:hidden}
+/* bara de jos: fondul nu se schimbă, doar textul și iconițele devin albe sau negre după ce e în spate */
+html body .cl-bnav{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;border:1px solid #fff!important;mix-blend-mode:difference}
+html body .cl-bnav :is(a,button),html body .cl-bnav :is(a,button) *{color:#fff!important}
+html body .cl-bnav :is(a,button){background:transparent!important;box-shadow:none!important}
+html body .cl-bnav :is([aria-current],[aria-expanded=true]){text-decoration:underline 2px;text-underline-offset:4px}
+/* Dark Mode: pe butoanele deschise la culoare, textul e închis */
+:root[data-theme=dark] :is(.avatar-edit-btn,.to-top,.to-top:hover,.ns-count,.ns-chip.on,.af-chip,.media-count,.pf-draft,.icon-btn.is-on,.att-dl:hover){color:var(--bg)!important}
+:root[data-theme=dark] .to-top:hover{background:var(--ink)}
+:root[data-theme=dark] :is(.att-dl:not(:hover),.fv-btn-dl,.chat-act button,.rich-bar button,.vp-emo-btn){background:var(--card)!important;color:var(--ink)!important}
+/* Studio Admin: pagini în mentenanță */
+.vp-lockgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:16px 0}
+.vp-lockgrid label{display:flex;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;cursor:pointer}
+.vp-pagelock{position:fixed;inset:0;z-index:100000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--bg,#F5F4F0);color:var(--ink,#14161a)}
+:root[data-theme=dark] body .chat-open{background:#E85B3F!important;color:#121316!important}

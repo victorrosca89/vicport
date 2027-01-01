@@ -1,6 +1,6 @@
 // Sonerie de apel, cereri de aprobare, anunț, cookie-uri și permisiunea pentru notificări.
 import { initFirebase, getIdToken, onAuthChange } from "./firebase.js?v=102";
-import { syncPush, enablePush, pushSupported } from "./push.js?v=102";
+import { syncPush, enablePush, pushSupported } from "./push.js?v=110";
 import { callUrl } from "./call-links.js?v=103";
 const API = window.VICPORT_API_BASE, page = callUrl();
 const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };

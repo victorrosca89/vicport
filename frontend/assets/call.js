@@ -776,9 +776,9 @@ function lobby() {
   const notifState = el("small", "cl-hint", notifRow);
   (async () => {
     try {
-      const { enablePush, pushSupported } = await import("./push.js?v=102");
+      const { enablePush, pushSupported } = await import("./push.js?v=110");
       if (!pushSupported()) { notifBtn.hidden = true; notifState.textContent = "Notificările push nu sunt disponibile în acest browser."; return; }
-      if (Notification.permission === "granted" && (await import("./push.js?v=102")).isSubscribed()) { notifState.textContent = "Notificările push sunt active — te anunțăm și cu site-ul închis."; notifBtn.hidden = true; return; }
+      if (Notification.permission === "granted" && (await import("./push.js?v=110")).isSubscribed()) { notifState.textContent = "Notificările push sunt active — te anunțăm și cu site-ul închis."; notifBtn.hidden = true; return; }
       notifBtn.onclick = async () => { try { const ok = await enablePush(); notifState.textContent = ok ? "Notificările push sunt active — te anunțăm și cu site-ul închis." : "Permisiunea nu a fost acordată."; if (ok) notifBtn.hidden = true; } catch (e) { notifState.textContent = e.message; } };
     } catch {}
   })();

@@ -31,7 +31,7 @@ const pushRow = el("div", "set-actions", "", pushCard);
 const pushState = el("p", "set-hint", "Se verifică…", pushCard);
 (async () => {
   try {
-    const P = await import("./push.js?v=102");
+    const P = await import("./push.js?v=110");
     if (!P.pushSupported()) { pushState.textContent = "Browserul nu suportă notificări push. Notificările din site și clopoțelul funcționează în continuare."; return; }
     const draw = () => { const on = P.isSubscribed(); pushState.textContent = on ? "Notificările push sunt active pe acest dispozitiv — primești mesaje și apeluri și când site-ul este închis." : "Notificările push sunt oprite. Activează-le ca să primești mesaje și apeluri și cu site-ul închis."; };
     button(pushRow, "Activează notificările", async () => { const ok = await P.enablePush(); say(ok ? "Notificările push au fost activate." : "Permisiunea nu a fost acordată."); draw(); });
@@ -106,8 +106,8 @@ const keys = card("Scurtături", "scurtaturi");
 [["G apoi F", "Feed"], ["G apoi C", "Chat"], ["G apoi S", "Setări"], ["G apoi V", "Salvate"], ["G apoi I", "Inbox"], ["/", "Căutare"], ["?", "Lista scurtăturilor"]].forEach(([k, t]) => { const r = el("div", "set-row", "", keys); el("span", "", t, r); const keysBox = el("span", "set-keys", "", r); k.split(" apoi ").forEach((x) => el("kbd", "", x, keysBox)); });
 
 const about = card("Despre VicPort");
-el("p", "", "Versiunea web v101 · aplicația 3.2.0 · ultima actualizare: 28 decembrie 2026.", about);
-[["Jurnalul modificărilor", "v101: apeluri cu cod și link, aprobare și programare în calendar, raport după apel, „Ridică mâna”, 123P reparat, zoom în fullscreen, Picture-in-Picture, sunet nou de clopoțel cristalin, notificări push, chat și setări redesenate, tranziții de pagină. 28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
+el("p", "", "Versiunea web v101 · aplicația 3.2.0 · ultima actualizare: 1 ianuarie 2027.", about);
+[["Jurnalul modificărilor", "v101: blocare temporară a paginilor din Studio Admin, butoane lizibile în Dark Mode, bară de jos fără pâlpâiri, contorul „0 s” eliminat, apeluri cu cod și link, aprobare și programare în calendar, raport după apel, „Ridică mâna”, 123P reparat, zoom în fullscreen, Picture-in-Picture, sunet nou de clopoțel cristalin, notificări push, chat și setări redesenate, tranziții de pagină. 28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
  ["Termeni și condiții", "Folosește platforma legal și respectuos. Nu publica și nu trimite conținut care nu îți aparține sau care dăunează altora. Administratorul poate modera conținutul."],
  ["Politica de confidențialitate", "Păstrăm datele contului, postările, mesajele și fișierele (Firebase și Backblaze). Mesajele de chat sunt criptate în baza de date, dar administratorul le poate citi. Poți exporta datele de aici și poți cere ștergerea lor prin chat."],
  ["Contact și suport", "victorrosca89@gmail.com · +373 (69) 048176 · sau prin chat."],
