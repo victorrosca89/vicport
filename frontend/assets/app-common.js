@@ -5,7 +5,7 @@
 //  editor de poză de profil și copertă, player video/audio, distribuire cu QR)
 // ======================================================================
 import { onAuthChange, logout } from "./firebase.js?v=102";
-import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=102";
+import { Api, toast, avatarUrl, escapeHtml, profileHref, fileExt, hooks } from "./api.js?v=112";
 import "./navsearch.js?v=v32";
 import "./theme-adapt.js?v=102";
 import { icon } from "./icons.js?v=20261223d";

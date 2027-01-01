@@ -1,6 +1,6 @@
 import { initFirebase, logout } from "./firebase.js?v=102";
 const root = document.getElementById("settingsPage"), P = window.vpPrefs, FB = "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-const api = async () => (await import("./api.js?v=102")).Api;
+const api = async () => (await import("./api.js?v=112")).Api;
 const el = (tag, cls, text, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; parent?.appendChild(e); return e; };
 const card = (title, id) => { const c = el("section", "set-card", "", root); if (id) c.id = id; el("h2", "", title, c); return c; };
 const field = (c, label, node) => { const l = el("label", "set-row", "", c); el("span", "", label, l); l.append(node); return node; };
@@ -107,7 +107,7 @@ const keys = card("Scurtături", "scurtaturi");
 
 const about = card("Despre VicPort");
 el("p", "", "Versiunea web v101 · aplicația 3.2.0 · ultima actualizare: 1 ianuarie 2027.", about);
-[["Jurnalul modificărilor", "v101: blocare temporară a paginilor din Studio Admin, butoane lizibile în Dark Mode, bară de jos fără pâlpâiri, contorul „0 s” eliminat, apeluri cu cod și link, aprobare și programare în calendar, raport după apel, „Ridică mâna”, 123P reparat, zoom în fullscreen, Picture-in-Picture, sunet nou de clopoțel cristalin, notificări push, chat și setări redesenate, tranziții de pagină. 28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
+[["Jurnalul modificărilor", "v101: blocare temporară a paginilor din Studio Admin, notificări push reparate, contorul „0 s” eliminat, fără postări demonstrative la erori de rețea, apeluri cu cod și link, aprobare și programare în calendar, raport după apel, „Ridică mâna”, 123P reparat, zoom în fullscreen, Picture-in-Picture, sunet nou de clopoțel cristalin, notificări push. 28: Setări, export de date, scurtături. 27: formatare reparată, previzualizare în chat, pagini 404 și offline. 25: adrese curate, criptarea mesajelor."],
  ["Termeni și condiții", "Folosește platforma legal și respectuos. Nu publica și nu trimite conținut care nu îți aparține sau care dăunează altora. Administratorul poate modera conținutul."],
  ["Politica de confidențialitate", "Păstrăm datele contului, postările, mesajele și fișierele (Firebase și Backblaze). Mesajele de chat sunt criptate în baza de date, dar administratorul le poate citi. Poți exporta datele de aici și poți cere ștergerea lor prin chat."],
  ["Contact și suport", "victorrosca89@gmail.com · +373 (69) 048176 · sau prin chat."],

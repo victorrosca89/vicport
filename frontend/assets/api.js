@@ -265,7 +265,7 @@ export const Api = {
     try {
       return await request(`/api/posts?${new URLSearchParams(params).toString()}`, { auth: "optional" });
     } catch (e) {
-      if (isNetworkError(e)) { window.VICPORT_DEMO = true; return demoList(params); }
+      if (isNetworkError(e)) throw new Error("Nu s-a putut contacta serverul. Încearcă din nou.");
       throw e;
     }
   },

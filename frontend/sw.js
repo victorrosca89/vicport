@@ -1,8 +1,8 @@
 // pagina „fără internet” + notificări push (funcționează și cu site-ul închis)
-self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open("vp-offline-14").then((c) => c.addAll(["offline.html", "assets/vicport.css?v=103"]))); });
+self.addEventListener("install", (e) => { self.skipWaiting(); e.waitUntil(caches.open("vp-offline-15").then((c) => c.addAll(["offline.html", "assets/vicport.css?v=103", "assets/design.css?v=112", "assets/logo-144.png"]))); });
 self.addEventListener("activate", (e) => e.waitUntil(clients.claim()));
 self.addEventListener("fetch", (e) => { if (e.request.mode === "navigate") e.respondWith(fetch(e.request).catch(() => caches.match("offline.html"))); });
-self.addEventListener("fetch", (e) => { if (e.request.url.includes("assets/vicport.css")) e.respondWith(fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true }))); });
+self.addEventListener("fetch", (e) => { if (/assets\/(vicport\.css|design\.css|logo-144\.png)/.test(e.request.url)) e.respondWith(fetch(e.request).catch(() => caches.match(e.request, { ignoreSearch: true }))); });
 
 self.addEventListener("push", (e) => {
   let d = {};

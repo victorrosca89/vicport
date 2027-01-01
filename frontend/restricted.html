@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-page="restricted" lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Acces restricționat — VicPort</title>
-<link rel="stylesheet" href="assets/vicport.css?v=103"><script src="assets/config.js?v=20261223d"></script><link rel="stylesheet" href="assets/design.css?v=110">
+<link rel="stylesheet" href="assets/vicport.css?v=103"><script src="assets/config.js?v=20261223d"></script><link rel="stylesheet" href="assets/design.css?v=112">
 </head>
 <body><main class="vp-down"><div class="vp-3d" aria-hidden="true"><i></i><i></i><i></i></div>
 <h1>Nu ai acces la această pagină</h1><p id="why" role="status">Se verifică contul…</p><select id="fmt" hidden><option value="json">JSON</option></select><div class="acts"><button type="button" class="btn btn-dark" id="exp">Exportă datele mele</button><button type="button" class="btn btn-ghost" id="out">Deconectare</button></div><p id="who"></p><p>Eroare 403</p></main>
@@ -19,5 +19,5 @@ $("out").onclick = () => auth.signOut().then(() => location.replace("index.html"
 $("exp").onclick = async () => { const r = await get("/api/export?format=" + $("fmt").value); if (!r.ok) return alert("Exportul a eșuat (" + r.status + ").");
   const a = document.createElement("a"); a.href = URL.createObjectURL(await r.blob()); a.download = "vicport-date.zip"; a.click(); };
 </script>
-<script src="assets/design.js?v=110"></script>
+<script src="assets/design.js?v=112"></script>
 </body></html>

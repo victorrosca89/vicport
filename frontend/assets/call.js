@@ -337,7 +337,7 @@ async function makeFx(raw, state) {
   if (fx && state) { try { if (state.center) fx.state.center = true; if (state.bg) await fx.set({ bg: state.bg }); } catch {} }
   return fx;
 }
-const myPhoto = async () => { try { const { Api } = await import("./api.js?v=102"), { avatarFor } = await import("./app-common.js?v=102");
+const myPhoto = async () => { try { const { Api } = await import("./api.js?v=112"), { avatarFor } = await import("./app-common.js?v=102");
   const url = await avatarFor(myName(), (await Api.getUser(user.uid)).avatarKey); if (url.startsWith("https://")) return url; } catch {} return user.photoURL || ""; };
 
 // Pregătește media locală pornind de la alegerile din previzualizare și intră în apel.

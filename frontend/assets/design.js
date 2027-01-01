@@ -32,9 +32,9 @@ const check=async()=>{try{const headers=user?{Authorization:"Bearer "+await getI
 const r=await fetch(API+"/api/pages-lock",{headers,cache:"no-store"});if(!r.ok)return;const d=await r.json();
 const locked=d.pages.includes(page)&&!d.allowed;
 if(!locked){if(box){box.remove();box=null;location.reload()}return}
-if(!box){box=document.body.appendChild(document.createElement("div"));box.className="vp-pagelock";box.setAttribute("role","alertdialog");
+if(!box){box=document.body.appendChild(document.createElement("div"));box.className="mnt vp-pagelock";box.setAttribute("role","alertdialog");
 [...document.body.children].forEach(e=>e!==box&&(e.inert=true))}
-box.innerHTML='<h2>Pagină în mentenanță</h2><p>Revenim curând. Restul site-ului funcționează.</p>'+(page==="portofoliu"?"":'<a class="btn btn-dark" href="portofoliu.html">Înapoi la Portofoliu</a>')+(user?"":'<button type="button" class="btn btn-ghost">Am acces: intră în cont</button>');
+box.innerHTML='<div class="mnt-card"><img src="assets/logo-144.png" width="72" height="72" alt=""><h1>Pagină în mentenanță</h1><p>Revenim curând. Restul site-ului funcționează.</p>'+(user?"":'<button type="button" class="btn btn-dark">Am acces: intră în cont</button>')+(page==="portofoliu"?"":'<a class="btn btn-ghost" href="portofoliu.html">Înapoi la Portofoliu</a>')+'</div>';
 box.querySelector("button")?.addEventListener("click",()=>loginWithGoogle().catch(e=>alert(e.message)))
 }catch(e){console.warn("pages-lock:",e.message)}};
 onAuthChange(u=>{user=u;check()});setInterval(()=>{if(!document.hidden)check()},60000)
