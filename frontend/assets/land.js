@@ -41,15 +41,6 @@
       });
       p.addEventListener("pointerleave", () => { p.style.removeProperty("--mx"); p.style.removeProperty("--my"); });
     });
-    // CTA-ul principal răspunde magnetic la cursor.
-    const cta = document.querySelector("header.top .pill");
-    if (cta) {
-      cta.addEventListener("pointermove", (e) => {
-        const r = cta.getBoundingClientRect();
-        cta.style.translate = `${(e.clientX - r.left - r.width / 2) * 0.12}px ${(e.clientY - r.top - r.height / 2) * 0.2}px`;
-      });
-      cta.addEventListener("pointerleave", () => { cta.style.translate = ""; });
-    }
     // Parallax discret pentru cuvântul mare VICPORT.
     const word = document.querySelector(".word");
     if (word) {

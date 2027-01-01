@@ -44,7 +44,7 @@ footer nav,footer .fl,footer .site-links,.vp-star{display:none!important}
 /* pagini care așteaptă autentificarea (fără contor) */
 .vp-hold{visibility:hidden}
 /* sticlă mată moale: bara de jos și meniurile care plutesc peste conținut */
-html body :is(.cl-bnav,.cl-more,.ns-panel,.acc-menu,.view-menu,.vp-pop,.vp-pick,.vp-toast,.vp-wl,.modal){
+html body :is(.cl-more,.ns-panel,.acc-menu,.view-menu,.vp-pop,.vp-pick,.vp-toast,.vp-wl,.modal){
  background:color-mix(in srgb,var(--card,#fff) 68%,transparent)!important;color:var(--ink);
  -webkit-backdrop-filter:blur(14px) saturate(1.2)!important;backdrop-filter:blur(14px) saturate(1.2)!important;
  border:1px solid color-mix(in srgb,var(--ink,#121316) 14%,transparent)!important}
@@ -84,3 +84,23 @@ html body .pf-hero .pf-name{width:100%}
 html body .pf-hero .pf-id .pf-role,html[data-theme] body .pf-hero .pf-id .pf-role{background:#E85B3F!important;color:#121316!important;margin-top:8px}
 html body .pf-hero .pf-id .pf-role *{color:#121316!important}
 html body .pf-hero p.pf-bio,html[data-theme] body .pf-hero p.pf-bio{color:var(--ink,#17191d)!important}
+
+/* Liquid Glass: patru tipuri, alese din Setări (implicit „liquid”) */
+:root,[data-glass=liquid]{--lg-tint:color-mix(in srgb,var(--card,#fff) 64%,transparent);--lg-ink:var(--ink,#121316);--lg-blur:blur(20px) saturate(1.7);--lg-shine:inset 0 1px 1px #ffffff8c,inset 0 -1px 1px #ffffff33,inset 0 0 14px #ffffff1f}
+[data-glass=frosted]{--lg-tint:color-mix(in srgb,var(--card,#fff) 82%,transparent);--lg-ink:var(--ink,#121316);--lg-blur:blur(30px) saturate(1.2);--lg-shine:inset 0 1px 1px #ffffff4d}
+[data-glass=dark]{--lg-tint:rgba(14,16,20,.76);--lg-ink:#fff;--lg-blur:blur(24px) saturate(1.4);--lg-shine:inset 0 1px 1px #ffffff59,inset 0 0 14px #ffffff14}
+[data-glass=off]{--lg-tint:var(--card,#fff);--lg-ink:var(--ink,#121316);--lg-blur:none;--lg-shine:none}
+html body :is(.cl-bnav,header.top a.pill,.lg-sample){background:linear-gradient(160deg,#ffffff2e,#ffffff00 45%),var(--lg-tint)!important;color:var(--lg-ink)!important;-webkit-backdrop-filter:var(--lg-blur)!important;backdrop-filter:var(--lg-blur)!important;border:1px solid color-mix(in srgb,var(--lg-ink) 16%,transparent)!important;box-shadow:var(--lg-shine),0 10px 28px -14px #0009!important}
+html body .cl-bnav :is(a,button),html body .cl-bnav :is(a,button) *{color:var(--lg-ink)!important}
+html body .cl-bnav :is([aria-current],[aria-expanded=true]){background:color-mix(in srgb,var(--lg-ink) 14%,transparent)!important;box-shadow:inset 0 1px 1px #ffffff59!important}
+html body header.top a.pill{translate:none!important;transform:none!important;transition:scale .15s}
+html body header.top a.pill:active{scale:.96}
+/* bara de sus: efectul stă pe ::before, ca meniurile din ea să nu se mute */
+html[data-glass] body .navbar,html[data-glass] body .navbar.is-scrolled{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-glass] body .navbar::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--lg-tint)!important;-webkit-backdrop-filter:var(--lg-blur)!important;backdrop-filter:var(--lg-blur)!important;box-shadow:var(--lg-shine)}
+html[data-glass=dark] body .navbar{--ink:#F5F4F0;--muted:#c9cbd1;--subtle:#ffffff14;--line:#ffffff24;--card:#16181d;color:#F5F4F0}
+.vp-glasspick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:10px}
+.vp-glasspick button{display:grid;gap:8px;justify-items:center;padding:8px;border:2px solid var(--line);border-radius:18px;background:none;color:var(--ink);font:600 13px var(--font-ui);cursor:pointer}
+.vp-glasspick button[aria-pressed=true]{border-color:#E85B3F}
+.vp-glasspick .lg-back{display:grid;place-items:center;width:100%;height:72px;border-radius:12px;background:repeating-linear-gradient(115deg,#E85B3F 0 18px,#E5B630 18px 36px,#3978B9 36px 54px,#5B9469 54px 72px)}
+.vp-glasspick .lg-sample{padding:8px 20px;border-radius:99px;font-weight:700}

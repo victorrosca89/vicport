@@ -97,6 +97,15 @@ choose("Fontul interfeței", "font", [["default", "VicPort"], ["serif", "Serif"]
 choose("Culoarea de accent", "accent", [["#24558c", "Albastru"], ["#0f766e", "Turcoaz"], ["#2f6b3f", "Verde"], ["#7c3aed", "Violet"], ["#b4235a", "Zmeură"], ["#b45309", "Chihlimbar"]]);
 choose("Emoji", "emoji", [["vicport", "VicPort"], ["system", "Ale sistemului"]]);
 check("Animații", "anim"); check("Efecte de iarnă", "season"); check("Efecte vizuale reduse", "reduce"); check("Previzualizarea fișierelor", "preview"); check("Linkurile externe în filă nouă", "newtab");
+el("p", "set-hint", "Tipul de sticlă pentru bare și butoane:", look);
+const pick = el("div", "vp-glasspick", "", look);
+[["liquid", "Liquid Glass"], ["frosted", "Mat"], ["dark", "Întunecat"], ["off", "Fără sticlă"]].forEach(([kind, label]) => {
+  const b = el("button", "", "", pick); b.type = "button"; b.dataset.kind = kind;
+  const back = el("span", "lg-back", "", b); back.dataset.glass = kind; el("span", "lg-sample", "Text", back); el("span", "", label, b);
+  b.setAttribute("aria-pressed", String((document.documentElement.dataset.glass || "liquid") === kind));
+  b.onclick = () => { try { localStorage.setItem("vp-glass-kind", kind); } catch {} document.documentElement.dataset.glass = kind;
+    pick.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); say("Salvat pe acest dispozitiv."); };
+});
 const view = field(look, "Afișarea postărilor", el("select")); [["list", "List"], ["tiles", "Tiles"], ["gallery", "Gallery"]].forEach(([v, t]) => view.add(new Option(t, v)));
 view.value = localStorage.getItem("vp-view") || "tiles";
 view.onchange = async () => { localStorage.setItem("vp-view", view.value); try { await (await api()).setPrefs({ feedView: view.value }); } catch {} say("Salvat."); };

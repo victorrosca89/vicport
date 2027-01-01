@@ -1,8 +1,19 @@
-import { initFirebase, getIdToken } from "./firebase.js?v=102";
+import { initFirebase, getIdToken, sendVerification } from "./firebase.js?v=102";
 import { unlock, encrypt, decrypt } from "./e2e.js?v=102";
 let user, me;
 const call = async (path, data) => { const body = data && new FormData(); for (const k in data) body.append(k, data[k]); const r = await fetch(window.VICPORT_API_BASE + path, { method: data ? "POST" : "GET", body, headers: { Authorization: "Bearer " + (await getIdToken()) } }); const j = await r.json(); if (!r.ok) throw new Error(typeof j.detail === "string" ? j.detail : "Eroare"); return j; };
-const secret = () => (me ||= unlock(user.uid, call).catch((e) => { me = null; throw e; }));
+// Cheile de criptare cer e-mail confirmat. Token-ul vechi se reîmprospătează; dacă adresa nu e confirmată, oferim mesajul de confirmare.
+async function verified() {
+  if (user.emailVerified) return;
+  await user.reload();
+  if (user.emailVerified) return void (await user.getIdToken(true));
+  if (confirm(`Adresa ${user.email} nu este confirmată, de aceea nu poți trimite în grup. Trimit acum e-mailul de confirmare?`)) {
+    await sendVerification();
+    throw new Error("Am trimis e-mailul. Deschide linkul (verifică și Spam), apoi încearcă din nou.");
+  }
+  throw new Error("Confirmă adresa de e-mail, apoi încearcă din nou.");
+}
+const secret = () => (me ||= verified().then(() => unlock(user.uid, call)).catch((e) => { me = null; throw e; }));
 const root = document.getElementById("groups");
 const el = (tag, parent, text, cls) => { const e = parent.appendChild(document.createElement(tag)); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
 const api = async (path, data) => { const body = data && new FormData(); for (const k in data) body.append(k, data[k]);
@@ -87,7 +98,7 @@ function open(g, view) {
     }
   }
   const load = async () => { try { const { items } = await api(`/${g.id}/messages`); if (current !== g.id) return;
-      if (items.at(-1)?.id !== last || !last) { if (items.some((m) => m.text.startsWith("e2e1:"))) { const keys = await secret(); for (const m of items) m.text = await decrypt(keys, user.email.toLowerCase(), m.text); }
+      if (items.at(-1)?.id !== last || !last) { if (user.emailVerified && items.some((m) => m.text.startsWith("e2e1:"))) { const keys = await secret(); for (const m of items) m.text = await decrypt(keys, user.email.toLowerCase(), m.text); }
         const low = !log.childElementCount || log.scrollHeight - log.scrollTop - log.clientHeight < 80, at = log.scrollTop; last = items.at(-1)?.id; draw(items); log.scrollTop = low ? log.scrollHeight : at; }
     } catch {} if (current === g.id) { clearTimeout(timer); timer = setTimeout(load, 4000); } };
   const sheet = el("div", view, "", "mc-sheet"); sheet.hidden = true;
@@ -105,4 +116,4 @@ function open(g, view) {
   };
   load(); events();
 }
-initFirebase().then(async (auth) => { await auth?.authStateReady(); user = auth?.currentUser; if (user) { await list(); secret().catch(() => {}); } }).catch((e) => (root.textContent = e.message));
+initFirebase().then(async (auth) => { await auth?.authStateReady(); user = auth?.currentUser; if (user) { await list(); if (user.emailVerified) secret().catch(() => {}); } }).catch((e) => (root.textContent = e.message));
