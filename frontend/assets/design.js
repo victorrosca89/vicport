@@ -1,5 +1,5 @@
 // tipul de sticlă ales în Setări
-(()=>{const set=()=>{let v;try{v=localStorage.getItem("vp-glass-kind")}catch{}document.documentElement.dataset.glass=["frosted","dark","off"].includes(v)?v:"liquid"};set();addEventListener("storage",set)})();
+(()=>{const set=()=>{let v;try{v=localStorage.getItem("vp-glass-kind")}catch{}let r;try{r=JSON.parse(localStorage.getItem("vp-prefs")||"{}").reduce}catch{}document.documentElement.dataset.glass=r?"off":["frosted","dark","off"].includes(v)?v:"liquid"};set();addEventListener("storage",set)})();
 (()=>{
 
 document.addEventListener("pointerout",e=>{const f=e.target.closest?.(".folder");if(f&&!f.contains(e.relatedTarget)&&f.contains(document.activeElement))document.activeElement.blur()});

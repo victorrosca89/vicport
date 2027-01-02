@@ -44,7 +44,7 @@ async function list() {
   el("p", main, "Alege o conversație din stânga.", "mc-empty");
 }
 const iso = (date, time) => new Date(`${date}T${time}`).toISOString();
-const unpack = (text) => { if (!text.startsWith("vp1:")) return null; try { return JSON.parse(text.slice(4)); } catch { return null; } };
+const unpack = (text) => { text = text.trim(); if (!text.startsWith("vp1:")) return null; try { return JSON.parse(text.slice(4)); } catch { return null; } };
 function open(g, view) {
   clearTimeout(timer); current = g.id; view.textContent = "";
   const top = el("header", view), back = el("button", top, "‹", "mc-back"); back.type = "button"; back.setAttribute("aria-label", "Înapoi la conversații"); back.onclick = () => root.classList.remove("opened");

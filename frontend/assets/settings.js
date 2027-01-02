@@ -9,7 +9,7 @@ const button = (c, text, fn) => { const b = el("button", "btn btn-ghost", text, 
 const toast = el("div", "set-toast", "", document.body); toast.setAttribute("role", "status"); let timer;
 const say = (t) => { toast.textContent = t; toast.classList.add("on"); clearTimeout(timer); timer = setTimeout(() => toast.classList.remove("on"), 4000); };
 const save = (k, v) => { P[k] = v; localStorage.setItem("vp-prefs", JSON.stringify(P)); sessionStorage.setItem("vp-saved", "1"); location.reload(); };
-const top = el("header", "st-head", "", root); const ht = el("div", "st-head-txt", "", top); el("small", "", "VicPort · preferințele tale", ht); el("h1", "", "Setări", ht); el("p", "", "Preferințele de aspect se păstrează în acest browser. Contul și documentele sunt în cloud.", ht); el("span", "st-ver", "v101", top);
+const top = el("header", "st-head", "", root); const ht = el("div", "st-head-txt", "", top); el("h1", "", "Setări", ht); el("span", "st-ver", "v101", top);
 if (sessionStorage.getItem("vp-saved")) { sessionStorage.removeItem("vp-saved"); setTimeout(() => say("Salvat automat"), 100); }
 
 const snd = card("Sunet de apel"), ring = field(snd, "Ton", el("select")), test = new Audio();
@@ -90,19 +90,20 @@ const acc = card("Cont și profil"), note = el("p", "", "Se încarcă contul…"
 const look = card("Aspect și personalizare");
 el("p", "set-hint", "Local, în acest browser. Se salvează automat (afișarea postărilor se sincronizează cu contul).", look);
 const choose = (label, key, options) => { const s = field(look, label, el("select")); options.forEach(([v, t]) => s.add(new Option(t, v))); s.value = P[key]; s.onchange = () => save(key, s.value); };
-const check = (label, key) => { const i = input(look, label, "checkbox"); i.checked = P[key]; i.onchange = () => save(key, i.checked); };
+const check = (label, key) => { const i = input(look, label, "checkbox"); i.checked = P[key]; i.onchange = () => { save(key, i.checked); if (key === "reduce") location.reload(); }; };
 choose("Densitatea interfeței", "density", [["compact", "Compact"], ["normal", "Normal"], ["relaxed", "Relaxat"]]);
 choose("Dimensiunea textului", "size", [["90", "Mic"], ["100", "Normal"], ["115", "Mare"]]);
 choose("Fontul interfeței", "font", [["default", "VicPort"], ["serif", "Serif"], ["system", "Sistem"], ["mono", "Monospace"]]);
 choose("Culoarea de accent", "accent", [["#24558c", "Albastru"], ["#0f766e", "Turcoaz"], ["#2f6b3f", "Verde"], ["#7c3aed", "Violet"], ["#b4235a", "Zmeură"], ["#b45309", "Chihlimbar"]]);
 choose("Emoji", "emoji", [["vicport", "VicPort"], ["system", "Ale sistemului"]]);
-check("Animații", "anim"); check("Efecte de iarnă", "season"); check("Efecte vizuale reduse", "reduce"); check("Previzualizarea fișierelor", "preview"); check("Linkurile externe în filă nouă", "newtab");
+check("Animații", "anim"); check("Efecte de iarnă", "season"); check("Efecte vizuale reduse (oprește Liquid Glass)", "reduce"); check("Previzualizarea fișierelor", "preview"); check("Linkurile externe în filă nouă", "newtab");
 el("p", "set-hint", "Tipul de sticlă pentru bare și butoane:", look);
 const pick = el("div", "vp-glasspick", "", look);
 [["liquid", "Liquid Glass"], ["frosted", "Mat"], ["dark", "Întunecat"], ["off", "Fără sticlă"]].forEach(([kind, label]) => {
   const b = el("button", "", "", pick); b.type = "button"; b.dataset.kind = kind;
   const back = el("span", "lg-back", "", b); back.dataset.glass = kind; el("span", "lg-sample", "Text", back); el("span", "", label, b);
   b.setAttribute("aria-pressed", String((document.documentElement.dataset.glass || "liquid") === kind));
+  b.disabled = !!P.reduce;
   b.onclick = () => { try { localStorage.setItem("vp-glass-kind", kind); } catch {} document.documentElement.dataset.glass = kind;
     pick.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); say("Salvat pe acest dispozitiv."); };
 });

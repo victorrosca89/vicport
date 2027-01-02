@@ -110,3 +110,13 @@ a.vp-preview.vp-link{display:grid;gap:4px;width:min(320px,100%);padding:10px;tex
 .vp-link :is(b,small,em){color:var(--ink,#17191d)!important;font-style:normal;line-height:1.35}
 .vp-link small{font-size:12px}
 .vp-link em{font-size:11px;opacity:.65}
+/* sondaje și Forms */
+.vp-poll,#forms{display:grid;gap:10px;color:var(--ink,#17191d)}
+.vp-poll{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:16px}
+.vp-poll button,#forms .bar{padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-align:left;color:inherit;background:linear-gradient(90deg,#2563eb40 var(--p),transparent var(--p))}
+.vp-poll button[aria-pressed=true]{border-color:#2563EB;border-width:2px}
+#forms{max-width:640px;margin:24px auto;padding:0 16px 120px}
+#forms fieldset{display:grid;gap:8px;border:1px solid var(--line);border-top:5px solid var(--fc,#2563EB);border-radius:14px;padding:14px;background:var(--card)}
+#forms :is(input:not([type=radio],[type=checkbox]),textarea,select){width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit}
+#forms .btn.fc{background:var(--fc,#2563EB);color:#fff}
+#forms[style*="#EAB308"] .btn.fc{color:#24272c}

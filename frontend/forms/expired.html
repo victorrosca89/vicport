@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Formular expirat · VicPort</title>
+<style>
+:root{color-scheme:light dark;--bg:#fff;--fg:#24272c;--glass:rgba(255,255,255,.7);--c:#2563EB}
+@media (prefers-color-scheme:dark){:root{--bg:#24272c;--fg:#fff;--glass:rgba(36,39,44,.6)}}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:radial-gradient(circle at 20% 15%,color-mix(in srgb,var(--c) 45%,transparent),transparent 55%),var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:440px;width:100%;box-sizing:border-box;padding:28px;border-radius:24px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #8884;overflow-wrap:anywhere}
+a{display:block;text-align:center;margin-top:12px;padding:12px;border-radius:99px;background:var(--c);color:#fff;text-decoration:none;font-weight:600}
+a.yellow{color:#24272c}
+</style>
+</head>
+<body>
+<main>
+<h1 id="title">Formular expirat</h1>
+<p id="when">Se încarcă…</p>
+<p id="message"></p>
+<a id="score" hidden>Vezi rezultatul quizului</a>
+<a id="home" href="https://vicport.site">Mergi la vicport.site</a>
+</main>
+<script src="../assets/config.js"></script>
+<script>try{const s=document.querySelector("main").style;if(JSON.parse(localStorage.getItem("vp-prefs")||"{}").reduce||localStorage.getItem("vp-glass-kind")==="off"){s.backdropFilter=s.webkitBackdropFilter="none";s.background="var(--bg)";document.body.style.backgroundImage="none"}}catch{}</script>
+<script>
+const id = new URLSearchParams(location.search).get("id") || "", $ = (k) => document.getElementById(k);
+fetch(`${window.VICPORT_API_BASE}/api/forms/${encodeURIComponent(id)}/closed`).then(async (r) => {
+  if (!r.ok) throw 0;
+  const f = await r.json(), d = new Date(f.expiresAt);
+  $("title").textContent = f.title;
+  $("when").textContent = `A expirat pe ${d.toLocaleDateString("ro-RO", { dateStyle: "long" })}, la ${d.toLocaleTimeString("ro-RO", { hour: "2-digit", minute: "2-digit", timeZoneName: "short" })} (${Intl.DateTimeFormat().resolvedOptions().timeZone})`;
+  $("message").textContent = f.message;
+  if (f.color) document.documentElement.style.setProperty("--c", f.color);
+  if (f.color === "#EAB308") $("home").className = $("score").className = "yellow";
+  if (f.quiz) { $("score").href = `./?id=${encodeURIComponent(id)}&view=score`; $("score").hidden = false; }
+}).catch(() => ($("when").textContent = "Nu am găsit un formular expirat la această adresă."));
+</script>
+</body>
+</html>

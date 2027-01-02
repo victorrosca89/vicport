@@ -2,7 +2,7 @@
 import os, re, shutil, pathlib
 CF = bool(os.environ.get("CF_PAGES"))  # setat automat de Cloudflare Pages
 ROOT = pathlib.Path(__file__).parent; OUT = ROOT / "dist"
-ROUTES = {"portofoliu": "portofoliu", "index": "feed", "admin": "admin", "studio": "studio", "chat": "chat", "grupuri": "grupuri", "calendar": "calendar", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel", "raportare": "raportare", "indisponibil": "indisponibil"}
+ROUTES = {"portofoliu": "portofoliu", "index": "feed", "admin": "admin", "studio": "studio", "chat": "chat", "grupuri": "grupuri", "calendar": "calendar", "settings": "setari", "inbox": "inbox", "profile": "profile", "saved": "saved", "files": "files", "post": "post", "download": "instalare", "termeni": "termeni", "apel": "apel", "raportare": "raportare", "forms": "forms", "indisponibil": "indisponibil"}
 LINK = re.compile(r"(?<![\w.-])(?:\./)?(%s)\.html" % "|".join(ROUTES))
 clean = lambda text: LINK.sub(lambda m: ROUTES[m[1]] + "/" if ROUTES[m[1]] else "./", text)
 shutil.rmtree(OUT, ignore_errors=True)

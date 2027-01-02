@@ -13,7 +13,7 @@ window.vpRich = (safe) => { // primește text deja trecut prin escapeHtml; marca
       return [`<a class="rich-btn" href="${url}" target="_blank" rel="noopener" style="background-color:${bg};color:${fg}">`, "</a>"];
     return ["", ""];
   };
-  let out = safe.replace(/\r/g, "").replace(/^((?:\[[^\]\n]*\])*)[ \t]*---[ \t]*(?=\[|$)/gm, "$1\u0001")
+  let out = safe.replace(/\[poll:\s*([^\]\n]+)\]/gi, '<div class="vp-poll" data-poll="$1"></div>').replace(/\r/g, "").replace(/^((?:\[[^\]\n]*\])*)[ \t]*---[ \t]*(?=\[|$)/gm, "$1\u0001")
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s()"<>]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
     .replace(TAG, (m, end, tag, v) => {
       tag = tag.toLowerCase();
@@ -26,7 +26,7 @@ window.vpRich = (safe) => { // primește text deja trecut prin escapeHtml; marca
     .replace(/(^|\s)(https?:\/\/[^\s<]+[^\s<.,!?)])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>')
     .replace(/\u0001/g, "<hr>").replace(/\n?(<hr>|<\/div>)\n?/g, "$1").replace(/\n(<div )/g, "$1").replace(/\n{3,}/g, "\n\n");
 };
-window.vpPlain = (t) => t.replace(TAG, "").replace(/\[([^\]\n]+)\]\(https?:[^)\s]+\)/g, "$1").replace(/---|\*\*|__/g, "").trim();
+window.vpPlain = (t) => t.replace(/\[poll:[^\]\n]*\]/gi, "📊 Sondaj").replace(TAG, "").replace(/\[([^\]\n]+)\]\(https?:[^)\s]+\)/g, "$1").replace(/---|\*\*|__/g, "").trim();
 
 // Editor ca în Word: se vede direct formatarea; în textarea (ascunsă) se păstrează textul de salvat.
 (() => {
@@ -82,6 +82,9 @@ window.vpPlain = (t) => t.replace(TAG, "").replace(/\[([^\]\n]+)\]\(https?:[^)\s
     g = group(); const bg = color(g, "#24272d", "Fundal"), fg = color(g, "#ffffff", "Scris");
     add(g, "Buton", "Buton cu link", () => { const label = prompt("Textul butonului", String(range || "")), url = label && prompt("Linkul", "https://");
       if (url && /^https?:\/\/[^|\]\s"]+$/.test(url)) run("insertHTML", `<a class="rich-btn" contenteditable="false" href="${esc(url)}" style="background-color:${bg.value};color:${fg.value}">${esc(label)}</a>&nbsp;`); });
+    add(group(), "Sondaj", "Adaugă sondaj", () => { const q = prompt("Întrebarea sondajului"), o = q && prompt("Variantele, separate prin virgulă", "Da, Nu");
+      const list = String(o || "").split(",").map((x) => x.replace(/[|\[\]]/g, "").trim()).filter(Boolean).slice(0, 10);
+      if (list.length > 1) run("insertText", `[poll: ${q.replace(/[|\[\]]/g, "")} | ${list.join(" | ")}]`); });
     add(group(), '<img src="assets/emoji/1f913.png" width="22" height="22" alt="">', "Emoji", (e) => { e.stopPropagation(); ed.focus(); window.vpEmoji?.(); });
   }
   // zonă de tragere cu previzualizare pentru copertă și fișiere

@@ -1,0 +1,12 @@
+/* Liquid Glass VicPort: fără reflexii după cursor; oprit la „Efecte vizuale reduse” */
+:root{--lg:rgba(255,255,255,.62);--lg-edge:rgba(255,255,255,.75)}
+html[data-theme="dark"],html.dark{--lg:rgba(36,39,44,.62);--lg-edge:rgba(255,255,255,.16)}
+html:not([data-glass="off"]) :is(.modal,.vp-sheet,.mc-sheet,.ar-sheet,.share-modal,.acc-menu,.view-menu,.cl-menu,.chat-menu,.toast,.vp-toast,.cl-toast,.set-toast,.glass,#forms fieldset){
+ background:var(--lg)!important;-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);
+ border:1px solid var(--lg-edge);box-shadow:inset 0 1px 0 var(--lg-edge),0 10px 30px rgba(36,39,44,.16)}
+html:not([data-glass="off"]) #forms fieldset{border-radius:20px;padding:16px;margin:0 0 14px}
+html:not([data-glass="off"]) .modal-backdrop{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+html:not([data-glass="off"]) body:has(#forms){background-image:radial-gradient(circle at 12% 18%,rgba(37,99,235,.24),transparent 38%),radial-gradient(circle at 90% 70%,rgba(217,56,58,.18),transparent 40%);background-attachment:fixed}
+@media (prefers-reduced-transparency:reduce){html:not([data-glass="off"]) :is(.modal,.vp-sheet,.glass,#forms fieldset){backdrop-filter:none;background:Canvas!important}}
+[hidden]{display:none!important}
+.pager{display:flex;gap:8px;justify-content:flex-end;padding:10px;border-radius:999px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px))}
